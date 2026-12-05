@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useStage, stageBoxStyle } from "@/games/FullscreenStage";
 import { THREE, createRig, clearScene, mesh, sprite, grassTexture } from "@/threeplay/core";
-import { LEVELS, HEROES, createThreefold, makeHero } from "./engine";
+import { LEVELS, HEROES, createThreefold, makeHero, loadThreefoldChars } from "./engine";
+import { addMapleForest } from "@/threeplay/props";
 
 // Threefold — a free puzzle-platformer: swap between a Warden, a Wisp and an Archer to get past physics puzzles, traps and monsters.
 const KEY = "ts-threefold-v1";
@@ -23,7 +24,7 @@ function buildMenuScene(rig) {
   s.add(new THREE.HemisphereLight(0xdfeaff, 0x5a6a50, 1.7)); const sun = new THREE.DirectionalLight(0xfff0d0, 2.6); sun.position.set(-10, 20, 14); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; s.add(sun);
   const gnd = new THREE.Mesh(new THREE.CylinderGeometry(40, 40, 4, 40), new THREE.MeshStandardMaterial({ map: grassTexture("#4f9a3f", 8, 8), roughness: 1 })); gnd.position.y = -2; gnd.receiveShadow = true; s.add(gnd);
   const hs = HEROES.map((d, i) => { const m = makeHero(d); m.position.set((i - 1) * 2.4, 0.95, 0); m.rotation.y = 0.5 - i * 0.5; s.add(m); return m; });
-  for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, r = 9 + Math.random() * 25, sz = 0.8 + Math.random() * 1.6; const t = mesh(new THREE.ConeGeometry(1.3 * sz, 4.6 * sz, 7), 0x3f8a3a, { rough: 1 }); t.position.set(Math.cos(a) * r, 2.3 * sz, -Math.abs(Math.sin(a)) * r - 3); s.add(t); }
+  { const pts = []; for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, r = 9 + Math.random() * 25; pts.push([Math.cos(a) * r, -Math.abs(Math.sin(a)) * r - 3]); } s.add(addMapleForest(() => 0, { count: 40, points: pts, height: [5, 11], minY: -99, maxY: 99 })); }
   return { update(dt, t) { rig.camera.position.set(Math.sin(t * 0.15) * 4, 2.6, 9); rig.camera.lookAt(0, 1.7, 0); hs.forEach((h, i) => { h.userData.arms[1].rotation.z = Math.sin(t * 1.5 + i) * 0.15 - 0.3; h.position.y = 0.95 + Math.sin(t * 2 + i) * 0.02; }); } };
 }
 
@@ -45,7 +46,7 @@ export default function Threefold({ onFinish, accentColor = "#ffd24a" }) {
   useEffect(() => {
     let rig; try { rig = createRig(mountRef.current, { exposure: 1.1, bloom: [0.4, 0.6, 0.85], far: 400, lock: false, shadows: true, grade: { vig: 0.35, grain: 0.01, sat: 1.1, contrast: 1.06 } }); } catch (e) { setFail(true); return; }
     rigRef.current = rig; rig.update = (dt, t) => { if (modeRef.current) modeRef.current.update(dt, t); else if (menuRef.current) menuRef.current.update(dt, t); };
-    menuRef.current = buildMenuScene(rig); rig.start();
+    rig.start(); loadThreefoldChars().then(() => { if (rigRef.current === rig && !modeRef.current) menuRef.current = buildMenuScene(rig); });
     const iv = setInterval(() => { if (modeRef.current && !rig.paused) setHud(modeRef.current.snapshot()); }, 80);
     const esc = (e) => { if (e.code === "Escape" && screenRef.current === "play") { rig.paused = !rig.paused; setPaused(rig.paused); } };
     window.addEventListener("keydown", esc);

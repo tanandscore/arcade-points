@@ -2,6 +2,21 @@
 // Threefold engine: side-on physics puzzle platformer rendered in 3D. Three heroes: Warden (sword, shield), Wisp (conjures and drags crates), Archer (bow, glide).
 import { THREE, clearScene, mesh, glowMesh, sprite, rnd, clamp, lerp, stoneTexture, grassTexture, noiseTexture } from "@/threeplay/core";
 import { LEVELS } from "./levels";
+import { loadReal, realFigure } from "@/threeplay/realChars";
+import { addMapleForest } from "@/threeplay/props";
+
+// Real sculpted heroes and foes (Warden = Maldraven, Wisp = the crystal-staff sorceress, Archer = the spectral assassin; foes are cultists and duelists).
+export const loadThreefoldChars = () => loadReal(["v_mald", "sg_witch", "v_hero", "sg_cult", "v_duel"]);
+const HERO_ART = { warden: "v_mald", wisp: "sg_witch", archer: "v_hero" };
+// side-on game: figures face +X and the code swings limbs about Z (positive = forward). The real proxies swing about X (negative = forward).
+function sideFigure(key, height, hipY, walk = false) {
+  const F = realFigure(key, height, { arms: true, autoWalk: walk }); if (!F) return null;
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body); F.g.rotation.y = Math.PI / 2; F.g.position.y = -hipY; body.add(F.g);
+  const arms = [new THREE.Group(), new THREE.Group()], legs = [new THREE.Group(), new THREE.Group()];
+  const ra = [F.r.armL, F.r.armR], rl = [F.r.legL, F.r.legR];
+  F.pre.unshift(() => { for (let i = 0; i < 2; i++) { ra[i].rotation.x = -arms[i].rotation.z; if (!walk) rl[i].rotation.x = -legs[i].rotation.z; } });
+  return { g, body, arms, legs, F };
+}
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const GRAV = 26, DOORS = { "!": 1, "@": 2, "%": 3 }, PLATES = { 1: 1, 2: 2, 3: 3 }, TARGETS = { x: 1, y: 2, z: 3 };
@@ -23,6 +38,15 @@ const THEMES = [
 ];
 
 export function makeHero(h) {
+  const S = HERO_ART[h.key] && sideFigure(HERO_ART[h.key], h.h + 0.15, 0.95);
+  if (S) {
+    let weapon = null, shield = null, orb = null; const a = h.accent;
+    if (h.key === "warden") { shield = mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.08, 18), 0x4a4f5a, { metal: 0.7, rough: 0.35 }); shield.rotation.z = Math.PI / 2; shield.position.set(0.32, 0.1, -0.1); shield.visible = false; S.body.add(shield); weapon = new THREE.Group(); }
+    if (h.key === "wisp") { orb = glowMesh(new THREE.SphereGeometry(0.15, 10, 8), a, 3); const hold = new THREE.Group(); orb.position.set(0, 0.1, 0.8); hold.add(orb); S.F.holdInHand(hold); }
+    if (h.key === "archer") { weapon = mesh(new THREE.TorusGeometry(0.42, 0.04, 6, 14, Math.PI), 0x8a5a2a); weapon.rotation.set(0, 0, Math.PI / 2); const hold = new THREE.Group(); hold.add(weapon); S.F.holdInHand(hold); }
+    S.g.userData = { body: S.body, arms: S.arms, legs: S.legs, weapon: weapon || new THREE.Group(), shield, orb, head: S.F.head, real: true };
+    return S.g;
+  }
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body); const c = h.color, a = h.accent;
   const torso = mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.75, 10), c, { rough: 0.5, metal: h.key === "warden" ? 0.5 : 0.05 }); torso.position.y = 0.2; body.add(torso);
   const belt = mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.1, 10), a, { rough: 0.5 }); belt.position.y = -0.1; body.add(belt);
@@ -75,8 +99,7 @@ export function createThreefold(rig, ctx) {
   // background: hills, trees, back wall
   const back = new THREE.Mesh(new THREE.PlaneGeometry(W + 80, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(T.fog).multiplyScalar(0.72), fog: true })); back.position.set(W / 2, 10, -40); scene.add(back);
   for (let i = 0; i < 9; i++) { const hl = new THREE.Mesh(new THREE.SphereGeometry(rnd(14, 26), 16, 10), new THREE.MeshStandardMaterial({ color: new THREE.Color(T.tree).multiplyScalar(0.6), roughness: 1 })); hl.position.set((i / 8) * (W + 40) - 20, -6, -rnd(26, 34)); hl.scale.y = 0.7; scene.add(hl); }
-  const treeN = Math.floor(W * 0.9), trees = new THREE.InstancedMesh(new THREE.ConeGeometry(1.4, 5, 7), new THREE.MeshStandardMaterial({ color: T.tree, roughness: 1 }), treeN), trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.28, 2, 6), new THREE.MeshStandardMaterial({ color: 0x3a2a1a, roughness: 1 }), treeN);
-  for (let i = 0; i < treeN; i++) { const s = rnd(0.8, 1.9), x = rnd(-6, W + 6), z = -rnd(5, 18); mt.compose(V(x, 2 + 3.4 * s * 0.5 + 0.6, z), new THREE.Quaternion(), V(s, s, s)); trees.setMatrixAt(i, mt); mt.compose(V(x, 2 + s * 0.4, z), new THREE.Quaternion(), V(s, s, s)); trunks.setMatrixAt(i, mt); } scene.add(trees, trunks);
+  { const pts = []; const treeN = Math.floor(W * 0.9); for (let i = 0; i < treeN; i++) pts.push([rnd(-6, W + 6), -rnd(5, 18)]); scene.add(addMapleForest(() => 2, { count: treeN, points: pts, height: [5, 10], minY: -99, maxY: 99 })); } // real maple trees behind the level
 
   // ---------- bodies ----------
   function makeCrate(x, y, conj) {
@@ -85,6 +108,9 @@ export function createThreefold(rig, ctx) {
     g.position.set(x, y, 0); scene.add(g); const c = { kind: "crate", x, y, w: 1, h: 1, vx: 0, vy: 0, mesh: g, conj, held: false, ground: false }; crates.push(c); return c;
   }
   function makeFoe(shooter, x, y) {
+    const S = sideFigure(shooter ? "v_duel" : "sg_cult", 1.75, 0.6, true);
+    if (S) { const g = S.g; g.position.set(x, y, 0); scene.add(g); foes.push({ kind: shooter ? "shooter" : "walker", x, y, w: 0.8, h: 1.2, vx: shooter ? 0 : -1.5, vy: 0, hp: shooter ? 36 : 30, max: shooter ? 36 : 30, mesh: g, dir: -1, cd: rnd(1, 2), hit: 0, dead: false, ground: false, real: S });
+      return foes[foes.length - 1]; }
     const g = new THREE.Group(), col = shooter ? 0x4a5a8a : 0x8a3a2a, b = mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.8, 8), col, { rough: 0.6 }); b.position.y = 0.1; g.add(b);
     const hd = mesh(new THREE.SphereGeometry(0.25, 10, 8), shooter ? 0x2a3040 : 0xc8b090, { rough: 0.6 }); hd.position.y = 0.7; g.add(hd); const ey = glowMesh(new THREE.BoxGeometry(0.1, 0.07, 0.36), 0xff3a2a, 3); ey.position.set(0.18, 0.74, 0); g.add(ey);
     if (shooter) { const bw = mesh(new THREE.BoxGeometry(0.1, 0.1, 0.8), 0x2a2020); bw.position.set(0.3, 0.2, 0); g.add(bw); } else { const sp = mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.2, 5), 0x6a4a2a); sp.position.set(0.3, 0.2, 0.2); g.add(sp); const tip = mesh(new THREE.ConeGeometry(0.07, 0.2, 5), 0xd0d4dc, { metal: 0.8 }); tip.position.y = 0.7; sp.add(tip); }

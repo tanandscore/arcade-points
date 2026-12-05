@@ -32,7 +32,7 @@ export function putProp(group, name, target, { rotY = 0, clear = null, y = 0 } =
 // ---- real maple forest (Upgrade 164) ----------------------------------------------------------------------------------------------------
 // Four maple trees (sapling, small, medium, large; about 2,600 triangles each) drawn as instances, so a few hundred trees cost only a handful of draw calls.
 // Returns a Group straight away; the trees appear in it once the files have loaded. If loading fails the group stays empty.
-export function addMapleForest(hf, { count = 200, rMin = 150, rMax = 520, height = [9, 17], avoid = () => false, minY = 1.2, maxY = 62 } = {}) {
+export function addMapleForest(hf, { count = 200, rMin = 150, rMax = 520, height = [9, 17], avoid = () => false, minY = 1.2, maxY = 62, points = null } = {}) {
   const group = new THREE.Group(), kinds = ["sapling", "small", "medium", "large"];
   loader = loader || new GLTFLoader();
   Promise.all(kinds.map((k) => new Promise((res) => loader.load(`/props/maple_${k}_lod.glb`, (g) => res(g), undefined, () => res(null))))).then((gls) => {
@@ -46,7 +46,7 @@ export function addMapleForest(hf, { count = 200, rMin = 150, rMax = 520, height
     const per = Math.ceil(count / kinds.length) + 8, slots = kinds.map(() => []);
     let placed = 0;
     for (let i = 0; i < count * 8 && placed < count; i++) {
-      const a = Math.random() * Math.PI * 2, r = rMin + Math.random() * (rMax - rMin), x = Math.cos(a) * r, z = Math.sin(a) * r, y = hf(x, z);
+      let x, z; if (points) { const pt = points[placed % points.length]; x = pt[0]; z = pt[1]; } else { const a = Math.random() * Math.PI * 2, r = rMin + Math.random() * (rMax - rMin); x = Math.cos(a) * r; z = Math.sin(a) * r; } const y = hf(x, z);
       if (avoid(x, y, z) || y < minY || y > maxY) continue;
       const v = Math.floor(Math.random() * kinds.length); if (slots[v].length >= per) continue;
       slots[v].push({ x, y: y - 0.2, z, h: height[0] + Math.random() * (height[1] - height[0]), ry: Math.random() * 6.28 }); placed++;
