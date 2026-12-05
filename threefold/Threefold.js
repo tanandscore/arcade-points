@@ -7,9 +7,13 @@ import { addMapleForest } from "@/threeplay/props";
 
 // Threefold — a free puzzle-platformer: swap between a Warden, a Wisp and an Archer to get past physics puzzles, traps and monsters.
 const KEY = "ts-threefold-v1";
-const FONT = "'Trebuchet MS', 'Segoe UI', system-ui, sans-serif";
+const FONT = "'Alegreya Sans', 'Segoe UI', system-ui, sans-serif", DISPF = "'Marcellus SC', 'Times New Roman', serif";
+const TG_CSS = `@import url('https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Alegreya+Sans:wght@500;700&display=swap');
+.tg button{transition:background .15s, box-shadow .15s, border-color .15s}
+.tg button:hover:not(:disabled){box-shadow:0 0 16px rgba(230,200,120,.35);}
+.tg .tgwm{font-family:'Marcellus SC', 'Times New Roman', serif;font-weight:700;letter-spacing:.18em;background:linear-gradient(180deg,#fffdf2 0%,#efe0b0 45%,#a8873e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(230,200,120,.35)) drop-shadow(0 4px 14px #000)}`;
 const GOLD = "#ffd24a", INK = "rgba(14,12,28,0.84)", EDGE = "rgba(255,210,74,0.45)";
-const panel = { background: INK, border: `1px solid ${EDGE}`, borderRadius: 8, color: "#f4efe0", fontFamily: FONT };
+const panel = { background: "rgba(10,12,10,0.84)", border: `1px solid rgba(214,190,120,0.45)`, borderRadius: 2, color: "#f2eddc", fontFamily: FONT, fontWeight: 600, backdropFilter: "blur(6px)", clipPath: "polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))" };
 const emptyProg = () => ({ stars: Array(LEVELS.length).fill(-1), best: Array(LEVELS.length).fill(0) });
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.stars && s.best) return s; } catch {} return emptyProg(); }
 const sumStars = (p) => p.stars.reduce((a, b) => a + Math.max(0, b), 0);
@@ -72,7 +76,8 @@ export default function Threefold({ onFinish, accentColor = "#ffd24a" }) {
   const unl = (i) => qa() || i === 0 || prog.stars[i - 1] >= 1;
   const btn = { ...panel, padding: "6px 12px", cursor: "pointer", fontSize: 13 };
   return (
-    <div style={stageBoxStyle(stage.isFull, { background: "#0a0c14", overflow: "hidden", borderRadius: stage.isFull ? 0 : 12, userSelect: "none", fontFamily: FONT })}>
+    <div className="tg" style={stageBoxStyle(stage.isFull, { background: "#0a0c14", overflow: "hidden", borderRadius: stage.isFull ? 0 : 12, userSelect: "none", fontFamily: FONT })}>
+      <style>{TG_CSS}</style>
       <div ref={mountRef} style={{ position: "absolute", inset: 0, cursor: screen === "play" ? "crosshair" : "default" }} />
       <div style={{ position: "absolute", top: 10, right: 10, display: "flex", gap: 6, zIndex: 6 }}>
         <button onClick={toggleSound} style={btn}>{sound ? "🔊" : "🔇"}</button>
@@ -84,7 +89,7 @@ export default function Threefold({ onFinish, accentColor = "#ffd24a" }) {
       {screen === "home" && (
         <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", paddingTop: "5%", gap: 14, background: "linear-gradient(rgba(10,12,20,0.05), rgba(10,12,20,0.5))" }}>
           <div style={{ textAlign: "center", color: "#fff", textShadow: "0 3px 24px rgba(0,0,0,.7)" }}>
-            <div style={{ fontSize: "clamp(34px,6.4vw,84px)", letterSpacing: "0.16em", fontWeight: 800, lineHeight: 1, paddingLeft: "0.16em" }}>THREEFOLD</div>
+            <div className="tgwm" style={{ fontSize: "clamp(36px,6.6vw,86px)", lineHeight: 1.05, paddingLeft: "0.18em" }}>THREEFOLD</div>
             <div style={{ fontSize: "clamp(12px,1.5vw,18px)", marginTop: 6, letterSpacing: "0.16em", color: GOLD }}>THREE HEROES · ONE WAY THROUGH</div>
           </div>
           <div style={{ flex: 1 }} />

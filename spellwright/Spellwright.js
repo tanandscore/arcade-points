@@ -12,9 +12,13 @@ import { PROLOGUE, EPILOGUE, STORY, STAR_RULES } from "./story";
 
 // Spellwright — a free 3D wizard-school game: Duel Club (spell duels), Broom League (flying races) and the Crypt (dungeon crawl).
 const KEY = "ts-spellwright-v1";
-const FONT = "'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif";
+const FONT = "'Spectral', 'Palatino Linotype', Georgia, serif", DISPF = "'Cormorant SC', 'Palatino Linotype', serif";
+const TG_CSS = `@import url('https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=Spectral:wght@400;600&display=swap');
+.tg button{transition:background .15s, box-shadow .15s, border-color .15s}
+.tg button:hover:not(:disabled){box-shadow:0 0 16px rgba(160,120,255,.38);}
+.tg .tgwm{font-family:'Cormorant SC', 'Palatino Linotype', serif;font-weight:700;letter-spacing:.18em;background:linear-gradient(180deg,#ffffff 0%,#e3d7ff 45%,#9a7ef0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(160,120,255,.38)) drop-shadow(0 4px 14px #000)}`;
 const GOLD = "#f2c230", INK = "rgba(10,12,34,0.82)", EDGE = "rgba(242,194,48,0.55)";
-const panel = { background: INK, border: `1px solid ${EDGE}`, borderRadius: 10, color: "#f4ecd8", fontFamily: FONT };
+const panel = { background: "rgba(12,9,26,0.86)", border: `1px solid rgba(196,170,255,0.42)`, borderRadius: 2, color: "#f1eadb", fontFamily: FONT, fontWeight: 600, backdropFilter: "blur(6px)", clipPath: "polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))" };
 const emptyProg = () => ({ dust: 0, tome: 0, trial: { day: "", done: false, streak: 0, last: "" }, seen: false, ended: false, duel: Array(RANKS.length).fill(-1), broom: Array(COURSES.length).fill(-1), crypt: Array(FLOORS.length).fill(-1), best: { duel: Array(RANKS.length).fill(0), broom: Array(COURSES.length).fill(0), crypt: Array(FLOORS.length).fill(0) }, rift: { best: 0, bestScore: 0, runs: 0, up: { health: 0, head: 0, reroll: 0, choice: 0, revive: 0, bank: 0 } } });
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.duel && s.broom && s.crypt && s.best) return { ...emptyProg(), ...s, trial: { ...emptyProg().trial, ...(s.trial || {}) }, rift: { ...emptyProg().rift, ...(s.rift || {}), up: { ...emptyProg().rift.up, ...((s.rift || {}).up || {}) } } }; } catch {} return emptyProg(); }
 const sumStars = (p) => [...p.duel, ...p.broom, ...p.crypt].reduce((a, b) => a + Math.max(0, b), 0);
@@ -171,7 +175,8 @@ export default function Spellwright({ onFinish, accentColor = "#6fa8ff" }) {
   const modeInfo = { duel: ["⚡ Duel Club", "Face rival wizards in the Rune Court. Dodge, parry and out-cast them.", RANKS.length, "duel"], broom: ["🧹 Broom League", "Race three rival riders through glowing rings above the valley.", COURSES.length, "broom"], crypt: ["💀 The Crypt", "Fight through four haunted floors and bring down the Warlock.", FLOORS.length, "crypt"] };
 
   return (
-    <div style={stageBoxStyle(stage.isFull, { background: "#05060f", overflow: "hidden", borderRadius: stage.isFull ? 0 : 12, userSelect: "none", fontFamily: FONT })}>
+    <div className="tg" style={stageBoxStyle(stage.isFull, { background: "#05060f", overflow: "hidden", borderRadius: stage.isFull ? 0 : 12, userSelect: "none", fontFamily: FONT })}>
+      <style>{TG_CSS}</style>
       <div ref={mountRef} style={{ position: "absolute", inset: 0 }} />
       {/* top-right controls */}
       <div style={{ position: "absolute", top: 10, right: 10, display: "flex", gap: 6, zIndex: 6 }}>
@@ -184,7 +189,7 @@ export default function Spellwright({ onFinish, accentColor = "#6fa8ff" }) {
       {screen === "home" && (
         <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18, background: "radial-gradient(ellipse at center, rgba(5,6,20,0.15), rgba(5,6,20,0.7))" }}>
           <div style={{ textAlign: "center", color: "#fff6d8", textShadow: "0 4px 24px rgba(0,0,0,.7)" }}>
-            <div style={{ fontSize: "clamp(34px,6vw,76px)", letterSpacing: "0.12em", fontWeight: 700, lineHeight: 1 }}>SPELLWRIGHT</div>
+            <div className="tgwm" style={{ fontSize: "clamp(36px,6.4vw,82px)", lineHeight: 1.05, paddingLeft: "0.18em" }}>SPELLWRIGHT</div>
             <div style={{ fontSize: "clamp(12px,1.6vw,19px)", opacity: 0.9, marginTop: 6, fontStyle: "italic" }}>Academy of the Ember Spire</div>
           </div>
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap", justifyContent: "center", padding: "0 16px" }}>
