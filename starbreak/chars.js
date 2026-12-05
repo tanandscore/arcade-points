@@ -9,8 +9,9 @@ import { clone as skClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 // One model per fighter type. map: our joint name -> the model's bone name (after cleaning). flip: model faces -Z.
 export const CHAR_MODELS = {
   knight: { file: "knight", flip: true, tintMat: "Guard_Material", hide: ["Spear_Material"], map: { Pelvis: "Pelvis", Spine: "Spine", Torso: "Torso", Neck: "Neck", Head: "Head", UpperarmL: "UpperarmL", UpperarmR: "UpperarmR", ForearmL: "ForearmL", ForearmR: "ForearmR", HandR: "HandR", ThighL: "ThighL", ThighR: "ThighR", LowerLegL: "LowerLegL", LowerLegR: "LowerLegR", FootL: "FootL", FootR: "FootR" } },
-  trooper: { file: "trooper", flip: false, map: { Pelvis: "Hips", Spine: "Spine1", Torso: "Spine2", Neck: "Neck", Head: "Head", UpperarmL: "LeftArm", UpperarmR: "RightArm", ForearmL: "LeftForeArm", ForearmR: "RightForeArm", HandR: "RightHand", ThighL: "LeftUpLeg", ThighR: "RightUpLeg", LowerLegL: "LeftLeg", LowerLegR: "RightLeg", FootL: "LeftFoot", FootR: "RightFoot" } },
-  champion: { file: "champion", flip: true, map: { Pelvis: "Pelvis", Spine: "Spine", Torso: "Spine1", Neck: "Neck", Head: "Head", UpperarmL: "L_UpperArm", UpperarmR: "R_UpperArm", ForearmL: "L_ForeArm", ForearmR: "R_ForeArm", HandR: "R_Hand", ThighL: "L_Thigh", ThighR: "R_Thigh", LowerLegL: "L_Calf", LowerLegR: "R_Calf", FootL: "L_Foot", FootR: "R_Foot" } },
+  trooper: { file: "sentinel", flip: false, map: { Pelvis: "Hips", Spine: "Spine1", Torso: "Spine2", Neck: "Neck", Head: "Head", UpperarmL: "LeftArm", UpperarmR: "RightArm", ForearmL: "LeftForeArm", ForearmR: "RightForeArm", HandR: "RightHand", ThighL: "LeftUpLeg", ThighR: "RightUpLeg", LowerLegL: "LeftLeg", LowerLegR: "RightLeg", FootL: "LeftFoot", FootR: "RightFoot" } },
+  ironknight: { file: "ironknight", flip: false, hide: ["sword", "grip1", "crossguard"], map: { Pelvis: "hips", Spine: "core", Torso: "upperSpine", Neck: "neck", Head: "head", UpperarmL: "upperarm01L", UpperarmR: "upperarm01R", ForearmL: "elbowL", ForearmR: "elbowR", HandR: "wristR", ThighL: "upperlegL", ThighR: "upperlegR", LowerLegL: "kneeL", LowerLegR: "kneeR", FootL: "ankleL", FootR: "ankleR" } },
+  raider: { file: "raider", flip: false, map: { Pelvis: "b_MF_Pelvis", Spine: "b_MF_Spine", Torso: "b_MF_Spine", Neck: "b_MF_Neck", Head: "b_MF_Head", UpperarmL: "b_MF_UpperArm_L", UpperarmR: "b_MF_UpperArm_R", ForearmL: "b_MF_Forearm_L", ForearmR: "b_MF_Forearm_R", HandR: "b_MF_Hand_R", ThighL: "b_MF_Thigh_L", ThighR: "b_MF_Thigh_R", LowerLegL: "b_MF_Calf_L", LowerLegR: "b_MF_Calf_R", FootL: "b_MF_Foot_L", FootR: "b_MF_Foot_R" } },
 };
 const srcs = {}; let ready = null;
 export function loadChars() {
@@ -20,7 +21,7 @@ export function loadChars() {
   return ready;
 }
 export const hasChars = (k = "knight") => !!srcs[k] || !!srcs.knight;
-const clean = (n) => n.replace(/^mixamorig:?/, "").replace(/\s+/g, "_").replace(/_\d+$/, "").replace(/^_+|_+$/g, "");
+const clean = (n) => n.replace(/^mixamorig:?/, "").replace(/\s+/g, "_").replace(/(_\d+)+$/, "").replace(/^_+|_+$/g, "");
 
 const qG = new THREE.Quaternion(), qW = new THREE.Quaternion(), tmpQ = new THREE.Quaternion(), ax = new THREE.Vector3();
 const qa = (x, y, z) => new THREE.Quaternion().setFromAxisAngle(ax.set(x, y, z), 1);
@@ -35,6 +36,7 @@ export function makeKnightFighter(o = {}) {
   const m = skClone(src), model = new THREE.Group(); model.rotation.y = D.flip ? Math.PI : 0; model.add(m); const F = D.flip ? 1 : -1;
   const wrap = new THREE.Group(); wrap.add(model); m.updateMatrixWorld(true);
   const raw = {}; m.traverse((n) => { if (n.isBone) { const k = clean(n.name); if (!raw[k]) raw[k] = n; } });
+  m.traverse((n) => { if (!n.isBone && !n.isMesh && n !== m) { const k = clean(n.name); if (!raw[k]) raw[k] = n; } }); // some models hang armour pieces on plain joint nodes
   const B = {}; for (const [ours, theirs] of Object.entries(D.map)) B[ours] = raw[theirs];
   const need = ["Pelvis", "Spine", "Torso", "Neck", "Head", "UpperarmL", "UpperarmR", "ForearmL", "ForearmR", "HandR", "ThighL", "ThighR", "LowerLegL", "LowerLegR", "FootL", "FootR"];
   if (need.some((k) => !B[k])) return null;
@@ -42,7 +44,7 @@ export function makeKnightFighter(o = {}) {
   const tint = o.tint || [0.6, 0.62, 0.7]; let spear = null; const box = new THREE.Box3();
   m.traverse((n) => {
     if (!n.isMesh) return; n.castShadow = true; n.frustumCulled = false; n.material = n.material.clone(); const nm = n.material.name;
-    if ((D.hide || []).includes(nm)) spear = n;
+    if ((D.hide || []).includes(nm)) { n.visible = false; spear = n; }
     else { if (o.tint && nm === D.tintMat) { n.material.color.setRGB(tint[0], tint[1], tint[2]); n.material.metalness = Math.min(0.8, n.material.metalness || 0.5); n.material.roughness = Math.max(0.45, n.material.roughness || 0.6); n.material.emissive = new THREE.Color(o.emissive || 0x000000); n.material.emissiveIntensity = o.emissive ? 0.12 : 0; } box.expandByObject(n); }
   });
   if (spear) spear.visible = false;

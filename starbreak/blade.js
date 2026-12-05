@@ -64,7 +64,7 @@ export function createBlade(rig, ctx) {
 
   function addFoe(kind, def = {}, x, z) {
     const knight = kind === "knight", trooper = kind === "trooper";
-    const m = makeHumanoid(trooper ? { model: "trooper",  armor: 0xe8ecf0, accent: 0x3a4050, helm: 0xf0f0f4, visor: 0x101010, visorGlow: 0.1, rifle: true } : { model: knight ? "knight" : "champion", tint: knight ? [0.16, 0.14, 0.18] : undefined, emsv: knight ? 0x5a0a0a : undefined, height: knight ? 1.85 : 1.85, armor: knight ? 0x2a2630 : 0x4a3a3a, accent: knight ? 0x8a1a1a : 0x7a2a2a, helm: knight ? 0x1a1620 : 0x3a2a2a, visor: 0xff3a2a, visorGlow: 3, blade: 0xff3a3a, hood: !trooper && !knight });
+    const m = makeHumanoid(trooper ? { model: "trooper",  armor: 0xe8ecf0, accent: 0x3a4050, helm: 0xf0f0f4, visor: 0x101010, visorGlow: 0.1, rifle: true } : { model: knight ? "ironknight" : "raider", height: knight ? 1.85 : 1.85, armor: knight ? 0x2a2630 : 0x4a3a3a, accent: knight ? 0x8a1a1a : 0x7a2a2a, helm: knight ? 0x1a1620 : 0x3a2a2a, visor: 0xff3a2a, visorGlow: 3, blade: 0xff3a3a, hood: !trooper && !knight });
     if (knight) m.scale.setScalar(1.28); scene.add(m);
     const hp = def.hp || (trooper ? 30 : knight ? 340 : 80);
     const wm = mesh(new THREE.SphereGeometry(1.2, 14, 10), 0xff6a3a, { opacity: 0, emissive: 0xff4a1a, ei: 1.5, cast: false, recv: false }); wm.material.depthWrite = false; wm.position.y = 1; m.add(wm);
