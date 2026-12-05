@@ -35,6 +35,32 @@ const PROPS = [
   ["LowPoly SciFi Containers Pack (CC BY 4.0)", "Raoul_in_Red", "Crates and cargo containers in Skyguard's street fights"],
   ["Maple trees pack, lowpoly, game ready, LODs (CC BY 4.0)", "LOLIPOP (sketchfab.com/lolipop_1707)", "The maple forest around the castle in Spellwright"],
 ];
+const GAME_ART = [
+  ["Light Fighter Spaceship (Sketchfab Standard licence)", "Kerem Kavalci", "Starbreak: the Ember fighter"],
+  ["Futuristic Airfighter CGPT-14 (CC BY 4.0)", "Jungle Jim", "Starbreak: the Lancer fighter"],
+  ["SpaceShip (CC BY 4.0)", "JazOone", "Starbreak: the Bulwark gunship"],
+  ["Spaceship - CB1 (CC BY 4.0)", "Lezalit", "Starbreak: Dominion raiders"],
+  ["Spaceship - Cargo (CC BY 4.0)", "Lezalit", "Starbreak: supply ships"],
+  ["Colony Tactical Ship (CC BY 4.0)", "Rakshaan", "Starbreak: the Ark"],
+  ["Giant Round Spacestation (CC BY 4.0)", "Jungle Jim", "Starbreak: signal relays"],
+  ["Mothership (CC BY 4.0)", "Duane's Mind", "Starbreak: the Dominion cruiser"],
+  ["Mothership Platypus (CC BY 4.0)", "Jungle Jim", "Starbreak: the Dominion dreadnought"],
+  ["Armored Guard Knight Rig (CC BY 4.0)", "DM-913", "Starbreak: the pilot and the Iron Knight; Shadow of Valoria: city guards"],
+  ["German KSK operator - rigged (CC BY 4.0)", "42manako", "Starbreak: Dominion troopers"],
+  ["Armored King (CC BY 4.0)", "Calviking073", "Starbreak: blade mercenaries"],
+  ["Spectral Assassin - Dark Fantasy (CC BY 4.0)", "Pigcraft", "Shadow of Valoria: the hero"],
+  ["MALDRAVEN // The Forsaken Oathkeeper (CC BY 4.0)", "Atahan3D", "Shadow of Valoria: Maldraven"],
+  ["DRAKTHORN // The Violet Outlaw (CC BY 4.0)", "Atahan3D", "Shadow of Valoria: Captain Vane and travellers"],
+  ["ALDERIC // The Sovereign King (CC BY 4.0)", "Atahan3D", "Shadow of Valoria: nobles"],
+  ["VEXMORTIS // The Plaguebound Alchemist (CC BY 4.0)", "Atahan3D", "Shadow of Valoria: plague doctors"],
+  ["CRIMSON PIRATE // The Rain Duelist (CC BY 4.0)", "Atahan.Danaci", "Shadow of Valoria: duelists"],
+  ["House with a tiled roof (CC BY 4.0)", "Helley", "Shadow of Valoria: town houses"],
+  ["Temple USD Workflow Test (CC BY 4.0)", "re1monsen", "Shadow of Valoria: the sanctum"],
+  ["DAE Diorama - Forest Loner (CC BY 4.0)", "vervoortward", "Shadow of Valoria: the hollow cabin"],
+  ["Rocky path (CC BY 4.0)", "Obi-Wanya", "Shadow of Valoria: rock outcrops"],
+  ["Trees Set A (CC BY 4.0)", "Satendra Saraswat", "Shadow of Valoria: trees"],
+  ["Modular Castle Wall Kit (CC BY-NC 4.0)", "Fred Beckhusen", "Shadow of Valoria: castle walls"],
+];
 const LICENCE = "https://creativecommons.org/licenses/by/4.0/";
 const WORKS = [
   ["Porsche 930 Turbo", "Lionsharp Studios", "Rennsport Turbo"],
@@ -139,6 +165,18 @@ export default function CreditsPage() {
         <p>The crates and cargo containers in the free 3D games are from the model below, under CC BY 4.0, found on Sketchfab. We resized it, split it into single pieces and compressed the textures.</p>
         <ul className="mt-4 space-y-3">
           {PROPS.map(([title, author, inGame]) => (
+            <li key={title} className="st-band p-4">
+              <p className="text-[15px] font-semibold text-[#f5f0ff]">{title}</p>
+              <p className="text-[14px] mt-0.5">by {author}</p>
+              <p className="text-[13.5px] mt-1 text-[#a99fd6]">In the game: {inGame}</p>
+            </li>
+          ))}
+        </ul>
+      </LegalSection>
+      <LegalSection id="gameart" title="3D models: Starbreak and Shadow of Valoria">
+        <p>The ships, fighters, characters and buildings in Starbreak and Shadow of Valoria are the models below, found on Sketchfab and used under the licence shown next to each. We resized them, simplified the shapes, compressed the textures and posed the characters with the games&apos; own animation. The names in the games are our own.</p>
+        <ul className="mt-4 space-y-3">
+          {GAME_ART.map(([title, author, inGame]) => (
             <li key={title} className="st-band p-4">
               <p className="text-[15px] font-semibold text-[#f5f0ff]">{title}</p>
               <p className="text-[14px] mt-0.5">by {author}</p>

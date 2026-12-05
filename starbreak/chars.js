@@ -6,35 +6,44 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { clone as skClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 
-let src = null, ready = null;
+// One model per fighter type. map: our joint name -> the model's bone name (after cleaning). flip: model faces -Z.
+export const CHAR_MODELS = {
+  knight: { file: "knight", flip: true, tintMat: "Guard_Material", hide: ["Spear_Material"], map: { Pelvis: "Pelvis", Spine: "Spine", Torso: "Torso", Neck: "Neck", Head: "Head", UpperarmL: "UpperarmL", UpperarmR: "UpperarmR", ForearmL: "ForearmL", ForearmR: "ForearmR", HandR: "HandR", ThighL: "ThighL", ThighR: "ThighR", LowerLegL: "LowerLegL", LowerLegR: "LowerLegR", FootL: "FootL", FootR: "FootR" } },
+  trooper: { file: "trooper", flip: false, map: { Pelvis: "Hips", Spine: "Spine1", Torso: "Spine2", Neck: "Neck", Head: "Head", UpperarmL: "LeftArm", UpperarmR: "RightArm", ForearmL: "LeftForeArm", ForearmR: "RightForeArm", HandR: "RightHand", ThighL: "LeftUpLeg", ThighR: "RightUpLeg", LowerLegL: "LeftLeg", LowerLegR: "RightLeg", FootL: "LeftFoot", FootR: "RightFoot" } },
+  champion: { file: "champion", flip: true, map: { Pelvis: "Pelvis", Spine: "Spine", Torso: "Spine1", Neck: "Neck", Head: "Head", UpperarmL: "L_UpperArm", UpperarmR: "R_UpperArm", ForearmL: "L_ForeArm", ForearmR: "R_ForeArm", HandR: "R_Hand", ThighL: "L_Thigh", ThighR: "R_Thigh", LowerLegL: "L_Calf", LowerLegR: "R_Calf", FootL: "L_Foot", FootR: "R_Foot" } },
+};
+const srcs = {}; let ready = null;
 export function loadChars() {
   if (ready) return ready;
-  ready = new Promise((res) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load("/starbreak/chars/knight.glb", (g) => { src = g.scene; res(true); }, undefined, () => res(false)));
+  const gl = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  ready = Promise.all(Object.entries(CHAR_MODELS).map(([k, d]) => new Promise((res) => gl.load(`/starbreak/chars/${d.file}.glb`, (g) => { srcs[k] = g.scene; res(true); }, undefined, () => res(false)))));
   return ready;
 }
-export const hasChars = () => !!src;
+export const hasChars = (k = "knight") => !!srcs[k] || !!srcs.knight;
+const clean = (n) => n.replace(/^mixamorig:?/, "").replace(/\s+/g, "_").replace(/_\d+$/, "").replace(/^_+|_+$/g, "");
 
-const tmpQ = new THREE.Quaternion(), ax = new THREE.Vector3();
+const qG = new THREE.Quaternion(), qW = new THREE.Quaternion(), tmpQ = new THREE.Quaternion(), ax = new THREE.Vector3();
 const qa = (x, y, z) => new THREE.Quaternion().setFromAxisAngle(ax.set(x, y, z), 1);
 const qx = (a) => new THREE.Quaternion().setFromAxisAngle(ax.set(1, 0, 0), a), qy = (a) => new THREE.Quaternion().setFromAxisAngle(ax.set(0, 1, 0), a), qz = (a) => new THREE.Quaternion().setFromAxisAngle(ax.set(0, 0, 1), a);
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 function modelQuat(n, top, out = new THREE.Quaternion()) { out.identity(); for (let x = n; x && x !== top; x = x.parent) out.premultiply(x.quaternion); return out; }
 function setW(bone, R, top) { modelQuat(bone.parent, top, tmpQ).invert(); bone.quaternion.copy(tmpQ).multiply(R).multiply(bone.userData.restW); }
 
-// o: { tint:[r,g,b], rifle, blade (hex), glowColor, height }
+// o: { model, tint:[r,g,b] (knight only), rifle, blade (hex), emissive, height }
 export function makeKnightFighter(o = {}) {
-  if (!src) return null;
-  const m = skClone(src), model = new THREE.Group(); model.rotation.y = Math.PI; model.add(m);
+  let key = o.model || "knight"; if (!srcs[key]) key = "knight"; const D = CHAR_MODELS[key], src = srcs[key]; if (!src) return null;
+  const m = skClone(src), model = new THREE.Group(); model.rotation.y = D.flip ? Math.PI : 0; model.add(m); const F = D.flip ? 1 : -1;
   const wrap = new THREE.Group(); wrap.add(model); m.updateMatrixWorld(true);
-  const B = {}; m.traverse((n) => { if (n.isBone) B[n.name.replace(/_\d+$/, "")] = n; });
+  const raw = {}; m.traverse((n) => { if (n.isBone) { const k = clean(n.name); if (!raw[k]) raw[k] = n; } });
+  const B = {}; for (const [ours, theirs] of Object.entries(D.map)) B[ours] = raw[theirs];
   const need = ["Pelvis", "Spine", "Torso", "Neck", "Head", "UpperarmL", "UpperarmR", "ForearmL", "ForearmR", "HandR", "ThighL", "ThighR", "LowerLegL", "LowerLegR", "FootL", "FootR"];
   if (need.some((k) => !B[k])) return null;
-  for (const b of Object.values(B)) b.userData.restW = modelQuat(b, m);
+  for (const b of Object.values(raw)) b.userData.restW = modelQuat(b, m);
   const tint = o.tint || [0.6, 0.62, 0.7]; let spear = null; const box = new THREE.Box3();
   m.traverse((n) => {
     if (!n.isMesh) return; n.castShadow = true; n.frustumCulled = false; n.material = n.material.clone(); const nm = n.material.name;
-    if (nm === "Spear_Material") spear = n;
-    else { if (nm === "Guard_Material") { n.material.color.setRGB(tint[0], tint[1], tint[2]); n.material.metalness = Math.min(0.8, n.material.metalness || 0.5); n.material.roughness = Math.max(0.45, n.material.roughness || 0.6); n.material.emissive = new THREE.Color(o.emissive || 0x000000); n.material.emissiveIntensity = o.emissive ? 0.35 : 0; } box.expandByObject(n); }
+    if ((D.hide || []).includes(nm)) spear = n;
+    else { if (o.tint && nm === D.tintMat) { n.material.color.setRGB(tint[0], tint[1], tint[2]); n.material.metalness = Math.min(0.8, n.material.metalness || 0.5); n.material.roughness = Math.max(0.45, n.material.roughness || 0.6); n.material.emissive = new THREE.Color(o.emissive || 0x000000); n.material.emissiveIntensity = o.emissive ? 0.12 : 0; } box.expandByObject(n); }
   });
   if (spear) spear.visible = false;
   const hgt = box.max.y - box.min.y || 1.9, s = (o.height || 1.85) / hgt; wrap.scale.setScalar(s); model.position.y = -box.min.y;
@@ -43,20 +52,24 @@ export function makeKnightFighter(o = {}) {
   const arm = new THREE.Group(), arm2 = new THREE.Group(), legs = [new THREE.Group(), new THREE.Group()], head = new THREE.Group(), body = new THREE.Group();
   const g = new THREE.Group(); g.add(wrap);
   // weapon holder in the right hand; scaled back to metres
-  const wp = new THREE.Object3D(); B.HandR.add(wp); const hold = new THREE.Group(); hold.scale.setScalar(1 / s); wp.add(hold);
+  const wp = new THREE.Object3D(); B.HandR.add(wp); const hold = new THREE.Group(); wp.add(hold); g.updateMatrixWorld(true); { const ws = new THREE.Vector3(); wp.getWorldScale(ws); hold.scale.setScalar(1 / (ws.x || 1)); }
   hold.rotation.set(0, 0, 0);
   const L = (k) => B[k + "L"], R = (k) => B[k + "R"];
   const legB = [[L("Thigh"), L("LowerLeg"), L("Foot")], [R("Thigh"), R("LowerLeg"), R("Foot")]], armB = [[L("Upperarm"), L("Forearm")], [R("Upperarm"), R("Forearm")]], A = [arm2, arm];
   const sync = () => {
     wrap.rotation.y = body.rotation.y; wrap.rotation.x = body.rotation.x;
-    setW(B.Pelvis, qx(0), m); setW(B.Spine, qx(0), m); setW(B.Torso, qx(0), m);
+    setW(B.Pelvis, qx(0), m); setW(B.Spine, qx(0), m); setW(B.Torso, qx(0), m); setW(B.Neck, qx(0), m); setW(B.Head, qx(0), m);
     for (let i = 0; i < 2; i++) {
       const [th, sh, ft] = legB[i], sw = legs[i].rotation.x, pt = -sw * 0.8, kn = Math.max(0, sw) * 1.1 + Math.max(0, -sw) * 0.25;
-      setW(th, qx(pt), m); setW(sh, qx(pt - kn), m); setW(ft, qx(0), m);
+      setW(th, qx(pt * F), m); setW(sh, qx((pt - kn) * F), m); setW(ft, qx(0), m);
       const [up, fo] = armB[i], a = A[i], swing = -a.rotation.x, splay = Math.abs(a.rotation.z), sg = side[i === 0 ? "UpperarmL" : "UpperarmR"];
       const low = (1.3 - splay * 1.3) * sg, tw = cl(swing, -2.6, 3.0);
-      setW(up, qx(tw).multiply(qz(low)), m); setW(fo, qx(tw + 0.3).multiply(qz(low)), m);
+      setW(up, qx(tw * F).multiply(qz(low)), m); setW(fo, qx((tw + 0.3) * F).multiply(qz(low)), m);
     }
+    // aim the weapon in body space (hand bones point different ways in every model)
+    g.updateMatrixWorld(true); g.getWorldQuaternion(qG).invert(); wp.getWorldQuaternion(qW);
+    const sw = -arm.rotation.x, tgt = qy(wrap.rotation.y).multiply(qy(-arm.rotation.z * 0.8)).multiply(qx(-(sw - 0.7)));
+    hold.quaternion.copy(qW.premultiply(qG).invert()).multiply(tgt);
   };
   g.userData = { body, arm, arm2, legs, hold, head, tip: null, blade: null, glow: null, sync, real: true, scaleK: s };
   // weapon
