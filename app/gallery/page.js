@@ -7,12 +7,12 @@ import { getViewer } from "@/lib/viewer";
 import { GALLERY } from "@/lib/gallery";
 
 export const metadata = {
-  title: "Game gallery: the Legend Pass flagship games",
+  title: "Game gallery: Legend Pass flagships and new 3D games",
   alternates: { canonical: "/gallery" },
-  description: "See the four Legend Pass flagship games in full resolution: Midnight Burn open-world night racing, Operation Blacksite tactical shooter, Ashtide town builder and Wrath of Olympus strategy.",
+  description: "See the Legend Pass flagship games and our newest 3D games in full resolution: real in-game screenshots, nothing to download.",
   openGraph: {
     title: "Tap & Score Game Gallery — Legend Pass flagship games",
-    description: "Real in-game screenshots of Midnight Burn, Operation Blacksite, Ashtide and Wrath of Olympus.",
+    description: "Real in-game screenshots of the Legend Pass flagships and the newest Tap & Score 3D games.",
     images: [{ url: "/gallery/mb-tokyo-neon.jpg", width: 1920, height: 1080, alt: "Midnight Burn — neon Tokyo at night" }],
   },
 };
@@ -35,7 +35,7 @@ export default async function GalleryPage() {
           <div className="flex justify-center mb-4"><TierBadge tier="legend" size="lg" /></div>
           <h1 className="st-h1" style={{ fontSize: "clamp(2rem, 5vw, 3.6rem)" }}>Full 3D games, right in your browser</h1>
           <p className="text-[#e6e0ff] text-[15.5px] sm:text-[17px] max-w-2xl mx-auto leading-relaxed mt-4 mb-8">
-            These are the four flagship games that come with Legend Pass. {total} real screenshots, straight from the games. Nothing to download.
+            The flagship games that come with Legend Pass, plus our newest free 3D games. {total} real screenshots, straight from the games. Nothing to download.
           </p>
           <div className="flex flex-wrap justify-center gap-3" style={{ "--acc": "#ff3ea5" }}>
             <Link href="/pricing" className="st-btn st-btn-primary">Get Legend Pass{price ? `, ${price} a month` : ""}</Link>
@@ -75,7 +75,7 @@ export default async function GalleryPage() {
         <section className="st-panel p-8 sm:p-12 text-center" style={{ boxShadow: "inset 0 0 0 1px rgba(255,62,165,.4)" }}>
           <h2 className="st-h1" style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)" }}>Play all four</h2>
           <p className="text-[#e6e0ff] text-[15.5px] max-w-xl mx-auto leading-relaxed mt-3 mb-6">
-            One Legend Pass unlocks all four flagship games, plus every Power Pass and Free game. Best on a laptop or desktop. Cancel any time.
+            One Legend Pass unlocks every flagship game, plus every Power Pass and Free game. Best on a laptop or desktop. Cancel any time.
           </p>
           <Link href="/pricing" className="st-btn st-btn-primary" style={{ "--acc": "#ff3ea5" }}>See Legend Pass{price ? `, ${price} a month` : ""}</Link>
           <p className="text-[12.5px] st-muted mt-5">Screenshots are taken directly from the games and may look different on your device and graphics settings.</p>

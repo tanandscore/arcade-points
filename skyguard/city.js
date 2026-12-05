@@ -6,6 +6,7 @@ import { THREE, mesh, glowMesh, sprite, rnd, clamp } from "@/threeplay/core";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { CITY_LIB, libMaterial, preloadCityLib } from "@/midnightburn/engine/cityLib";
 import { addPrefab, chooseLib } from "@/syndicate/engine/art";
+import { machine } from "@/threeplay/realChars";
 
 // load the building library once (shared cache with Midnight Burn and Heatline). Resolves true when real buildings are available.
 export function preloadSkyArt() {
@@ -18,11 +19,11 @@ class Batch {
   geometry() { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.v > 65000 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1)); g.computeBoundingSphere(); return g; }
 }
 let LIBMAT = null;
-const libMat = (night) => { if (!LIBMAT) LIBMAT = libMaterial(null); LIBMAT.emissiveIntensity = night ? 1.25 : 0; return LIBMAT; };
+const libMat = (night) => { if (!LIBMAT) LIBMAT = libMaterial(null); LIBMAT.emissiveIntensity = night ? 0.55 : 0; return LIBMAT; };
 // one real building on a lot: fitted to the lot, its height kept close to what the level asked for. Returns the size it really took.
 function realBuilding(B, cx, cz, w, d, h, r, rot = 0, face = 0) {
   const c = chooseLib(h > 55 ? ["tower"] : ["mid"], r(), w, d, 1); if (!c) return null;
-  const hh = h == null ? c.h : Math.max(c.h * 0.75, Math.min(c.h * 1.6, h));
+  const hh = h == null ? c.h : Math.max(c.h * 0.9, Math.min(c.h * 1.22, h)); // keep the real proportions: stretched windows look fake
   addPrefab(B, c.it, cx, cz, 0, hh, rot, c.w, c.d, face || (r() < 0.5 ? 1 : -1), r() < 0.5, 0.86 + r() * 0.26);
   return { w: c.w, d: c.d, h: hh };
 }
@@ -147,7 +148,7 @@ export function buildPlaza(rig, o = {}) {
     yard.forEach(([nm, len, a], i) => { const g = new THREE.Group(), ang = a + (i % 2) * 0.12, d = R + 4.2 + (i % 2) * 1.2; g.position.set(Math.cos(ang) * d, 0, Math.sin(ang) * d); g.rotation.y = -ang + Math.PI / 2; scene.add(g); putProp(g, nm, len); }); }
   const make = (kind, x, z, ang) => {
     const g = new THREE.Group(), hue = rnd(0, 1), c = new THREE.Color().setHSL(hue, 0.55, 0.42);
-    if (kind === "car") { const b = mesh(new THREE.BoxGeometry(2.1, 0.8, 4.4), c, { metal: 0.5, rough: 0.35 }); b.position.y = 0.7; g.add(b); const t = mesh(new THREE.BoxGeometry(1.8, 0.7, 2.2), c.clone().multiplyScalar(0.8), { metal: 0.5, rough: 0.3 }); t.position.set(0, 1.35, -0.2); g.add(t); const gl = mesh(new THREE.BoxGeometry(1.7, 0.5, 2.0), 0x20303c, { metal: 0.8, rough: 0.1 }); gl.position.set(0, 1.38, -0.2); gl.scale.set(1.02, 0.9, 1.02); g.add(gl); for (const [sx, sz] of [[-1, -1.4], [1, -1.4], [-1, 1.4], [1, 1.4]]) { const w = mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.3, 10), 0x15171c); w.rotation.z = Math.PI / 2; w.position.set(sx * 1.05, 0.4, sz); g.add(w); } const hl = glowMesh(new THREE.BoxGeometry(1.6, 0.18, 0.1), 0xfff2c0, 1.5); hl.position.set(0, 0.8, 2.22); g.add(hl); }
+    if (kind === "car") { const real = machine("car"); if (real) { g.add(real); } else { const b = mesh(new THREE.BoxGeometry(2.1, 0.8, 4.4), c, { metal: 0.5, rough: 0.35 }); b.position.y = 0.7; g.add(b); const t = mesh(new THREE.BoxGeometry(1.8, 0.7, 2.2), c.clone().multiplyScalar(0.8), { metal: 0.5, rough: 0.3 }); t.position.set(0, 1.35, -0.2); g.add(t); const gl = mesh(new THREE.BoxGeometry(1.7, 0.5, 2.0), 0x20303c, { metal: 0.8, rough: 0.1 }); gl.position.set(0, 1.38, -0.2); gl.scale.set(1.02, 0.9, 1.02); g.add(gl); for (const [sx, sz] of [[-1, -1.4], [1, -1.4], [-1, 1.4], [1, 1.4]]) { const w = mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.3, 10), 0x15171c); w.rotation.z = Math.PI / 2; w.position.set(sx * 1.05, 0.4, sz); g.add(w); } const hl = glowMesh(new THREE.BoxGeometry(1.6, 0.18, 0.1), 0xfff2c0, 1.5); hl.position.set(0, 0.8, 2.22); g.add(hl); } }
     else { const b = mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), 0x9a7a4a, { rough: 0.9 }); b.position.y = 0.7; g.add(b); const s = mesh(new THREE.BoxGeometry(1.45, 0.12, 1.45), 0x6a4e2a); s.position.y = 0.7; g.add(s);
       // Upgrade 164: swap the plain box for a real crate model as soon as it has loaded (the box stays if it cannot load).
       putProp(g, "crate_small_a", 1.5, { rotY: rnd(0, 6.28), clear: () => { g.remove(b); g.remove(s); } }); }
