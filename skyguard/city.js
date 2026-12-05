@@ -129,12 +129,15 @@ export function buildCity(rig, o = {}) {
 }
 
 // A plaza arena for the street fights: a roundish paved court ringed by buildings, with parked cars and crates to throw.
+// real photo textures already on the site (Midnight Burn): asphalt and worn concrete for the fight arenas
+const TEXL = new THREE.TextureLoader(), texCache = {};
+function realTex(url, rep, srgb = true) { const k = url + rep; if (texCache[k]) return texCache[k]; const t = TEXL.load(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return (texCache[k] = t); }
 export function buildPlaza(rig, o = {}) {
   const { scene } = rig, R = o.R ?? 17, props = [], rim = [];
-  const floor = new THREE.Mesh(new THREE.CylinderGeometry(R + 2, R + 2, 0.4, 56), new THREE.MeshStandardMaterial({ color: o.floor ?? 0x4a4e58, roughness: 0.85 })); floor.position.y = -0.2; floor.receiveShadow = true; scene.add(floor);
-  const road = new THREE.Mesh(new THREE.RingGeometry(R - 3, R + 6, 56), new THREE.MeshStandardMaterial({ color: 0x23262e, roughness: 0.95 })); road.rotation.x = -Math.PI / 2; road.position.y = 0.01; road.receiveShadow = true; scene.add(road);
+  const floor = new THREE.Mesh(new THREE.CylinderGeometry(R + 2, R + 2, 0.4, 56), new THREE.MeshStandardMaterial({ color: o.floor ?? 0x9a9ea6, roughness: 0.92, map: realTex("/midnightburn/city/concrete_detail.webp", 6), bumpMap: realTex("/midnightburn/city/grime_detail.webp", 9, false), bumpScale: 0.6 })); floor.position.y = -0.2; floor.receiveShadow = true; scene.add(floor);
+  const road = new THREE.Mesh(new THREE.RingGeometry(R - 3, R + 6, 56), new THREE.MeshStandardMaterial({ color: 0x8a8a90, roughness: 0.95, map: realTex("/midnightburn/city/asphalt_real.jpg", 10) })); road.rotation.x = -Math.PI / 2; road.position.y = 0.01; road.receiveShadow = true; scene.add(road);
   const mark = glowMesh(new THREE.TorusGeometry(R - 0.8, 0.07, 6, 72), o.ring ?? 0xffd24a, 1.4); mark.rotation.x = Math.PI / 2; mark.position.y = 0.04; scene.add(mark);
-  const gnd = new THREE.Mesh(new THREE.CircleGeometry(400, 24), new THREE.MeshStandardMaterial({ color: 0x1c1f26, roughness: 1 })); gnd.rotation.x = -Math.PI / 2; gnd.position.y = -0.5; scene.add(gnd);
+  const gnd = new THREE.Mesh(new THREE.CircleGeometry(400, 24), new THREE.MeshStandardMaterial({ color: 0x5a5c62, roughness: 1, map: realTex("/midnightburn/city/asphalt_real.jpg", 60) })); gnd.rotation.x = -Math.PI / 2; gnd.position.y = -0.5; scene.add(gnd);
   const PB = CITY_LIB.ready ? new Batch() : null;
   for (let i = 0; i < 26; i++) {
     const a = (i / 26) * Math.PI * 2 + rnd(-0.05, 0.05), d = R + 12 + rnd(0, 14), w = rnd(10, 18), h = rnd(26, 110), dd = rnd(10, 18);
