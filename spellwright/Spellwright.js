@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useCallback } from "react";
+import { loadSpellChars } from "./combat";
 import { useStage, stageBoxStyle } from "@/games/FullscreenStage";
 import { THREE, createRig, clearScene, mesh } from "@/threeplay/core";
 import { makeCastle, makeTerrain, makeTrees } from "./scenery";
@@ -87,7 +88,7 @@ export default function Spellwright({ onFinish, accentColor = "#6fa8ff" }) {
     try { rig = createRig(mountRef.current, { exposure: 1.15, bloom: [0.5, 0.65, 0.8], shadows: true, grade: { vig: 0.45, grain: 0.015, sat: 1.08, contrast: 1.07, shadow: [0.92, 0.95, 1.08], high: [1.05, 1.0, 0.94] } }); } catch (e) { setFail(true); return; }
     rigRef.current = rig; rig.update = (dt, t) => { if (modeRef.current) modeRef.current.update(dt, t); else if (menuRef.current) menuRef.current.update(dt, t); };
     rig.setLockHandler((on) => { setLocked(on); if (!on && screenRef.current === "play" && !rig.noPause) { rig.paused = true; setPaused(true); } });
-    menuRef.current = buildMenuScene(rig); rig.start();
+    menuRef.current = buildMenuScene(rig); rig.start(); loadSpellChars();
     const iv = setInterval(() => { if (modeRef.current && !rig.paused) setHud(modeRef.current.snapshot()); }, 90);
     const esc = (e) => { if (e.code === "Escape" && screenRef.current === "play" && !rig.noPause) { rig.paused = !rig.paused; setPaused(rig.paused); if (!rig.paused) { try { rig.el.requestPointerLock(); } catch {} } } };
     window.addEventListener("keydown", esc);
@@ -200,7 +201,7 @@ export default function Spellwright({ onFinish, accentColor = "#6fa8ff" }) {
             <span style={{ ...panel, padding: "6px 12px" }}>Wand power <b style={{ color: GOLD }}>{powerOf(prog)}</b> <span style={{ opacity: 0.7 }}>(earn stars to raise it)</span></span>
             <button onClick={() => setScreen("help")} style={{ ...panel, padding: "6px 12px", cursor: "pointer" }}>How to play</button>
           </div>
-          {(prog.duel[0] >= 1 || qa()) ? (
+          {(prog.duel[0] >= 1 || qa) ? (
             <div style={{ display: "flex", gap: 12, alignItems: "stretch", flexWrap: "wrap", justifyContent: "center", color: "#f4ecd8" }}>
               <button onClick={() => { rigRef.current && rigRef.current.sound.play("click"); launch("crypt", 0, { rift: true }); }} style={{ ...panel, padding: "14px 22px", cursor: "pointer", borderColor: GOLD, textAlign: "left", boxShadow: `0 0 24px -8px ${GOLD}` }}>
                 <div style={{ fontSize: 20, fontWeight: 800, color: GOLD }}>🕳️ The Endless Descent</div>

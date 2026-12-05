@@ -37,9 +37,9 @@ const PROPS = [
 ];
 const GAME_ART = [
   ["AURENCAST // The Ivory Oathkeeper (CC BY 4.0)", "Atahan3D", "Skyguard: the guardian you play"],
-  ["Ash-Grey Cultist - Ritual Mask & Chains (CC BY 4.0)", "Pigcraft", "Skyguard: the street gang"],
-  ["Dark Fantasy Sorceress - Crystal Staff (CC BY 4.0)", "Pigcraft", "Skyguard: the shield sorceress"],
-  ["ZUGVEIL // The Final Gambit (CC BY 4.0)", "Atahan3D", "Skyguard: Overload, the final boss"],
+  ["Ash-Grey Cultist - Ritual Mask & Chains (CC BY 4.0)", "Pigcraft", "Skyguard: the street gang; Spellwright: imps and shades"],
+  ["Dark Fantasy Sorceress - Crystal Staff (CC BY 4.0)", "Pigcraft", "Skyguard: the shield sorceress; Spellwright: the witch you play"],
+  ["ZUGVEIL // The Final Gambit (CC BY 4.0)", "Atahan3D", "Skyguard: Overload, the final boss; Spellwright: the Warlock"],
   ["Light Fighter Spaceship (Sketchfab Standard licence)", "Kerem Kavalci", "Starbreak: the Ember fighter"],
   ["Futuristic Airfighter CGPT-14 (CC BY 4.0)", "Jungle Jim", "Starbreak: the Lancer fighter"],
   ["SpaceShip (CC BY 4.0)", "JazOone", "Starbreak: the Bulwark gunship"],
@@ -54,11 +54,11 @@ const GAME_ART = [
   ["The Knight (CC BY 4.0)", "Elite Big Speakerman", "Starbreak: blade mercenaries"],
   ["Heavy Knight (CC BY 4.0)", "JakeHoughton", "Starbreak: the Iron Knight"],
   ["Spectral Assassin - Dark Fantasy (CC BY 4.0)", "Pigcraft", "Shadow of Valoria: the hero"],
-  ["MALDRAVEN // The Forsaken Oathkeeper (CC BY 4.0)", "Atahan3D", "Shadow of Valoria: Maldraven"],
+  ["MALDRAVEN // The Forsaken Oathkeeper (CC BY 4.0)", "Atahan3D", "Shadow of Valoria: Maldraven; Spellwright: a rival duelist and the crypt brutes"],
   ["DRAKTHORN // The Violet Outlaw (CC BY 4.0)", "Atahan3D", "Shadow of Valoria: Captain Vane and travellers"],
   ["ALDERIC // The Sovereign King (CC BY 4.0)", "Atahan3D", "Shadow of Valoria: nobles"],
   ["VEXMORTIS // The Plaguebound Alchemist (CC BY 4.0)", "Atahan3D", "Shadow of Valoria: plague doctors"],
-  ["CRIMSON PIRATE // The Rain Duelist (CC BY 4.0)", "Atahan.Danaci", "Shadow of Valoria: duelists"],
+  ["CRIMSON PIRATE // The Rain Duelist (CC BY 4.0)", "Atahan.Danaci", "Shadow of Valoria: duelists; Spellwright: rival duelists and broom racers"],
   ["House with a tiled roof (CC BY 4.0)", "Helley", "Shadow of Valoria: town houses"],
   ["Temple USD Workflow Test (CC BY 4.0)", "re1monsen", "Shadow of Valoria: the sanctum"],
   ["DAE Diorama - Forest Loner (CC BY 4.0)", "vervoortward", "Shadow of Valoria: the hollow cabin"],
@@ -178,8 +178,8 @@ export default function CreditsPage() {
           ))}
         </ul>
       </LegalSection>
-      <LegalSection id="gameart" title="3D models: Starbreak, Skyguard and Shadow of Valoria">
-        <p>The ships, fighters, characters and buildings in Starbreak, Skyguard and Shadow of Valoria are the models below, found on Sketchfab and used under the licence shown next to each. We resized them, simplified the shapes, compressed the textures and posed the characters with the games&apos; own animation. The names in the games are our own.</p>
+      <LegalSection id="gameart" title="3D models: Starbreak, Skyguard, Spellwright and Shadow of Valoria">
+        <p>The ships, fighters, characters and buildings in Starbreak, Skyguard, Spellwright and Shadow of Valoria are the models below, found on Sketchfab and used under the licence shown next to each. We resized them, simplified the shapes, compressed the textures and posed the characters with the games&apos; own animation. The names in the games are our own.</p>
         <ul className="mt-4 space-y-3">
           {GAME_ART.map(([title, author, inGame]) => (
             <li key={title} className="st-band p-4">

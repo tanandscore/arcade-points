@@ -2,11 +2,24 @@
 // Spellwright's spell-fighting engine: used by both the Duel Club and the Crypt. It owns the player wizard, enemy wizards and monsters,
 // the spells flying between them, and the over-the-shoulder camera. Each mode just supplies an arena (walls) and tells it which foes to spawn.
 import { THREE, clamp, lerp, rnd, angDiff, mesh, glowMesh, sprite } from "@/threeplay/core";
+import { loadReal, realFigure } from "@/threeplay/realChars";
+
+// Real sculpted people for every wizard and monster (loaded before a fight starts). The block figures below are only a fallback.
+export const loadSpellChars = () => loadReal(["sg_witch", "v_duel", "v_mald", "v_doctor", "sg_civ2", "sg_cult", "sg_queen", "v_hero"]);
+const DUELIST_ART = ["v_duel", "v_mald", "sg_civ2", "v_doctor"];
+function realWizard(key, o, height = 1.85) {
+  const F = realFigure(key, height, { arms: true, autoWalk: true }); if (!F) return null;
+  const tip = new THREE.Object3D(); const holder = new THREE.Group(); const t2 = new THREE.Object3D(); t2.position.set(0, 0.05, 0.75); holder.add(t2); F.holdInHand(holder);
+  tip.position.set(0, 0, 0); t2.add(tip); const glow = sprite(o.magic ?? 0x8fd0ff, 0.6, 0.9); tip.add(glow);
+  F.g.userData = { body: F.body, arm: F.arms[0], arm2: F.arms[1], tip, glow, cape: new THREE.Group(), wand: new THREE.Object3D(), real: true };
+  return F.g;
+}
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 // ---------- characters ----------
 export function makeWizard(o = {}) {
+  if (o.art) { const w = realWizard(o.art, o, o.height); if (w) return w; }
   const robe = o.robe ?? 0x3b4cc0, trim = o.trim ?? 0xf2c230, hat = o.hat ?? robe, skin = o.skin ?? 0xe8b894, g = new THREE.Group();
   const body = new THREE.Group(); g.add(body);
   const R = mesh(new THREE.CylinderGeometry(0.26, 0.55, 1.15, 14), robe, { rough: 0.8 }); R.position.y = 0.6; body.add(R);
@@ -30,7 +43,15 @@ export function makeWizard(o = {}) {
   return g;
 }
 
+const MONSTER_ART = { imp: ["sg_cult", 1.45], brute: ["v_mald", 2.9], shade: ["sg_cult", 2.0] };
 export function makeMonster(kind, o = {}) {
+  const ma = MONSTER_ART[kind];
+  if (ma) { const F = realFigure(ma[0], ma[1], { autoWalk: true }); if (F) {
+    if (kind === "shade") F.g.traverse((n) => { if (n.isMesh && n.material) { n.material = n.material.clone(); n.material.emissive = new THREE.Color(o.eye ?? 0x7030c0); n.material.emissiveIntensity = 0.35; n.material.transparent = true; n.material.opacity = 0.82; } });
+    if (kind === "imp") F.g.traverse((n) => { if (n.isMesh && n.material) { n.material = n.material.clone(); n.material.emissive = new THREE.Color(o.eye ?? 0xff5020); n.material.emissiveIntensity = 0.18; } });
+    const ud = { body: F.body, head: F.head, real: true }; if (kind === "shade") { const orb = sprite(o.eye ?? 0xc070ff, 1.1, 0.8); orb.position.set(0.5, 1.3, 0.4); F.g.add(orb); ud.tip = orb; }
+    F.g.userData = ud; return F.g; } }
+  if (kind === "warlock") { const w = realWizard("sg_queen", { magic: 0xd070ff }, 3.1); if (w) { const aura = sprite(0xb048ff, 6, 0.45); aura.position.y = 1.8; w.add(aura); return w; } }
   const g = new THREE.Group(), c = o.color ?? 0x6a7a62;
   if (kind === "imp") {
     const b = mesh(new THREE.SphereGeometry(0.42, 12, 10), c, { rough: 0.6 }); b.scale.set(1, 1.1, 0.9); b.position.y = 0.7; g.add(b);
@@ -69,7 +90,7 @@ export function createCombat(rig, arena, opts = {}) {
   const { scene, fx, sound } = rig;
   const power = opts.power || 1;
   const P = { pos: V(arena.start ? arena.start[0] : 0, 0, arena.start ? arena.start[1] : 0), vel: V(), yaw: 0, hp: 100 + (power - 1) * 12, maxHp: 100 + (power - 1) * 12, mana: 100, ult: 0, ward: 0, wardAge: 9, roll: 0, rollCd: 0, castT: 0, cd: { zing: 0, gale: 0, frost: 0 }, frozen: 0, stun: 0, invul: 0, alive: true, r: 0.45, grounded: true, walk: 0, hurtFlash: 0, dmgMul: 1 + (power - 1) * 0.14, cdSpeed: 1, manaRegen: 1, guard: 1, rollCdMax: 0.9, ultMul: 1, killHeal: 0, killMana: 0, reviveLeft: 0, perks: {}, bank: 0, kills: 0, damageTaken: 0, shotsFired: 0, shotsHit: 0, parries: 0 };
-  const player = makeWizard({ robe: 0x2f46c8, trim: 0xf2c230, hat: 0x232e8a, cape: 0xc03a3a, magic: 0x8fd0ff }); scene.add(player);
+  const player = makeWizard({ art: "sg_witch", robe: 0x2f46c8, trim: 0xf2c230, hat: 0x232e8a, cape: 0xc03a3a, magic: 0x8fd0ff }); scene.add(player);
   const wardMesh = mesh(new THREE.SphereGeometry(1.15, 20, 14), 0x6fa8ff, { opacity: 0.0, emissive: 0x2a60c0, ei: 1.2, cast: false, recv: false }); wardMesh.material.depthWrite = false; wardMesh.position.y = 1; scene.add(wardMesh);
   const foes = [], shots = [], meteors = [], rings = [], temp = V(), temp2 = V();
   let cam = { yaw: Math.PI, pitch: 0.2, dist: opts.camDist || 7.2, pos: V(), look: V() }, lock = null, aimPoint = V(), toast = "", toastT = 0, combo = 0;
@@ -88,7 +109,7 @@ export function createCombat(rig, arena, opts = {}) {
   };
   function addFoe(def) {
     const kind = def.kind || "duelist", base = FOES[kind](def);
-    const model = kind === "duelist" ? makeWizard({ robe: def.robe, trim: def.trim, hat: def.hat ?? def.robe, skin: def.skin, magic: def.magic ?? 0xff8a5a, cape: def.cape }) : makeMonster(kind === "warlock" ? "warlock" : kind, { color: def.color, eye: def.eye });
+    const model = kind === "duelist" ? makeWizard({ art: DUELIST_ART[(foes.length + (def.robe || 0)) % DUELIST_ART.length], robe: def.robe, trim: def.trim, hat: def.hat ?? def.robe, skin: def.skin, magic: def.magic ?? 0xff8a5a, cape: def.cape }) : makeMonster(kind === "warlock" ? "warlock" : kind, { color: def.color, eye: def.eye });
     if (def.scale) model.scale.setScalar(def.scale);
     scene.add(model);
     const hpScale = 1 + (opts.hpScale || 0);
