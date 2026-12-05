@@ -1,8 +1,31 @@
 "use client";
-// Skyguard city: a procedural skyscraper city (merged geometry, window textures, traffic, lamps). All art is built in code.
+// Skyguard city: skyscraper blocks, traffic and lamps. The buildings are the real 3D building library the site already ships for
+// Midnight Burn (public/midnightburn/city), poured into one mesh; if that library cannot load, the old code-built towers are used.
 import { putProp } from "@/threeplay/props";
 import { THREE, mesh, glowMesh, sprite, rnd, clamp } from "@/threeplay/core";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { CITY_LIB, libMaterial, preloadCityLib } from "@/midnightburn/engine/cityLib";
+import { addPrefab, chooseLib } from "@/syndicate/engine/art";
+
+// load the building library once (shared cache with Midnight Burn and Heatline). Resolves true when real buildings are available.
+export function preloadSkyArt() {
+  try { globalThis.__mbTexCap = globalThis.__mbTexCap || 2048; globalThis.__mbLibTier = globalThis.__mbLibTier || "md"; } catch {}
+  return Promise.race([preloadCityLib().then(() => !!CITY_LIB.ready).catch(() => false), new Promise((r) => setTimeout(() => r(false), 12000))]);
+}
+class Batch {
+  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; this.v = 0; }
+  vert(x, y, z, nx, ny, nz, u, v, c) { this.p.push(x, y, z); this.n.push(nx, ny, nz); this.u.push(u, v); this.c.push(c.r, c.g, c.b); return this.v++; }
+  geometry() { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.v > 65000 ? new THREE.Uint32BufferAttribute(this.i, 1) : new THREE.Uint16BufferAttribute(this.i, 1)); g.computeBoundingSphere(); return g; }
+}
+let LIBMAT = null;
+const libMat = (night) => { if (!LIBMAT) LIBMAT = libMaterial(null); LIBMAT.emissiveIntensity = night ? 1.25 : 0; return LIBMAT; };
+// one real building on a lot: fitted to the lot, its height kept close to what the level asked for. Returns the size it really took.
+function realBuilding(B, cx, cz, w, d, h, r, rot = 0, face = 0) {
+  const c = chooseLib(h > 55 ? ["tower"] : ["mid"], r(), w, d, 1); if (!c) return null;
+  const hh = h == null ? c.h : Math.max(c.h * 0.75, Math.min(c.h * 1.6, h));
+  addPrefab(B, c.it, cx, cz, 0, hh, rot, c.w, c.d, face || (r() < 0.5 ? 1 : -1), r() < 0.5, 0.86 + r() * 0.26);
+  return { w: c.w, d: c.d, h: hh };
+}
 
 export const N = 8, P = 90, BLK = 64, HALF = (N * P) / 2;
 const PAL = [["#4a5468", "#ffd98a"], ["#5a4a48", "#ffe9b0"], ["#3a4a58", "#9fe0ff"], ["#56565e", "#ffcf7a"], ["#403a52", "#ffb0e0"]];
@@ -45,9 +68,11 @@ export function buildCity(rig, o = {}) {
   const gt = groundTex(); gt.repeat.set(N + 6, N + 6);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(P * (N + 6), P * (N + 6)), new THREE.MeshStandardMaterial({ map: gt, roughness: 0.92, metalness: 0.02 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; ground.position.y = 0; scene.add(ground);
   const groups = PAL.map(() => []);
+  const LIB = CITY_LIB.ready, LB = LIB ? new Batch() : null;
   const addBox = (cx, cz, w, d, h, pi) => {
+    if (LB) { const got = realBuilding(LB, cx, cz, w, d, h, rand); if (got) { boxes.push({ x0: cx - got.w / 2, x1: cx + got.w / 2, z0: cz - got.d / 2, z1: cz + got.d / 2, y1: got.h }); return got; } }
     const geo = scaledBox(w, h, d);
-    geo.translate(cx, h / 2, cz); groups[pi].push(geo); boxes.push({ x0: cx - w / 2, x1: cx + w / 2, z0: cz - d / 2, z1: cz + d / 2, y1: h });
+    geo.translate(cx, h / 2, cz); groups[pi].push(geo); boxes.push({ x0: cx - w / 2, x1: cx + w / 2, z0: cz - d / 2, z1: cz + d / 2, y1: h }); return { w, d, h };
   };
   const roofs = [];
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
@@ -56,9 +81,9 @@ export function buildCity(rig, o = {}) {
     for (let a = 0; a < lots; a++) for (let b = 0; b < lots; b++) {
       const w = sz - 3 - rand() * 4, d = sz - 3 - rand() * 4, h = (18 + rand() * 62) * core + (rand() < 0.12 ? 40 : 0), cx = bx - BLK / 2 + sz * (a + 0.5), cz = bz - BLK / 2 + sz * (b + 0.5);
       if (i === (N >> 1) && j === (N >> 1) && a === 0 && b === 0) continue;
-      addBox(cx, cz, w, d, h, Math.floor(rand() * PAL.length)); roofs.push({ x: cx, z: cz, y: h, w, d });
-      if (h > 70 && rand() < 0.8) { const sp = mesh(new THREE.CylinderGeometry(0.15, 0.4, 14, 5), 0x888c94, { metal: 0.6 }); sp.position.set(cx, h + 7, cz); scene.add(sp); const bl = glowMesh(new THREE.SphereGeometry(0.7, 8, 6), 0xff3a2a, 3); bl.position.set(cx, h + 14, cz); scene.add(bl); roofs[roofs.length - 1].beacon = bl; }
-      towers.push({ x: cx, z: cz, h, w, d });
+      const got = addBox(cx, cz, w, d, h, Math.floor(rand() * PAL.length)); roofs.push({ x: cx, z: cz, y: got.h, w: got.w, d: got.d });
+      if (got.h > 70 && rand() < 0.8) { const sp = mesh(new THREE.CylinderGeometry(0.15, 0.4, 14, 5), 0x888c94, { metal: 0.6 }); sp.position.set(cx, h + 7, cz); scene.add(sp); const bl = glowMesh(new THREE.SphereGeometry(0.7, 8, 6), 0xff3a2a, 3); bl.position.set(cx, h + 14, cz); scene.add(bl); roofs[roofs.length - 1].beacon = bl; }
+      towers.push({ x: cx, z: cz, h: got.h, w: got.w, d: got.d });
     }
   }
   // City Hall: the landmark in the middle
@@ -70,6 +95,7 @@ export function buildCity(rig, o = {}) {
   hall.position.set(hx, 0, hz); scene.add(hall);
   boxes.push({ x0: hx - 13, x1: hx + 13, z0: hz - 13, z1: hz + 13, y1: 40 }, { x0: hx - 9, x1: hx + 9, z0: hz - 9, z1: hz + 9, y1: 80 }, { x0: hx - 5.5, x1: hx + 5.5, z0: hz - 5.5, z1: hz + 5.5, y1: 116 });
   const hallTop = new THREE.Vector3(hx, 122, hz);
+  if (LB && LB.v) { const lm = new THREE.Mesh(LB.geometry(), libMat(night)); lm.castShadow = true; lm.receiveShadow = true; scene.add(lm); }
   PAL.forEach(([wall, lit], pi) => {
     if (!groups[pi].length) return;
     const geo = mergeGeometries(groups[pi]); const m = new THREE.MeshStandardMaterial({ map: facadeTex(wall, lit, pi + 3, false), emissiveMap: facadeTex(wall, lit, pi + 3, true), emissive: 0xffffff, emissiveIntensity: night ? 1.5 : 0.08, roughness: 0.7, metalness: 0.15 });
@@ -108,10 +134,13 @@ export function buildPlaza(rig, o = {}) {
   const road = new THREE.Mesh(new THREE.RingGeometry(R - 3, R + 6, 56), new THREE.MeshStandardMaterial({ color: 0x23262e, roughness: 0.95 })); road.rotation.x = -Math.PI / 2; road.position.y = 0.01; road.receiveShadow = true; scene.add(road);
   const mark = glowMesh(new THREE.TorusGeometry(R - 0.8, 0.07, 6, 72), o.ring ?? 0xffd24a, 1.4); mark.rotation.x = Math.PI / 2; mark.position.y = 0.04; scene.add(mark);
   const gnd = new THREE.Mesh(new THREE.CircleGeometry(400, 24), new THREE.MeshStandardMaterial({ color: 0x1c1f26, roughness: 1 })); gnd.rotation.x = -Math.PI / 2; gnd.position.y = -0.5; scene.add(gnd);
+  const PB = CITY_LIB.ready ? new Batch() : null;
   for (let i = 0; i < 26; i++) {
     const a = (i / 26) * Math.PI * 2 + rnd(-0.05, 0.05), d = R + 12 + rnd(0, 14), w = rnd(10, 18), h = rnd(26, 110), dd = rnd(10, 18);
+    if (PB && realBuilding(PB, Math.cos(a) * d, Math.sin(a) * d, w, dd, null, Math.random, -a + Math.PI / 2, 1)) continue;
     const b = new THREE.Mesh(scaledBox(w, h, dd), facadeMat(i % PAL.length, o.night !== false)); b.position.set(Math.cos(a) * d, h / 2, Math.sin(a) * d); b.rotation.y = -a + Math.PI / 2; scene.add(b);
   }
+  if (PB && PB.v) { const pm = new THREE.Mesh(PB.geometry(), libMat(o.night !== false)); pm.receiveShadow = true; scene.add(pm); }
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; const pole = mesh(new THREE.CylinderGeometry(0.12, 0.16, 8, 6), 0x2a2d36, { metal: 0.5 }); pole.position.set(Math.cos(a) * (R + 0.5), 4, Math.sin(a) * (R + 0.5)); scene.add(pole); const lh = glowMesh(new THREE.SphereGeometry(0.5, 8, 6), o.lamp ?? 0xffe0a0, 3); lh.position.set(Math.cos(a) * (R + 0.5), 8.1, Math.sin(a) * (R + 0.5)); scene.add(lh); if (i % 3 === 0) { const pl = new THREE.PointLight(o.lamp ?? 0xffe0a0, 14, 30, 1.6); pl.position.copy(lh.position); scene.add(pl); } }
   // Upgrade 164: real cargo containers and frames stacked around the edge of the plaza, so the fight happens in a working yard, not a bare disc.
   { const yard = [["crate_cargo_blue", 7.5, 0.5], ["crate_cargo_blue_flat", 6, 1.9], ["crate_frame_red", 4.2, 3.2], ["crate_cargo_blue", 7.5, 4.4], ["crate_cargo_blue_flat", 6, 5.6]];
