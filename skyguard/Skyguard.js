@@ -10,9 +10,15 @@ import { PROLOGUE, EPILOGUE, STORY } from "./story";
 
 // Skyguard — a free 3D superhero game: Sky Patrol (flight missions over the city) and Street Justice (street fights).
 const KEY = "ts-skyguard-v1";
-const FONT = "'Trebuchet MS', 'Segoe UI', system-ui, sans-serif";
-const GOLD = "#ffc83a", SKY = "#6fb4ff", INK = "rgba(8,12,28,0.82)", EDGE = "rgba(111,180,255,0.5)";
-const panel = { background: INK, border: `1px solid ${EDGE}`, borderRadius: 8, color: "#eaf3ff", fontFamily: FONT };
+const FONT = "'Rajdhani', 'Segoe UI', system-ui, sans-serif", DISPF = "'Cinzel', 'Times New Roman', serif";
+// Skyguard look: dark glass panels with cut corners and a gold edge, Cinzel display type (a heraldic guardian, not a cartoon)
+const SG_CSS = `@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Rajdhani:wght@500;600;700&display=swap');
+.sg button{transition:background .15s, box-shadow .15s, border-color .15s}
+.sg button:hover:not(:disabled){box-shadow:0 0 16px rgba(255,200,58,.45);border-color:rgba(255,214,120,.9)!important}
+.sg .sgwm{font-family:${"'Cinzel', serif"};font-weight:800;letter-spacing:.24em;background:linear-gradient(180deg,#fffaf0 0%,#ffe6a8 45%,#c99a3a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,200,90,.35)) drop-shadow(0 4px 14px #000)}
+.sg h1,.sg h2,.sg h3{font-family:${"'Cinzel', serif"};letter-spacing:.08em}`;
+const GOLD = "#ffcf5a", SKY = "#8fc4ff", INK = "rgba(6,9,18,0.84)", EDGE = "rgba(255,207,90,0.42)";
+const panel = { background: INK, border: `1px solid ${EDGE}`, borderRadius: 2, color: "#f1ece0", fontFamily: FONT, fontWeight: 600, backdropFilter: "blur(6px)", clipPath: "polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))" };
 const emptyProg = () => ({ cells: 0, suit: 0, trial: { day: "", done: false, streak: 0, last: "" }, seen: false, ended: false, fly: Array(MISSIONS.length).fill(-1), brawl: Array(FIGHTS.length).fill(-1), best: { fly: Array(MISSIONS.length).fill(0), brawl: Array(FIGHTS.length).fill(0) }, rift: { best: 0, bestScore: 0, runs: 0, up: { health: 0, head: 0, reroll: 0, choice: 0, revive: 0, bank: 0 } } });
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.fly && s.brawl && s.best) return { ...emptyProg(), ...s, trial: { ...emptyProg().trial, ...(s.trial || {}) }, rift: { ...emptyProg().rift, ...(s.rift || {}), up: { ...emptyProg().rift.up, ...((s.rift || {}).up || {}) } } }; } catch {} return emptyProg(); }
 const sumStars = (p) => [...p.fly, ...p.brawl].reduce((a, b) => a + Math.max(0, b), 0);
@@ -129,11 +135,12 @@ export default function Skyguard({ onFinish, accentColor = "#4aa3ff" }) {
   if (fail) return (<div className="text-center max-w-md mx-auto p-6"><p className="font-pixel text-xs mb-3" style={{ color: accentColor }}>SKYGUARD</p><p className="text-textDim text-sm">3D graphics aren't available in this browser. Try Chrome, Edge or Firefox with hardware acceleration turned on.</p><button onClick={() => onFinish(0)} className="mt-4 px-4 py-2 rounded bg-white/10 text-white text-sm">Back</button></div>);
   const unl = (k, i) => qa() || i === 0 || prog[k][i - 1] >= 1;
   const playing = screen === "play" || screen === "result";
-  const info = { fly: ["🦅 Sky Patrol", "Fly over the city: rings, fires, drones, getaway cars, missiles and a warship.", MISSIONS.length], brawl: ["👊 Street Justice", "Punch, burn, slam and throw cars at gangs and giant robots.", FIGHTS.length] };
+  const info = { fly: ["🦅 Sky Patrol", "Fly over the city: rings, fires, drones, getaway cars, missiles and a warship.", MISSIONS.length], brawl: ["👊 Street Justice", "Punch, burn, slam and throw cars at the Ash Cult, its sorceresses and their queen.", FIGHTS.length] };
   const items = kind === "fly" ? MISSIONS : FIGHTS;
   const btn = { ...panel, padding: "6px 12px", cursor: "pointer", fontSize: 13 };
   return (
-    <div style={stageBoxStyle(stage.isFull, { background: "#03050c", overflow: "hidden", borderRadius: stage.isFull ? 0 : 12, userSelect: "none", fontFamily: FONT })}>
+    <div className="sg" style={stageBoxStyle(stage.isFull, { background: "#03050c", overflow: "hidden", borderRadius: stage.isFull ? 0 : 12, userSelect: "none", fontFamily: FONT })}>
+      <style>{SG_CSS}</style>
       <div ref={mountRef} style={{ position: "absolute", inset: 0 }} />
       <div style={{ position: "absolute", top: 10, right: 10, display: "flex", gap: 6, zIndex: 6 }}>
         <button onClick={toggleSound} style={btn}>{sound ? "🔊" : "🔇"}</button>
@@ -144,13 +151,13 @@ export default function Skyguard({ onFinish, accentColor = "#4aa3ff" }) {
       {screen === "home" && (
         <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 20, background: "radial-gradient(ellipse at center, rgba(3,5,12,0.05), rgba(3,5,12,0.68))" }}>
           <div style={{ textAlign: "center", color: "#fff", textShadow: "0 0 30px rgba(111,180,255,.6), 0 4px 20px #000" }}>
-            <div style={{ fontSize: "clamp(34px,6.6vw,86px)", letterSpacing: "0.2em", fontWeight: 800, lineHeight: 1, paddingLeft: "0.2em" }}>SKYGUARD</div>
-            <div style={{ fontSize: "clamp(12px,1.5vw,18px)", opacity: 0.92, marginTop: 8, letterSpacing: "0.18em", color: GOLD }}>KESTREL PROTECTS HALCYON CITY</div>
+            <div className="sgwm" style={{ fontSize: "clamp(34px,6.6vw,86px)", lineHeight: 1.05, paddingLeft: "0.24em" }}>SKYGUARD</div>
+            <div style={{ fontFamily: DISPF, fontSize: "clamp(11px,1.35vw,16px)", opacity: 0.95, marginTop: 10, letterSpacing: "0.32em", color: GOLD }}>THE IVORY GUARDIAN OF HALCYON CITY</div>
           </div>
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap", justifyContent: "center", padding: "0 16px" }}>
             {Object.entries(info).map(([k, [name, desc, n]]) => { const got = prog[k].filter((s) => s >= 1).length, st = prog[k].reduce((a, b) => a + Math.max(0, b), 0); return (
               <button key={k} onClick={() => { rigRef.current && rigRef.current.sound.play("click"); setKind(k); if (!prog.seen) { setProg((p) => { const n = { ...p, seen: true }; save(n); return n; }); setScreen("prologue"); } else setScreen("select"); }} style={{ ...panel, width: "min(320px,40vw)", minWidth: 220, padding: "16px 18px", textAlign: "left", cursor: "pointer" }}>
-                <div style={{ fontSize: 20, fontWeight: 700, color: GOLD }}>{name}</div>
+                <div style={{ fontFamily: DISPF, fontSize: 19, fontWeight: 700, letterSpacing: "0.1em", color: GOLD }}>{name}</div>
                 <div style={{ fontSize: 13, opacity: 0.88, margin: "6px 0 10px", lineHeight: 1.4 }}>{desc}</div>
                 <div style={{ fontSize: 12, opacity: 0.8 }}>{got} / {n} cleared · <span style={{ color: GOLD }}>{st} ★</span></div>
               </button>); })}
