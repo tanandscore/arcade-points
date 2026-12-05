@@ -44,6 +44,7 @@ export const GAME_COMPONENTS = {
   gloamreach: dynamic(() => import("@/arcade2d/games/Gloam"), { ssr: false, loading: GameLoadingInline }),
   hollowdeep: dynamic(() => import("@/arcade2d/games/HollowDeep"), { ssr: false, loading: GameLoadingInline }),
   syndicate: dynamic(() => import("@/syndicate/Syndicate"), { ssr: false, loading: GameLoadingInline }),
+  nightrun: dynamic(() => import("@/nightrun/Nightrun"), { ssr: false, loading: GameLoadingInline }),
   valoria: dynamic(() => import("@/valoria/Valoria"), { ssr: false, loading: GameLoadingInline }),
   starbreak: dynamic(() => import("@/starbreak/Starbreak"), { ssr: false, loading: GameLoadingInline }),
   skyguard: dynamic(() => import("@/skyguard/Skyguard"), { ssr: false, loading: GameLoadingInline }),
