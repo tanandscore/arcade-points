@@ -1,6 +1,7 @@
 "use client";
 // Hushwell — a quiet, dark puzzle-escape (free). Nine chapters, no words, one small kid and a very big building.
 import { createKitGame } from "../shell/Kit";
+import { STORIES } from "../shell/stories";
 import { SideSession, SideBot } from "../core/side";
 import { hushLevel, HUSH_WORLDS } from "./hushwell/levels";
 
@@ -12,7 +13,7 @@ const CFG = { mode: "puzzle", relicName: "Spark", relicColor: "#8be9ff", coinNam
 
 const def = {
   get unlockAll() { return typeof window !== "undefined" && !!window.__QA_UNLOCK; },
-  id: "hushwell", title: "Hushwell", titleSize: 92, genreLabel: "Puzzle escape · Free", accent: "#ff6b6b", music: "puzzle", touch,
+  id: "hushwell", story: STORIES.hushwell, title: "Hushwell", titleSize: 92, genreLabel: "Puzzle escape · Free", accent: "#ff6b6b", music: "puzzle", touch,
   tagline: "A quiet little kid. A very big, very silent building. Find out what is humming at the bottom.",
   goal: "Reach the glowing door in every chapter. Push crates onto plates to open gates, dodge the traps, hide from the guards and collect 3 Sparks for 3 stars.",
   controls: [["← → or A D", "Walk"], ["Space or W", "Jump"], ["↓ or S", "Crouch (hold in tall grass to hide)"], ["Walk into a crate", "Push it"], ["P or Esc", "Pause"]],

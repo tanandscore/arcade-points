@@ -15,6 +15,7 @@ import { loadSave, writeSave, syncDown, recordLevel, totalStars, emptySave } fro
 import { sfx, music, unlock } from "../core/audio";
 import { useStage, stageBoxStyle } from "@/games/FullscreenStage";
 import { CSS, C, F, Btn, Stars, Chip, Lock } from "./ui";
+import { rankFor, pickDaily, dailyState, completeDaily, streakTitle, badgeList } from "./journey";
 
 export function createKitGame(def) {
   function KitGame(props) { return <KitShell def={def} {...props} />; }
@@ -71,6 +72,8 @@ function KitShell({ def, onScore, onFinish, accentColor, onExit }) {
   const [submit, setSubmit] = useState(null);
   const [touch, setTouch] = useState(false);
   const [portrait, setPortrait] = useState(false);
+  const [story, setStory] = useState(null); // { title, lines, then } a story card shown before a chapter or after the last level
+  const dailyRef = useRef(false); // true while the level being played is today's daily challenge
   const screenRef = useRef(screen); screenRef.current = screen;
   const finishRef = useRef(null), curRef = useRef(0), resultRef = useRef(null), selRef = useRef(0), wTabRef = useRef(0);
 
@@ -108,17 +111,29 @@ function KitShell({ def, onScore, onFinish, accentColor, onExit }) {
   }, [def]);
 
   // ---- starting / finishing levels ----
-  const startLevel = useCallback((i) => {
+  const launch = useCallback((i) => {
     const rt = rtRef.current; if (!rt) return; const lv = flat[i]; if (!lv) return;
     unlock(); rt.unlockAudio();
     if (touch && stage && !stage.isFull && stage.enter) { try { stage.enter(); } catch {} } // phones: fill the screen as soon as a level starts
     setCur(i); setSel(i); setWTab(lv.wi); setResult(null); setSubmit(null); setPaused(false);
     rt.env.save = saveRef.current;
-    const session = def.makeSession(lv, { save: saveRef.current, world: lv.world, index: i, flat, env: rt.env, accent });
+    const session = def.makeSession(lv, { save: saveRef.current, world: lv.world, index: i, flat, env: rt.env, accent, commit: (extra) => { const sv = JSON.parse(JSON.stringify(saveRef.current)); sv.extra = Object.assign(sv.extra || {}, extra); commitSave(sv); } });
     rt.begin(session); setScreen("playing");
     music.play(lv.music || lv.world.music || def.music || "sunny");
     if (rootRef.current) rootRef.current.focus({ preventScroll: true });
-  }, [def, flat, accent, touch, stage]);
+  }, [def, flat, accent, touch, stage, commitSave]);
+
+  // before the first level of a chapter, show its story card once
+  const startLevel = useCallback((i, opts) => {
+    const lv = flat[i]; dailyRef.current = !!(opts && opts.daily);
+    const st = def.story, ch = st && st.chapters && st.chapters[lv ? lv.wi : 0];
+    if (st && ch && lv && lv.li === 0 && !(saveRef.current.extra || {})["story" + lv.wi]) {
+      const sv = JSON.parse(JSON.stringify(saveRef.current)); sv.extra = sv.extra || {}; sv.extra["story" + lv.wi] = 1; commitSave(sv);
+      const lines = [...(lv.wi === 0 && st.prologue ? st.prologue : []), ...(ch.intro || [])];
+      setStory({ title: ch.title || lv.world.name, kicker: `CHAPTER ${lv.wi + 1}`, lines, then: () => { setStory(null); launch(i); } }); setScreen("story"); return;
+    }
+    launch(i);
+  }, [def, flat, launch, commitSave]);
 
   const submitScore = useCallback(async (score) => {
     const fn = onScore || onFinish; if (!fn || !(score > 0)) return;
@@ -129,12 +144,21 @@ function KitShell({ def, onScore, onFinish, accentColor, onExit }) {
   const finishLevel = useCallback((s) => {
     const d = s.done; if (!d) return; const lv = flat[rtRef.current ? curRef.current : 0]; const sv = JSON.parse(JSON.stringify(saveRef.current));
     sv.stats.plays++; if (d.won) sv.stats.wins++; else sv.stats.deaths++;
-    let rec = null;
+    let rec = null; const rankBefore = rankFor(totalStars(saveRef.current), flat.length * 3).i;
     if (d.won) { rec = recordLevel(sv, lv.id, { stars: d.stars || 1, score: d.score || 0, time: d.time || 0 }); sv.stats.score += d.score || 0; }
     if (d.extra) Object.assign(sv.extra, d.extra);
+    let dailyStreak = 0; if (d.won && dailyRef.current) dailyStreak = completeDaily(sv);
+    const rankNow = rankFor(totalStars(sv), flat.length * 3);
+    const ch = def.story && def.story.chapters && def.story.chapters[lv.wi];
+    const lastOfWorld = d.won && !lv.endless && lv.li === lv.world.levels.length - 1;
+    const campaignLen = flat.filter((l) => !l.endless).length, wonAll = d.won && !lv.endless && curRef.current + 1 >= campaignLen;
+    if (wonAll) sv.extra.finished = 1;
+    const bBefore = badgeList(saveRef.current, flat.length * 3).filter((b) => b.got).map((b) => b.id), bAfter = badgeList(sv, flat.length * 3).filter((b) => b.got);
     commitSave(sv);
+    const journey = { newBadges: bAfter.filter((b) => !bBefore.includes(b.id)).map((b) => b.name), rankUp: rankNow.i > rankBefore ? rankNow.name : null, dailyStreak, daily: dailyRef.current && d.won, outro: lastOfWorld && ch && ch.outro ? ch.outro : null, epilogue: wonAll && def.story && def.story.epilogue ? def.story.epilogue : null };
+    dailyRef.current = false;
     const next = d.won && curRef.current + 1 < flat.length ? curRef.current + 1 : null;
-    setResult({ ...d, level: lv, rec, next, newBest: d.won ? rec.newBest : false, bestBefore: rec ? rec.prev.best : 0 });
+    setResult({ ...d, journey, level: lv, rec, next, newBest: d.won ? rec.newBest : false, bestBefore: rec ? rec.prev.best : 0 });
     setScreen("result"); music.intensity && music.intensity(0.3);
     if (d.won) sfx.win(); else sfx.lose();
     if (d.won || def.submitOnLose) submitScore(d.score || 0);
@@ -148,6 +172,7 @@ function KitShell({ def, onScore, onFinish, accentColor, onExit }) {
     if (!saveRef.current.settings.seenHelp) { setScreen("help"); return; }
     startLevel(nextUp());
   }, [nextUp, startLevel]);
+  const showEpilogue = useCallback(() => { const st = def.story; setStory({ title: st.epilogueTitle || "The End", kicker: def.title.toUpperCase(), lines: st.epilogue, then: () => { setStory(null); toLevels(); } }); setScreen("story"); }, [def, toLevels]);
   const resume = useCallback(() => { const rt = rtRef.current; rt && rt.setPaused(false); setPaused(false); sfx.click(); }, []);
 
   // menu keyboard
@@ -160,8 +185,9 @@ function KitShell({ def, onScore, onFinish, accentColor, onExit }) {
         if (sc === "title") doPlay();
         else if (sc === "levels") { if (isUnlocked(sel)) { sfx.click(); startLevel(sel); } }
         else if (sc === "help") { const sv = { ...saveRef.current, settings: { ...saveRef.current.settings, seenHelp: 1 } }; commitSave(sv); startLevel(nextUp(sv)); }
+        else if (sc === "story") { setStory((st) => { if (st && st.then) setTimeout(st.then, 0); return st; }); }
         else if (sc === "result" && resultRef.current) { const r = resultRef.current; if (r.won && r.next != null) startLevel(r.next); else startLevel(curRef.current); }
-      } else if (k === "Escape") { if (sc === "levels" || sc === "help") toTitle(); else if (sc === "result") toLevels(); }
+      } else if (k === "Escape") { if (sc === "levels" || sc === "help" || sc === "badges") toTitle(); else if (sc === "result") toLevels(); }
       else if (sc === "levels" && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(k)) {
         e.preventDefault(); const w = def.worlds[wTabRef.current], cols = Math.min(7, Math.ceil(w.levels.length / 2)), base = flat.findIndex((l) => l.wi === wTabRef.current), li = Math.max(0, selRef.current - base);
         let nl = li + (k === "ArrowLeft" ? -1 : k === "ArrowRight" ? 1 : k === "ArrowUp" ? -cols : cols); nl = Math.max(0, Math.min(w.levels.length - 1, nl)); setSel(base + nl); sfx.tick();
@@ -173,6 +199,7 @@ function KitShell({ def, onScore, onFinish, accentColor, onExit }) {
 
   const total = totalStars(save), maxStars = flat.length * 3, bestAll = Math.max(0, ...Object.values(save.levels).map((l) => l.best || 0));
   const touchPreset = def.touch ?? "platformer";
+  const dailyInfo = useMemo(() => { const st = dailyState(save); return { ...st, level: pickDaily(def.id, flat, isUnlocked, save), rank: rankFor(total, maxStars) }; }, [save, flat, isUnlocked, def.id, total, maxStars]);
   const rt = rtRef.current;
 
   return (
@@ -180,7 +207,9 @@ function KitShell({ def, onScore, onFinish, accentColor, onExit }) {
       <style>{CSS}</style>
       <canvas ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block", touchAction: "none" }} />
       <div style={{ position: "absolute", left: layout.ox, top: layout.oy, width: VIEW.w, height: VIEW.h, transform: `scale(${layout.s})`, transformOrigin: "0 0", pointerEvents: "none", "--ac": accent }}>
-        {screen === "title" && <TitleScreen def={def} accent={accent} save={save} total={total} maxStars={maxStars} best={bestAll} onPlay={doPlay} onLevels={() => { sfx.click(); setScreen("levels"); }} onHelp={() => { sfx.click(); setScreen("help"); }} resumeIdx={nextUp()} flat={flat} />}
+        {screen === "title" && <TitleScreen def={def} accent={accent} save={save} total={total} maxStars={maxStars} best={bestAll} daily={dailyInfo} onDaily={() => { if (dailyInfo.level) { sfx.click(); unlock(); startLevel(dailyInfo.level.index, { daily: true }); } }} onPlay={doPlay} onLevels={() => { sfx.click(); setScreen("levels"); }} onHelp={() => { sfx.click(); setScreen("help"); }} onBadges={() => { sfx.click(); setScreen("badges"); }} badgeCount={badgeList(save, maxStars).filter((b) => b.got).length} resumeIdx={nextUp()} flat={flat} />}
+        {screen === "badges" && <BadgesScreen accent={accent} list={badgeList(save, maxStars)} onBack={toTitle} />}
+        {screen === "story" && story && <StoryScreen def={def} accent={accent} s={story} />}
         {screen === "levels" && <LevelScreen def={def} accent={accent} flat={flat} save={save} sel={sel} setSel={setSel} wTab={wTab} setWTab={setWTab} isUnlocked={isUnlocked} total={total} maxStars={maxStars} onPlay={(i) => { sfx.click(); startLevel(i); }} onBack={toTitle} />}
         {screen === "help" && <HelpScreen def={def} accent={accent} touch={touch} onGo={() => { const sv = { ...saveRef.current, settings: { ...saveRef.current.settings, seenHelp: 1 } }; commitSave(sv); sfx.click(); startLevel(nextUp(sv)); }} onBack={toTitle} first={!save.settings.seenHelp} />}
         {screen === "playing" && (
@@ -190,7 +219,7 @@ function KitShell({ def, onScore, onFinish, accentColor, onExit }) {
             {paused && <PauseMenu accent={accent} onResume={resume} onRestart={() => startLevel(cur)} onLevels={toLevels} onExit={onExit} def={def} level={flat[cur]} />}
           </>
         )}
-        {screen === "result" && result && <ResultScreen def={def} accent={accent} r={result} submit={submit} onNext={() => result.next != null && startLevel(result.next)} onRetry={() => startLevel(cur)} onLevels={toLevels} />}
+        {screen === "result" && result && <ResultScreen onEpilogue={showEpilogue} def={def} accent={accent} r={result} submit={submit} onNext={() => result.next != null && startLevel(result.next)} onRetry={() => startLevel(cur)} onLevels={toLevels} />}
       </div>
       {portrait && touch && screen === "playing" && <div style={{ position: "absolute", left: 0, right: 0, bottom: 4, textAlign: "center", fontSize: 11, color: "#c3bbea", fontFamily: F.body, pointerEvents: "none", textShadow: "0 1px 3px #000" }}>Tip: rotate your phone sideways or tap ⛶ for fullscreen</div>}
     </div>
@@ -200,7 +229,7 @@ function KitShell({ def, onScore, onFinish, accentColor, onExit }) {
 // ---- screens --------------------------------------------------------------------------------------------------------------------------
 const gradText = (a, b) => ({ background: `linear-gradient(180deg, #fff 8%, ${a} 55%, ${b})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", WebkitTextFillColor: "transparent" });
 
-function TitleScreen({ def, accent, save, total, maxStars, best, onPlay, onLevels, onHelp, resumeIdx, flat }) {
+function TitleScreen({ onBadges, badgeCount, daily, onDaily, def, accent, save, total, maxStars, best, onPlay, onLevels, onHelp, resumeIdx, flat }) {
   const started = Object.keys(save.levels).length > 0, lv = flat[resumeIdx];
   return (
     <div className="k2d-fade" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
@@ -216,6 +245,13 @@ function TitleScreen({ def, accent, save, total, maxStars, best, onPlay, onLevel
             <Btn ghost h={48} size={17} onClick={onHelp} style={{ flex: 1, padding: 0 }}>How to play</Btn>
           </div>
         </div>
+        {started && daily.level && (
+          <button type="button" onClick={onDaily} style={{ marginTop: 14, width: 290, textAlign: "left", padding: "9px 14px", borderRadius: 14, border: `1.5px solid ${daily.doneToday ? C.line : C.gold}`, background: "rgba(255,255,255,.06)", color: C.text, pointerEvents: "auto" }}>
+            <div style={{ fontFamily: F.display, fontWeight: 800, fontSize: 15, color: daily.doneToday ? C.dim : C.gold }}>{daily.doneToday ? "✓ Daily challenge done" : "★ Daily challenge"}</div>
+            <div style={{ fontSize: 12.5, color: C.dim, marginTop: 2 }}>{daily.level.name}{daily.streak > 0 ? ` · ${daily.streak}-day streak${streakTitle(daily.streak) ? " (" + streakTitle(daily.streak) + ")" : ""}` : " · play it to start a streak"}</div>
+          </button>
+        )}
+        {started && <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}><Chip color={accent}>Rank: {daily.rank.name}</Chip><button type="button" onClick={onBadges} style={{ pointerEvents: "auto", background: "none", border: 0, padding: 0 }}><Chip color={C.amber}>Badges {badgeCount}</Chip></button>{daily.rank.next && <Chip>{daily.rank.need} ★ to {daily.rank.next}</Chip>}</div>}
         {started && <div style={{ marginTop: 18, display: "flex", gap: 10, flexWrap: "wrap" }}><Chip color={C.gold}>★ {total} / {maxStars}</Chip>{best > 0 && <Chip>Best run {best.toLocaleString()}</Chip>}{lv && <Chip color={accent}>Next: {lv.name}</Chip>}</div>}
       </div>
     </div>
@@ -322,7 +358,7 @@ function PauseMenu({ accent, onResume, onRestart, onLevels, onExit, def, level }
   );
 }
 
-function ResultScreen({ def, accent, r, submit, onNext, onRetry, onLevels }) {
+function ResultScreen({ onEpilogue, def, accent, r, submit, onNext, onRetry, onLevels }) {
   const won = r.won, score = useCountUp(r.score || 0, 1100), lines = r.lines || [];
   const title = r.title || (won ? "LEVEL COMPLETE" : "TRY AGAIN");
   return (
@@ -331,6 +367,9 @@ function ResultScreen({ def, accent, r, submit, onNext, onRetry, onLevels }) {
         <div style={{ fontFamily: F.pixel, fontSize: 10, letterSpacing: 2, color: won ? accent : C.mag }}>{r.level ? `${r.level.world.name.toUpperCase()} · ${r.level.label || r.level.li + 1}` : ""}</div>
         <div style={{ fontFamily: F.display, fontWeight: 800, fontSize: 40, margin: "8px 0 2px", ...(won ? gradText(accent, "#fff") : { color: "#ffd2e6" }) }}>{title}</div>
         {r.sub && <div style={{ fontSize: 15, color: C.dim }}>{r.sub}</div>}
+        {r.journey && r.journey.outro && <div style={{ fontSize: 14, color: accent, margin: "8px auto 0", maxWidth: 400, fontStyle: "italic" }}>{r.journey.outro}</div>}
+        {r.journey && r.journey.newBadges && r.journey.newBadges.length > 0 && <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 10, flexWrap: "wrap" }}>{r.journey.newBadges.map((n) => <Chip key={n} color={C.amber}>Badge: {n}</Chip>)}</div>}
+        {r.journey && (r.journey.rankUp || r.journey.daily) && <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 10 }}>{r.journey.rankUp && <Chip color={C.gold}>New rank: {r.journey.rankUp}!</Chip>}{r.journey.daily && <Chip color={C.cyan}>Daily done · {r.journey.dailyStreak}-day streak</Chip>}</div>}
         {won && <div style={{ margin: "14px 0 6px" }}><Stars got={r.stars || 1} size={46} anim delay={0.15} /></div>}
         <div style={{ margin: "12px auto 4px", width: 380, textAlign: "left" }}>
           {lines.map(([k, v], i) => (<div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "5px 0", fontSize: 15.5, borderBottom: `1px dashed ${C.line}` }}><span style={{ color: C.dim }}>{k}</span><span style={{ fontFamily: F.mono, fontWeight: 600 }}>{v}</span></div>))}
@@ -346,8 +385,41 @@ function ResultScreen({ def, accent, r, submit, onNext, onRetry, onLevels }) {
           <Btn ghost h={50} size={16} onClick={onLevels}>Levels</Btn>
           <Btn ghost h={50} size={16} onClick={onRetry}>↻ Retry</Btn>
           {won && r.next != null && <Btn primary accent={accent} h={54} size={19} onClick={onNext}>Next level ▶</Btn>}
-          {won && r.next == null && <Btn primary accent={accent} h={54} size={18} onClick={onLevels}>All done! ★</Btn>}
+          {won && r.next == null && <Btn primary accent={accent} h={54} size={18} onClick={r.journey && r.journey.epilogue ? onEpilogue : onLevels}>{r.journey && r.journey.epilogue ? "Finish the story ▶" : "All done! ★"}</Btn>}
         </div>
+      </div>
+    </div>
+  );
+}
+
+
+function StoryScreen({ def, accent, s }) {
+  return (
+    <div className="k2d-fade" style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 40%, rgba(30,14,70,.92), rgba(6,3,20,.98))", pointerEvents: "auto", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div className="k2d-pop" style={{ width: 600, textAlign: "center", padding: "0 20px" }}>
+        <div style={{ fontFamily: F.pixel, fontSize: 10, letterSpacing: 3, color: accent }}>{s.kicker}</div>
+        <div style={{ fontFamily: F.display, fontWeight: 800, fontSize: 44, margin: "10px 0 20px", ...gradText(accent, "#fff") }}>{s.title}</div>
+        {s.lines.map((t, i) => <p key={i} style={{ fontSize: 18, lineHeight: 1.55, color: C.text, margin: "0 0 12px", opacity: 0.92 }}>{t}</p>)}
+        <div style={{ marginTop: 22 }}><Btn primary accent={accent} h={54} size={20} onClick={s.then} style={{ padding: "0 36px" }}>Continue ▶</Btn></div>
+      </div>
+    </div>
+  );
+}
+
+function BadgesScreen({ accent, list, onBack }) {
+  return (
+    <div className="k2d-fade" style={{ position: "absolute", inset: 0, background: "rgba(8,4,26,.9)", pointerEvents: "auto", display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div className="k2d-card k2d-pop" style={{ width: 640, padding: "22px 28px" }}>
+        <div style={{ fontFamily: F.display, fontWeight: 800, fontSize: 30, color: accent, marginBottom: 12 }}>Badges</div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+          {list.map((b) => (
+            <div key={b.id} style={{ padding: "9px 12px", borderRadius: 12, border: `1.5px solid ${b.got ? C.gold : C.line}`, opacity: b.got ? 1 : 0.55, background: "rgba(255,255,255,.05)" }}>
+              <div style={{ fontFamily: F.display, fontWeight: 700, fontSize: 15, color: b.got ? C.gold : C.text }}>{b.got ? "★ " : "☆ "}{b.name}</div>
+              <div style={{ fontSize: 12.5, color: C.dim }}>{b.desc}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 16 }}><Btn ghost h={46} size={16} onClick={onBack}>Back</Btn></div>
       </div>
     </div>
   );

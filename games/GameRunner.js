@@ -11,6 +11,7 @@ import FullscreenStage, { LAPTOP_ONLY, isLaptopLike, useStage } from "./Fullscre
 import { boardKey } from "@/lib/boards";
 import { isKitSlug } from "@/lib/catalog";
 import { FLAGSHIP_SYNC } from "@/lib/flagshipKeys";
+import { recordRun } from "@/lib/playerLevel";
 import { startFlagshipSync } from "@/lib/flagshipSync";
 
 // Sends one score to the leaderboard. Returns what happened in one plain object so both kinds of game can use it:
@@ -28,6 +29,7 @@ async function postScore(slug, score, board) {
   }
   let data = {};
   try { data = await res.json(); } catch {}
+  if (res.status === 401) return { guest: true, isNewBest: false, best: score, xpGained: 0, achievements: [] };
   if (!res.ok) return { error: data.error || "Your score could not be saved.", isNewBest: false, best: score, xpGained: 0, achievements: [] };
 
   // The scores route only returns which achievement IDs just unlocked, not their artwork/name — fetch the full definitions
@@ -54,9 +56,10 @@ async function postScore(slug, score, board) {
   };
 }
 
-export default function GameRunner({ slug, name, accentColor, icon = "🎮", tagline = "", related = [], onExit, exitHref = "/dashboard" }) {
+export default function GameRunner({ demo = false, guest = false, signupHref = "/signup", slug, name, accentColor, icon = "🎮", tagline = "", related = [], onExit, exitHref = "/dashboard" }) {
   const [round, setRound] = useState(0);
   const [result, setResult] = useState(null);
+  const [metaNotes, setMetaNotes] = useState([]);
   const [confirmExit, setConfirmExit] = useState(false);
   const [muted, setMutedState] = useState(false);
   const router = useRouter();
@@ -73,6 +76,26 @@ export default function GameRunner({ slug, name, accentColor, icon = "🎮", tag
   useEffect(() => { if (!cloudGame) return; let off = false; startFlagshipSync(slug).finally(() => { if (!off) setCloudReady(true); }); return () => { off = true; }; }, [cloudGame, slug]);
   // Checked once on open, so shrinking the window mid-match never throws the player out of the game.
   useEffect(() => { if (laptopOnly) setDeviceOk(isLaptopLike()); }, [laptopOnly]);
+
+  // Upgrade 159: free timed demo of a pass game. 10 minutes of play per game per day in this browser, then a friendly stop with the pass offer.
+  // (This is a soft limit kept in the browser. Scores and progress are still only saved for pass holders by the server.)
+  const DEMO_SECONDS = 600;
+  const [demoLeft, setDemoLeft] = useState(DEMO_SECONDS);
+  useEffect(() => {
+    if (!demo) return undefined;
+    const key = `ts-demo-${slug}`;
+    const today = new Date().toISOString().slice(0, 10);
+    let used = 0;
+    try { const v = JSON.parse(localStorage.getItem(key) || "null"); if (v && v.day === today) used = Number(v.used) || 0; } catch {}
+    setDemoLeft(Math.max(0, DEMO_SECONDS - used));
+    const t = setInterval(() => {
+      used += 1;
+      if (used % 5 === 0 || used >= DEMO_SECONDS) { try { localStorage.setItem(key, JSON.stringify({ day: today, used })); } catch {} }
+      setDemoLeft(Math.max(0, DEMO_SECONDS - used));
+      if (used >= DEMO_SECONDS) { clearInterval(t); sendMetric(`/games/${slug}`, "funnel_demo_end", 1); }
+    }, 1000);
+    return () => { clearInterval(t); try { localStorage.setItem(key, JSON.stringify({ day: today, used })); } catch {} };
+  }, [demo, slug]);
 
   useEffect(() => {
     setMutedState(isMuted());
@@ -102,7 +125,17 @@ export default function GameRunner({ slug, name, accentColor, icon = "🎮", tag
   // (Midnight Burn: "tokyo"); nothing else passes it, so every other game submits exactly as before.
   async function handleFinish(score, opts) {
     const board = opts && typeof opts.board === "string" ? opts.board : undefined;
+    sendMetric(`/games/${slug}`, "funnel_finish", guest ? 1 : 0);
+    try { setMetaNotes(recordRun(slug)); } catch {}
     const r = await postScore(slug, score, board);
+    if (r.guest) {
+      // Signed-out player: keep the best score in this browser only, and invite them to save it.
+      let localBest = score;
+      try { const k = `ts-best-${boardKey(slug, board)}`; const prev = Number(localStorage.getItem(k)) || 0; localBest = Math.max(prev, score); localStorage.setItem(k, String(localBest)); } catch {}
+      setResult({ score, isNewBest: score >= localBest && score > 0, best: localBest, guest: true });
+      sfx.win();
+      return;
+    }
     if (r.offlineQueued) { setResult({ score, isNewBest: false, best: score, offlineQueued: true }); sfx.lose(); return; }
     if (r.error) { setResult({ score, isNewBest: false, best: score, error: r.error }); sfx.lose(); return; }
     try { localStorage.setItem(`ts-best-${boardKey(slug, board)}`, String(r.best)); } catch {}
@@ -157,10 +190,24 @@ export default function GameRunner({ slug, name, accentColor, icon = "🎮", tag
     );
   }
 
+  if (demo && demoLeft <= 0) {
+    return (
+      <div className="rounded-2xl border p-8 text-center bg-bgPanel max-w-md mx-auto" style={{ borderColor: accentColor }}>
+        <p className="font-bold text-lg mb-2" style={{ color: accentColor }}>That was your free demo of {name}</p>
+        <p className="text-textDim text-sm mb-5">The Legend Pass unlocks the full game and saves your progress, plus every other game on the site. Your free demo time comes back tomorrow.</p>
+        <a href="/pricing" onClick={() => sendMetric(`/games/${slug}`, "funnel_signup_click", 1)} className="inline-block font-mono text-[12px] font-semibold px-5 py-2.5 rounded-md text-bgDeep mr-2" style={{ background: accentColor }}>See the Legend Pass</a>
+        <button onClick={leave} className="font-mono text-[12px] px-5 py-2.5 rounded-md border border-lineColor text-textDim">Back to the store</button>
+      </div>
+    );
+  }
+
   const gameEl = <GameComponent key={round} onFinish={handleFinish} accentColor={accentColor} />;
 
   return (
     <div className="relative">
+      {demo && !result && (
+        <p className="mb-2 text-[12.5px] text-textDim font-mono">Free demo: {Math.floor(demoLeft / 60)}:{String(demoLeft % 60).padStart(2, "0")} left. <a href="/pricing" className="underline" style={{ color: accentColor }}>Get the full game</a></p>
+      )}
       {!result && (
         <div className="flex justify-between mb-3">
           <button onClick={handleToggleMute} className="font-mono text-[10px] px-3 py-1.5 rounded-md border border-lineColor text-textDim hover:text-textLight hover:bg-bgPanel3 transition-colors" aria-label={muted ? "Unmute sound" : "Mute sound"}>{muted ? "🔇" : "🔊"}</button>
@@ -191,6 +238,15 @@ export default function GameRunner({ slug, name, accentColor, icon = "🎮", tag
           xpGained={result.xpGained}
           error={result.error}
           offlineQueued={result.offlineQueued}
+          guest={result.guest}
+          extra={metaNotes.length > 0 ? (
+            <ul className="mb-5 space-y-1.5 text-left">
+              {metaNotes.slice(0, 4).map((n, i) => (
+                <li key={i} className="flex items-center gap-2.5 rounded-md bg-white/[0.05] px-3 py-2"><span className="text-lg" aria-hidden>{n.icon}</span><span className="leading-tight"><span className="block font-mono text-[11px] text-accentAmber">{n.title}</span><span className="block text-[12px] text-textDim">{n.text}</span></span></li>
+              ))}
+            </ul>
+          ) : null}
+          signupHref={signupHref}
           related={related}
           slug={slug}
           onPlayAgain={playAgain}
@@ -219,6 +275,7 @@ function KitFrame({ slug, name, icon, accentColor, GameComponent, onExit, muted,
 
   // Called by the game after every level it wants on the leaderboard. Returns the result so the game can show "new record".
   const onScore = useCallback(async (score) => {
+    try { for (const n of recordRun(slug)) pushToast(n); } catch {}
     const r = await postScore(slug, score);
     if (!r.error) {
       for (const a of r.achievements || []) pushToast({ icon: a.icon || "🏆", title: "Achievement unlocked", text: a.name });

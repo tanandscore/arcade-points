@@ -2,13 +2,14 @@
 // Blast Grid — a turn-based bomb puzzle (free). Drop bombs, break crates, grab gems, outsmart the bots and reach the door.
 // 4 worlds, 20 levels. Every level was solved by the automatic solver.
 import { createKitGame } from "../shell/Kit";
+import { STORIES } from "../shell/stories";
 import { BlastSession, NO_INPUT } from "./blast/session";
 import { WORLDS, FLAT, describeLevel } from "./blast/levels";
 
 const B = (act, label, x, y, d, extra = {}) => ({ act, label, x, y, d, ...extra });
 
 const def = {
-  id: "blastgrid", title: "Blast Grid", titleSize: 84, genreLabel: "Bomb puzzle · Free", accent: "#ff5a5a", music: "sunny",
+  id: "blastgrid", story: STORIES.blastgrid, title: "Blast Grid", titleSize: 84, genreLabel: "Bomb puzzle · Free", accent: "#ff5a5a", music: "sunny",
   touch: [B("up", "▲", 74, 354, 62), B("left", "◀", 8, 418, 62), B("right", "▶", 140, 418, 62), B("down", "▼", 74, 480, 56), B("jump", "BOMB", 846, 404, 100, { fs: 17 }), B("fire", "WAIT", 738, 450, 70, { fs: 13 }), B("alt", "UNDO", 858, 306, 66, { fs: 13 })],
   tagline: "Drop bombs, break crates and outsmart the bots.",
   goal: "Every step you take is one turn. After your move the bots step and every bomb ticks down. A bomb blows up three turns after you drop it, in a cross that is stopped by walls and breaks the first crate it hits. Blast the bots, grab the gems and walk into the door. You only get a few bombs, so plan before you drop one. Undo is always free!",

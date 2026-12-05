@@ -4,6 +4,7 @@ import { isWater, W as WORLD_W } from "./geo";
 import { IS_TOKYO } from "./mapId";
 
 export const DT = 1 / 60;
+export const PLAYER_SUB = 2; // Upgrade 151: the player's car is stepped this many times per game step (2 = 120 Hz), the rest of the world stays at 60 Hz
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const wrapPi = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 const G_SURF = { road: 1, dirt: 0.74, kerb: 0.9 };
@@ -17,8 +18,8 @@ export function newVehicle(x, z, yaw, stats, y = 0) {
 }
 
 const GEAR_TOP = [0.17, 0.31, 0.46, 0.62, 0.8, 1.0];
-function gearbox(v, st) {
-  if (v.shiftT > 0) v.shiftT -= DT;
+function gearbox(v, st, dt = DT) {
+  if (v.shiftT > 0) v.shiftT -= dt;
   const top = (g) => st.vmax * GEAR_TOP[g - 1];
   let rpm = Math.abs(v.fwd) / top(v.gear);
   if (rpm > 0.94 && v.gear < 6) { v.gear++; v.shiftT = st.shift ?? 0.14; rpm = Math.abs(v.fwd) / top(v.gear); }
@@ -104,7 +105,8 @@ export function stepVehicle(world, v, input, dt = DT, env = {}) {
 
   let a = 0; const hand = !!input.hand && vf > 14;
   const push0 = accelBase * REAL_PUSH, pwr = Math.min(1, POWER_V / Math.max(1, Math.abs(vf)));
-  if (input.throttle > 0 && !(vf < -0.5 && input.brake > 0)) a += push0 * pwr * input.throttle * (v.shiftT > 0 ? (st.shiftCut ?? 0.45) : 1) * (vf < 12 ? 0.82 + 0.18 * grip0 : 1) * (v.air ? 0 : 1);
+  const torque = 1.06 - 0.5 * (v.rpm - 0.68) * (v.rpm - 0.68); // Upgrade 151: a power band: a little weaker at idle revs, strongest mid-range (average stays about 1, so top speed and lap times barely move)
+  if (input.throttle > 0 && !(vf < -0.5 && input.brake > 0)) a += push0 * pwr * torque * input.throttle * (v.shiftT > 0 ? (st.shiftCut ?? 0.45) : 1) * (vf < 12 ? 0.82 + 0.18 * grip0 : 1) * (v.air ? 0 : 1);
   if (vf > vmax) a -= (vf - vmax) * 2.2;
   if (input.brake > 0) { if (vf > 0.8) a -= (env.feel ? PLAYER_BRAKE : 62) * (st.brake || 1) * dy.brake * input.brake * (0.55 + 0.45 * grip0); else if (input.throttle <= 0) a -= 14 * input.brake * (vf > -12 ? 1 : 0); }
   // air drag: sized so the engine's push and the drag meet exactly at this car's top speed (without nitrous)
@@ -133,7 +135,7 @@ export function stepVehicle(world, v, input, dt = DT, env = {}) {
   v.vx = vf * c2 + vl * -s2; v.vz = vf * s2 + vl * c2;
   v.fwd = vf; v.lat = vl; v.speed = Math.hypot(v.vx, v.vz); v.slip = slipAng;
   v.drifting = slipAng > 0.24 && v.speed > 20 && !v.air;
-  gearbox(v, st);
+  gearbox(v, st, dt);
 
   v.x += v.vx * dt; v.z += v.vz * dt;
   const limit = 40; if (v.x < limit) { v.x = limit; v.vx = Math.abs(v.vx) * 0.3; } if (v.z < limit) { v.z = limit; v.vz = Math.abs(v.vz) * 0.3; }
@@ -217,7 +219,9 @@ export function driveInput(world, v, d, others = [], mul = 1) {
   let k = 0; { let a0 = Math.atan2(R[Math.min(n - 1, d.pi + 2)].z - R[d.pi].z, R[Math.min(n - 1, d.pi + 2)].x - R[d.pi].x); for (const dist of [18, 40, 75, 120, 190]) { let q = d.pi; while (q < n - 3 && R[q].s - R[d.pi].s < dist) q++; const a1 = Math.atan2(R[Math.min(n - 1, q + 2)].z - R[q].z, R[Math.min(n - 1, q + 2)].x - R[q].x); const turn = Math.abs(wrapPi(a1 - a0)); const dd = Math.max(8, dist); k = Math.max(k, turn / dd); } }
   const g = 9.8 * d.ai.latG * (v.stats.grip / 5.2 > 1.1 ? 1.1 : v.stats.grip / 5.2 + 0.1) * 1.6;
   const vCurve = k > 0.0004 ? Math.sqrt(g / k) : 999;
-  const vTarget = Math.min(v.stats.vmax * d.ai.base * mul, vCurve + 3.5);
+  let vTarget = Math.min(v.stats.vmax * d.ai.base * mul, vCurve + 3.5);
+  // allowed speed may climb only gradually, but drops at once when a bend demands it (smooth, human-like exits)
+  if (d.vLim == null) d.vLim = vTarget; d.vLim = vTarget < d.vLim ? vTarget : Math.min(vTarget, d.vLim + 14 * DT); vTarget = d.vLim;
   let throttle = 0, brake = 0;
   if (speed < vTarget - 1.5) throttle = 1; else if (speed > vTarget + 3) brake = clamp((speed - vTarget) / 12, 0.2, 1); else throttle = 0.35;
   if (d.brakeFor) { brake = Math.max(brake, 0.5); throttle = 0; d.brakeFor = 0; }

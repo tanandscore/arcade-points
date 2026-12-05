@@ -68,7 +68,7 @@ export const SPELLS = {
 export function createCombat(rig, arena, opts = {}) {
   const { scene, fx, sound } = rig;
   const power = opts.power || 1;
-  const P = { pos: V(arena.start ? arena.start[0] : 0, 0, arena.start ? arena.start[1] : 0), vel: V(), yaw: 0, hp: 100 + (power - 1) * 12, maxHp: 100 + (power - 1) * 12, mana: 100, ult: 0, ward: 0, wardAge: 9, roll: 0, rollCd: 0, castT: 0, cd: { zing: 0, gale: 0, frost: 0 }, frozen: 0, stun: 0, invul: 0, alive: true, r: 0.45, grounded: true, walk: 0, hurtFlash: 0, dmgMul: 1 + (power - 1) * 0.14, kills: 0, damageTaken: 0, shotsFired: 0, shotsHit: 0, parries: 0 };
+  const P = { pos: V(arena.start ? arena.start[0] : 0, 0, arena.start ? arena.start[1] : 0), vel: V(), yaw: 0, hp: 100 + (power - 1) * 12, maxHp: 100 + (power - 1) * 12, mana: 100, ult: 0, ward: 0, wardAge: 9, roll: 0, rollCd: 0, castT: 0, cd: { zing: 0, gale: 0, frost: 0 }, frozen: 0, stun: 0, invul: 0, alive: true, r: 0.45, grounded: true, walk: 0, hurtFlash: 0, dmgMul: 1 + (power - 1) * 0.14, cdSpeed: 1, manaRegen: 1, guard: 1, rollCdMax: 0.9, ultMul: 1, killHeal: 0, killMana: 0, reviveLeft: 0, perks: {}, bank: 0, kills: 0, damageTaken: 0, shotsFired: 0, shotsHit: 0, parries: 0 };
   const player = makeWizard({ robe: 0x2f46c8, trim: 0xf2c230, hat: 0x232e8a, cape: 0xc03a3a, magic: 0x8fd0ff }); scene.add(player);
   const wardMesh = mesh(new THREE.SphereGeometry(1.15, 20, 14), 0x6fa8ff, { opacity: 0.0, emissive: 0x2a60c0, ei: 1.2, cast: false, recv: false }); wardMesh.material.depthWrite = false; wardMesh.position.y = 1; scene.add(wardMesh);
   const foes = [], shots = [], meteors = [], rings = [], temp = V(), temp2 = V();
@@ -110,17 +110,18 @@ export function createCombat(rig, arena, opts = {}) {
   function hurtFoe(e, dmg, kind, dir) {
     if (e.dead) return;
     if (e.ward > 0) { sound.play("clang"); fx.burst(center(e, temp2), 0xff9a50, 8, 4, 0.4, 0.4, 0); return; }
-    e.hp -= dmg; e.flash = 0.18; combo++; P.shotsHit++; P.ult = clamp(P.ult + dmg * 0.55, 0, 100);
+    e.hp -= dmg; e.flash = 0.18; combo++; P.shotsHit++; P.ult = clamp(P.ult + dmg * 0.55 * P.ultMul, 0, 100);
     fx.burst(center(e, temp2), SPELLS[kind] ? SPELLS[kind].color : 0xffffff, 10, 5, 0.5, 0.5, 4); sound.play("hit");
     if (dir && !e.boss) e.vel.addScaledVector(dir, kind === "gale" ? 14 : 2.2);
     if (kind === "frost") e.frozen = 2.4;
     if (kind === "gale") e.stun = 0.9;
-    if (e.hp <= 0) { e.dead = true; e.deadT = 0; P.kills++; combo = 0; fx.burst(center(e, temp2), e.color, 36, 7, 1.0, 0.8, 3); sound.play("boom"); P.ult = clamp(P.ult + 8, 0, 100); if (api.onFoeDead) api.onFoeDead(e); }
+    if (e.hp <= 0) { e.dead = true; e.deadT = 0; P.kills++; combo = 0; if (P.killHeal) P.hp = Math.min(P.maxHp, P.hp + P.killHeal); if (P.killMana) P.mana = Math.min(100, P.mana + P.killMana); fx.burst(center(e, temp2), e.color, 36, 7, 1.0, 0.8, 3); sound.play("boom"); P.ult = clamp(P.ult + 8, 0, 100); if (api.onFoeDead) api.onFoeDead(e); }
   }
   function hurtPlayer(dmg, from) {
     if (!P.alive || P.invul > 0) return false;
     if (P.ward > 0) { if (P.wardAge < 0.28) { P.parries++; P.mana = Math.min(100, P.mana + 12); P.ult = clamp(P.ult + 10, 0, 100); say("PARRY!", 0.8); return "parry"; } P.mana = Math.max(0, P.mana - dmg * 0.9); if (P.mana <= 0) { P.ward = 0; } sound.play("clang"); fx.burst(V(P.pos.x, P.pos.y + 1, P.pos.z), 0x80b0ff, 10, 4, 0.4, 0.4, 0); return "blocked"; }
-    P.hp -= dmg; P.damageTaken += dmg; P.hurtFlash = 0.4; P.invul = 0.25; rig.shake = 0.7; sound.play("hurt"); fx.burst(V(P.pos.x, P.pos.y + 1, P.pos.z), 0xff4a4a, 12, 4, 0.5, 0.4, 4);
+    dmg *= P.guard; P.hp -= dmg; P.damageTaken += dmg;
+    if (P.hp <= 0 && P.reviveLeft > 0) { P.reviveLeft--; P.hp = P.maxHp * 0.5; P.mana = 100; P.invul = 2; say("SECOND LIGHT!", 2.2); sound.play("win"); return true; } P.hurtFlash = 0.4; P.invul = 0.25; rig.shake = 0.7; sound.play("hurt"); fx.burst(V(P.pos.x, P.pos.y + 1, P.pos.z), 0xff4a4a, 12, 4, 0.5, 0.4, 4);
     if (from) { temp.copy(P.pos).sub(from.pos || from).setY(0).normalize(); P.vel.addScaledVector(temp, 4); }
     if (P.hp <= 0) { P.hp = 0; P.alive = false; sound.play("lose"); if (api.onPlayerDead) api.onPlayerDead(); }
     return true;
@@ -223,7 +224,7 @@ export function createCombat(rig, arena, opts = {}) {
   function updatePlayer(dt) {
     const k = rig.keys, pr = rig.pressed;
     P.t = (P.t || 0) + dt;
-    for (const c of Object.keys(P.cd)) P.cd[c] = Math.max(0, P.cd[c] - dt);
+    for (const c of Object.keys(P.cd)) P.cd[c] = Math.max(0, P.cd[c] - dt * P.cdSpeed);
     P.invul = Math.max(0, P.invul - dt); P.hurtFlash = Math.max(0, P.hurtFlash - dt); P.castT = Math.max(0, P.castT - dt); P.rollCd = Math.max(0, P.rollCd - dt);
     if (P.frozen > 0) P.frozen -= dt; if (P.stun > 0) P.stun -= dt;
     // camera
@@ -244,7 +245,7 @@ export function createCombat(rig, arena, opts = {}) {
       if (wish.lengthSq() > 0) wish.normalize();
       if (P.roll > 0) { P.roll -= dt; P.vel.x = P.rollDir.x * 12; P.vel.z = P.rollDir.z * 12; P.invul = Math.max(P.invul, 0.1); }
       else { P.vel.x = lerp(P.vel.x, wish.x * sp, 1 - Math.exp(-dt * 12)); P.vel.z = lerp(P.vel.z, wish.z * sp, 1 - Math.exp(-dt * 12)); }
-      if (pr.has("Space") && P.rollCd <= 0 && P.roll <= 0) { P.rollDir = wish.lengthSq() > 0 ? wish.clone() : V(Math.sin(P.yaw), 0, Math.cos(P.yaw)); P.roll = 0.32; P.rollCd = 0.9; P.invul = 0.38; sound.play("whoosh"); fx.burst(V(P.pos.x, 0.3, P.pos.z), 0xb0c0d0, 8, 3, 0.4, 0.5, 0); }
+      if (pr.has("Space") && P.rollCd <= 0 && P.roll <= 0) { P.rollDir = wish.lengthSq() > 0 ? wish.clone() : V(Math.sin(P.yaw), 0, Math.cos(P.yaw)); P.roll = 0.32; P.rollCd = P.rollCdMax; P.invul = 0.38; sound.play("whoosh"); fx.burst(V(P.pos.x, 0.3, P.pos.z), 0xb0c0d0, 8, 3, 0.4, 0.5, 0); }
       if (!lock && wish.lengthSq() > 0 && P.castT <= 0 && P.roll <= 0) P.yaw += angDiff(P.yaw, Math.atan2(wish.x, wish.z)) * Math.min(1, dt * 12);
       if (lock) { const d = center(lock, temp).sub(P.pos); P.yaw += angDiff(P.yaw, Math.atan2(d.x, d.z)) * Math.min(1, dt * 14); }
       else if (rig.mouse.left || P.castT > 0) { const cf = V(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw)); P.yaw += angDiff(P.yaw, Math.atan2(cf.x, cf.z)) * Math.min(1, dt * 16); }
@@ -255,7 +256,7 @@ export function createCombat(rig, arena, opts = {}) {
       if (pr.has("Digit1")) castZing(); if (pr.has("Digit2") || pr.has("KeyC")) castGale(); if (pr.has("Digit3") || rig.mouse.clickR && false || pr.has("KeyX")) castFrost(); if (pr.has("KeyR") || pr.has("Digit4") && false) castStar();
       const wantWard = rig.mouse.right || k.has("KeyV") || k.has("KeyG");
       if (wantWard && P.mana > 4) { if (P.ward <= 0) { P.wardAge = 0; sound.play("ward"); } P.ward = 0.12; P.mana -= dt * 14; } else P.ward = Math.max(0, P.ward - dt);
-      P.wardAge += dt; P.mana = clamp(P.mana + dt * (P.ward > 0 ? 0 : 7), 0, 100);
+      P.wardAge += dt; P.mana = clamp(P.mana + dt * (P.ward > 0 ? 0 : 7 * P.manaRegen), 0, 100);
     }
     P.vel.multiplyScalar(0.999);
     const sp = Math.hypot(P.vel.x, P.vel.z), ud = player.userData;

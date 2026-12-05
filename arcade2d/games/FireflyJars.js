@@ -2,13 +2,14 @@
 // Firefly Jars — a light puzzle (free). Tap a jar to flip it and the jars around it. Wake every firefly.
 // 4 worlds, 20 levels. Every level was made by the level maker and solved by the automatic solver.
 import { createKitGame } from "../shell/Kit";
+import { STORIES } from "../shell/stories";
 import { FireflySession, NO_INPUT } from "./firefly/session";
 import { WORLDS, FLAT, describeLevel } from "./firefly/levels";
 
 const B = (act, label, x, y, d, extra = {}) => ({ act, label, x, y, d, ...extra });
 
 const def = {
-  id: "fireflyjars", title: "Firefly Jars", titleSize: 62, genreLabel: "Light puzzle · Free", accent: "#ffd23f", music: "puzzle",
+  id: "fireflyjars", story: STORIES.fireflyjars, title: "Firefly Jars", titleSize: 62, genreLabel: "Light puzzle · Free", accent: "#ffd23f", music: "puzzle",
   touch: [B("alt", "UNDO", 858, 420, 70, { fs: 13 })],
   tagline: "Tap a jar. Wake every firefly.",
   goal: "Every jar holds a sleeping or glowing firefly. Tapping a jar flips it and some of the jars around it, depending on the world. Make every firefly glow to finish the level. Tapping the same jar twice cancels out, so each jar only ever needs one tap or none.",

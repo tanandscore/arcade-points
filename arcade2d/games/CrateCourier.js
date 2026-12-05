@@ -2,13 +2,14 @@
 // Crate Courier — a warehouse pushing puzzle (free). Push every crate onto a glowing pad. Ice makes crates slide, holes swallow them.
 // 4 worlds, 20 levels. Every level was solved by the automatic solver.
 import { createKitGame } from "../shell/Kit";
+import { STORIES } from "../shell/stories";
 import { CrateSession, NO_INPUT } from "./crate/session";
 import { WORLDS, FLAT, describeLevel } from "./crate/levels";
 
 const B = (act, label, x, y, d, extra = {}) => ({ act, label, x, y, d, ...extra });
 
 const def = {
-  id: "cratecourier", title: "Crate Courier", titleSize: 66, genreLabel: "Pushing puzzle · Free", accent: "#ff9d2e", music: "puzzle",
+  id: "cratecourier", story: STORIES.cratecourier, title: "Crate Courier", titleSize: 66, genreLabel: "Pushing puzzle · Free", accent: "#ff9d2e", music: "puzzle",
   touch: [B("up", "▲", 74, 354, 62), B("left", "◀", 8, 418, 62), B("right", "▶", 140, 418, 62), B("down", "▼", 74, 480, 56), B("alt", "UNDO", 858, 420, 70, { fs: 13 })],
   tagline: "Push every crate onto its pad. Think first, shove second.",
   goal: "Walk into a crate to push it one square. You can only push, never pull, and a crate cannot be pushed into a wall or another crate. Cover every glowing pad to finish. On ice a pushed crate keeps sliding until something stops it. A crate pushed into a hole fills it, and the hole turns into floor. Fewer moves earn more stars.",

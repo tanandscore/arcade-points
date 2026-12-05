@@ -1,6 +1,7 @@
 "use client";
 // Bramble Rush — a fast, bouncy jungle run (free). Twelve long levels in three worlds. Stomp, roll and spring your way home.
 import { createKitGame } from "../shell/Kit";
+import { STORIES } from "../shell/stories";
 import { SideSession, SideBot } from "../core/side";
 import { brambleLevel, BRAMBLE_WORLDS } from "./bramble/levels";
 import { capsule, ellipse, circle, OUT } from "../core/draw";
@@ -27,7 +28,7 @@ const touch = [
 const CFG = { mode: "run", relicName: "Sunstone", relicColor: "#ffd04a", coinName: "Berries", coinColor: "#ff5a7a", exitColor: "#fff3a0", art: { hero: drawBram } };
 const def = {
   get unlockAll() { return typeof window !== "undefined" && !!window.__QA_UNLOCK; },
-  id: "bramblerush", title: "Bramble Rush", titleSize: 80, genreLabel: "Platformer · Free", accent: "#ff9a3c", music: "sunny", touch,
+  id: "bramblerush", story: STORIES.bramblerush, title: "Bramble Rush", titleSize: 80, genreLabel: "Platformer · Free", accent: "#ff9a3c", music: "sunny", touch,
   tagline: "A fast, bouncy jungle run. Stomp, roll and spring your way through twelve long levels.",
   goal: "Reach the glowing portal at the end of every level. Grab all 3 golden Sunstones and beat the par time for 3 stars.",
   controls: [["← → or A D", "Run"], ["Space or W", "Jump (hold for higher)"], ["X, J or Shift", "Roll: smashes cracked blocks and bowls over walkers"], ["↓ + Jump", "Drop through planks"], ["P or Esc", "Pause"]],

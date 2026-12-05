@@ -17,6 +17,7 @@ import { createStoryVoice } from "@/midnightburn/engine/open/storyVoice";
 import { createIntroScore, INTRO } from "@/midnightburn/engine/introScore";
 import { SharePanel, RetentionPanel, clipApi } from "@/midnightburn/MidnightBurnShare";
 import { DT } from "@/midnightburn/engine/open/drive";
+import { snapPrev } from "@/midnightburn/engine/open/interp";
 import { garageNeed as GN } from "@/midnightburn/engine/open/garages";
 import { OUT, ROSTER as RACERS, maxTier } from "@/midnightburn/engine/open/outrun";
 import * as P from "@/midnightburn/engine/physics";
@@ -190,10 +191,10 @@ function MidnightBurnCityInner({ onFinish, accentColor, onMood, onClassic, music
   useEffect(() => { const m = musicRef && musicRef.current; if (!m) return undefined; let first = true; return m.onChange((s) => { if (first) { first = false; } setRadioNote({ name: s.name, tag: s.tag, t: Date.now() }); setTimeout(() => setRadioNote((r) => (r && Date.now() - r.t > 4500 ? null : r)), 4800); }); }, []); // eslint-disable-line
 
   // ---- start / continue -------------------------------------------------------------------------------------------------------------
-  function begin(fresh) {
+  function begin(fresh, atOverride) {
     sfx.click(); stage.enter(); setPhase("loading"); setProgress(0); setFailed(false); setLoadMsg("Building the city…");
     const s = fresh ? null : save;
-    if (fresh) { const c = EMPTY_CAREER(); if (!free) c.carsOwned = []; c.car = newCar; c.spec = { ...DEFAULT_SPEC, car: newCar, color: newPaint }; try { localStorage.removeItem(saveKey()); } catch {} setSave(null); window.__mbFresh = c; window.__mbStartAt = startAt; } else { window.__mbFresh = null; window.__mbStartAt = null; }
+    if (fresh) { const c = EMPTY_CAREER(); if (!free) c.carsOwned = []; c.car = newCar; c.spec = { ...DEFAULT_SPEC, car: newCar, color: newPaint }; try { localStorage.removeItem(saveKey()); } catch {} setSave(null); window.__mbFresh = c; window.__mbStartAt = atOverride || startAt; } else { window.__mbFresh = null; window.__mbStartAt = null; }
     submitted.current = false;
     setTimeout(() => { setPhase("play"); }, 60);
   }
@@ -348,11 +349,11 @@ function MidnightBurnCityInner({ onFinish, accentColor, onMood, onClassic, music
         const pausedNow = G.pause || G.state === "shop";
         let simSteps = 0;
         if (!G.pause && story) story.tick(dt);
-        if (!G.pause) { acc += dt; while (acc >= DT && simSteps < 6) { G.step(ictl.active ? ictl.inp : story ? story.input(inputNow()) : inputNow(), DT); acc -= DT; simSteps++; } if (acc > DT * 6) acc = 0; }
+        if (!G.pause) { acc += dt; while (acc >= DT && simSteps < 6) { snapPrev(G); G.step(ictl.active ? ictl.inp : story ? story.input(inputNow()) : inputNow(), DT); acc -= DT; simSteps++; } if (acc > DT * 6) acc = 0; }
         if (!G.pause && simSteps && !ictl.active && G.state !== "shop") replayRef.current.record(G, dt); // Upgrade 134: the last 20 seconds are always kept for the instant replay
         if (ictl.active) introFrame();
         if (story) story.frame();
-        view.update(G.pause ? 0 : dt, simSteps ? DT : 0);
+        view.update(G.pause ? 0 : dt, simSteps ? DT : 0, G.pause || ictl.active ? 1 : acc / DT); // Upgrade 148: the third value is how far we are between two physics steps (0 to 1), so the picture is drawn smoothly in between
         const P1 = G.player;
         if (eng) { const run = G.run; eng.set({ rpm: ictl.active ? Math.max(ictl.rev, P1.rpm * (ictl.shot === 0 || ictl.shot === 1 || ictl.shot === 3 ? 1 : 0)) : P1.rpm, nos: P1.nos, thr: ictl.active ? (ictl.shot === 2 ? !!ictl.revThr : !!ictl.inp.throttle) : (!!inputNow().throttle && !pausedNow), shifting: P1.shiftT > 0, squeal: pausedNow ? 0 : (P1.drifting ? Math.min(1, P1.slip * 2) : P1.braking && P1.speed > 25 ? 0.5 : 0), v: pausedNow ? 0 : P1.speed, rain: G.weather.rain, car: G.career.car, cam: ictl.active ? 0 : (vref.current ? vref.current.cam.mode : 0), hit: pausedNow ? 0 : P1.hit, nm: !!G.nmFlash, heliD: G.heli && G.heli.on ? G.heli.d : null, tn: G.tuneOf(G.career.car), rival: pausedNow ? null : (() => { const rr = G.run && G.run.rival ? G.run.rival : G.racerNear, rv = rr && rr.v; if (!rv) return null; const q = G.racerTo(rr), dd = Math.max(1, q.d); return { d: q.d, side: Math.max(-1, Math.min(1, q.right / 14)), rpm: Math.max(0, Math.min(1, rv.rpm != null ? rv.rpm : rv.speed / 60)), rel: -(((rv.vx || 0) - (P1.vx || 0)) * (rv.x - P1.x) + ((rv.vz || 0) - (P1.vz || 0)) * (rv.z - P1.z)) / dd }; })(), tunnel: !!(P1.surfRoad && P1.surfRoad.tunnel), wetRoad: G.weather.rain > 0.3 }); }
         if (!mini || !mini.isConnected) { mini = miniRef.current; mctx = mini ? mini.getContext("2d") : null; }
@@ -493,6 +494,12 @@ function MidnightBurnCityInner({ onFinish, accentColor, onMood, onClassic, music
                   <button key={id} onClick={() => { if (id !== MAP_ID) { sfx.tap(); chooseMap(id); } }} aria-pressed={id === MAP_ID} className="rounded-full border px-5 py-2 font-pixel text-[10px] transition" style={{ borderColor: id === MAP_ID ? col : "rgba(255,255,255,0.15)", color: id === MAP_ID ? "#0b0b14" : "#cfd2ff", background: id === MAP_ID ? col : "rgba(255,255,255,0.04)", boxShadow: id === MAP_ID ? `0 0 20px ${col}66` : "none" }}>{name}</button>))}
               </div>)}
           </div>
+          {!free && !save && (
+            <button type="button" onClick={() => { setStartAt("palm"); begin(true, "palm"); }} className="mb-4 w-full rounded-xl py-4 px-5 text-left transition hover:brightness-110" style={{ background: `linear-gradient(90deg, ${cityCols}, #ff2d95)`, color: "#0b0b14", boxShadow: `0 0 30px ${cityCols}55` }}>
+              <span className="block font-pixel text-[13px] tracking-widest">RACE NOW</span>
+              <span className="block font-mono text-[11px] mt-1 opacity-80">{IS_TOKYO ? "Straight onto the Wangan: one rival, 700 metres, nitrous on the button. About 60 seconds." : "Straight onto Palm Beach Road: one rival, 700 metres, nitrous on the button. About 60 seconds."}</span>
+            </button>
+          )}
           {!free && !showStory && <button type="button" onClick={() => setShowStory(true)} className="mt-3 w-full rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-left font-mono text-[11px] text-white/55 hover:text-white/80">Story mode (optional) — tap to show</button>}
           {!free && showStory && <StoryMenuCard save={storySave} onPlay={(ch) => beginStory(ch, false)} onRestart={() => { if (window.confirm("Restart this chapter from the beginning?")) beginStory(undefined, true); }} />}
           <p className="font-mono text-[11px] text-white/65 mb-5 max-w-3xl leading-relaxed">

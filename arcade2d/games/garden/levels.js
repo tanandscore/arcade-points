@@ -57,5 +57,7 @@ export const WORLDS = [
       lvl("4-5", "The Gloom Queen", { seed: 45, dur: 125, first: 12, start: 175, pool: [["capped", 3, 0], ["hopper", 4, 0], ["brute", 4, 0]], gap0: 6, gap1: 3.6, boss: true, flag: 12, cards: ALL, hint: "The Queen keeps spawning Grubs. Pour everything you have into her lane." }),
     ] },
 ];
+WORLDS.push({ name: "Endless Garden", short: "Endless", theme: "meadow", music: "sunny", blurb: "No finish line. Hold the lanes round after round, pick a perk after every round and spend Seeds on permanent upgrades. How far can you go?",
+  levels: [{ id: "5-1", name: "Endless Garden", endless: true, hint: "Between rounds the game pauses and you pick 1 of 3 perks. Perks last for the run. Seeds you earn buy permanent upgrades.", sky: true, start: 150, cards: ALL, flagAt: 0, bossAt: 0, marks: [], waves: [] }] });
 export const FLAT = []; WORLDS.forEach((w, wi) => w.levels.forEach((l, li) => FLAT.push({ ...l, wi, li })));
-export const describeLevel = (l) => `${l.waves.length} enemies${l.sky ? "" : " · night"}${l.waves.some((w) => w[1] === "queen") ? " · boss" : ""}`;
+export const describeLevel = (l) => l.endless ? "Endless · perks · upgrades" : `${l.waves.length} enemies${l.sky ? "" : " · night"}${l.waves.some((w) => w[1] === "queen") ? " · boss" : ""}`;

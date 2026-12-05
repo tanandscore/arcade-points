@@ -1,11 +1,12 @@
 "use client";
 // Fluffapult — a slingshot physics game (free). Launch the Fluffs, topple the forts, pop the Sprockets. 4 worlds, 24 levels.
 import { createKitGame } from "../shell/Kit";
+import { STORIES } from "../shell/stories";
 import { FluffSession, NO_INPUT } from "./fluff/session";
 import { WORLDS } from "./fluff/levels";
 
 const def = {
-  id: "fluffapult", title: "Fluffapult", titleSize: 84, genreLabel: "Physics puzzle · Free", accent: "#ff3ea5", music: "sunny", touch: "none",
+  id: "fluffapult", story: STORIES.fluffapult, title: "Fluffapult", titleSize: 84, genreLabel: "Physics puzzle · Free", accent: "#ff3ea5", music: "sunny", touch: "none",
   tagline: "Launch the Fluffs, topple the wobbly forts and pop every Sprocket!",
   goal: "Pull the slingshot back and let go to fling a Fluff at the Sprockets' fort. Pop every Sprocket to win. The fewer Fluffs you use and the more you smash, the more stars you earn!",
   controls: [["Drag + release", "Pull the sling back and fling"], ["Click in the air", "Use the Fluff's power"], ["← → ↑ ↓ then Space", "Aim with the keyboard"], ["Drag the background", "Look around the level"], ["P or Esc", "Pause"]],

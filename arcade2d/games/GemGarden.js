@@ -2,12 +2,13 @@
 // Gem Garden — a match-3 puzzle game (free). Swap gems, bloom the soil, break the crates and carry the golden acorns home.
 // 4 gardens, 24 levels.
 import { createKitGame } from "../shell/Kit";
+import { STORIES } from "../shell/stories";
 import { GemSession, NO_INPUT } from "./gem/session";
 import { WORLDS, FLAT, describeGoals } from "./gem/levels";
 import { pickMove } from "./gem/bot";
 
 const def = {
-  id: "gemgarden", title: "Gem Garden", titleSize: 84, genreLabel: "Match-3 puzzle · Free", accent: "#c06bff", music: "puzzle", touch: "none",
+  id: "gemgarden", story: STORIES.gemgarden, title: "Gem Garden", titleSize: 84, genreLabel: "Match-3 puzzle · Free", accent: "#c06bff", music: "puzzle", touch: "none",
   tagline: "Swap, match and blast your way through four sparkling gardens.",
   goal: "Swap two neighbouring gems to line up three or more of the same kind. Reach each garden's goals before the moves run out: collect gems, bloom the soil, break the crates and carry the golden acorns down to the roots. Moves you do not need turn into fireworks at the end!",
   controls: [["Click a gem, then a neighbour", "Swap them"], ["Drag a gem", "Slide it one square"], ["Arrow keys + Space", "Move the cursor, pick, swap"], ["Hammer button or C", "Smash one gem or crate"], ["H", "Show a hint"], ["P or Esc", "Pause"]],

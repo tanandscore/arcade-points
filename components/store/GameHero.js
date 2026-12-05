@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { sendMetric } from "@/lib/telemetry";
 import GameRunner from "@/games/GameRunner";
 import Capsule from "./Capsule";
 import TierBadge from "./TierBadge";
@@ -20,7 +21,7 @@ function Shot({ shot, game, priority }) {
   return <img src={shot.src} alt={shot.alt || game.name} onError={() => setBad(true)} loading={priority ? "eager" : "lazy"} decoding="async" draggable="false" className="absolute inset-0 w-full h-full object-cover" />;
 }
 
-export default function GameHero({ game, canPlay, autoPlay = false, action = null, related = [], best = 0, cleared = null }) {
+export default function GameHero({ game, canPlay, demo = false, guest = false, signupHref = "/signup", loginHref = "/login", autoPlay = false, action = null, related = [], best = 0, cleared = null }) {
   const router = useRouter();
   const [playing, setPlaying] = useState(!!(canPlay && autoPlay));
   const [i, setI] = useState(0);
@@ -31,11 +32,14 @@ export default function GameHero({ game, canPlay, autoPlay = false, action = nul
   const shot = shots[Math.min(i, Math.max(0, n - 1))];
 
   const clearPlayParam = () => { try { window.history.replaceState(null, "", window.location.pathname); } catch {} };
+  // Upgrade 159: anonymous funnel counts (no personal data) so the owner can see where visitors drop off: viewed -> pressed play -> finished a run -> clicked sign up.
+  useEffect(() => { if (!soon) sendMetric(`/games/${game.slug}`, "funnel_view", guest ? 1 : 0); }, [soon, game.slug, guest]);
   const start = useCallback(() => {
+    sendMetric(`/games/${game.slug}`, "funnel_play", guest ? 1 : 0);
     setPlaying(true);
     clearPlayParam();
     requestAnimationFrame(() => top.current && top.current.scrollIntoView({ block: "start", behavior: "smooth" }));
-  }, []);
+  }, [game.slug, guest]);
   const leave = useCallback(() => {
     setPlaying(false);
     clearPlayParam();
@@ -50,7 +54,7 @@ export default function GameHero({ game, canPlay, autoPlay = false, action = nul
   if (playing && canPlay) {
     return (
       <div ref={top} className="scroll-mt-16" id="play">
-        <GameRunner slug={game.slug} name={game.name} accentColor={game.accentColor} icon={game.icon} tagline={game.tagline} related={related} onExit={leave} />
+        <GameRunner demo={demo} guest={guest} signupHref={signupHref} slug={game.slug} name={game.name} accentColor={game.accentColor} icon={game.icon} tagline={game.tagline} related={related} onExit={leave} />
       </div>
     );
   }
@@ -160,8 +164,14 @@ export default function GameHero({ game, canPlay, autoPlay = false, action = nul
           {canPlay && !soon ? (
             <>
               <button type="button" onClick={start} className="st-btn st-btn-primary w-full !h-[54px] !text-[16px]">
-                <PlayIcon size={18} /> {best > 0 || (cleared && cleared.done > 0) ? "Continue" : "Play now"}
+                <PlayIcon size={18} /> {demo ? "Try free for 10 minutes" : guest ? "Play free now" : best > 0 || (cleared && cleared.done > 0) ? "Continue" : "Play now"}
               </button>
+              {demo && action && <div className="mt-4">{action}</div>}
+              {guest && (
+                <p className="mt-3 text-[13px] st-muted leading-relaxed">
+                  No account needed. <a href={signupHref} className="underline hover:text-white">Create a free account</a> any time to keep your scores and join the leaderboard. <a href={loginHref} className="underline hover:text-white">Log in</a>
+                </p>
+              )}
               {(best > 0 || (cleared && cleared.total > 0 && cleared.done > 0)) && (
                 <div className="mt-4 text-[13.5px] st-muted space-y-2">
                   {cleared && cleared.total > 0 && cleared.done > 0 && (

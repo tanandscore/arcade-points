@@ -1,11 +1,12 @@
 "use client";
 // Putt Planet — space mini-golf (free). Drag back from the ball and let go. 4 planets, 20 holes, every hole solved by the automatic golfer.
 import { createKitGame } from "../shell/Kit";
+import { STORIES } from "../shell/stories";
 import { PuttSession, NO_INPUT } from "./putt/session";
 import { WORLDS, FLAT, describeHole } from "./putt/levels";
 
 const def = {
-  id: "puttplanet", title: "Putt Planet", titleSize: 80, genreLabel: "Mini golf · Free", accent: "#3ee6e0", music: "calm", touch: "none",
+  id: "puttplanet", story: STORIES.puttplanet, title: "Putt Planet", titleSize: 80, genreLabel: "Mini golf · Free", accent: "#3ee6e0", music: "calm", touch: "none",
   tagline: "Mini golf across the planets: bank it, boost it, bend it round a gas giant.",
   goal: "Get the ball into the cup in as few strokes as you can. Drag back from the ball like a slingshot and let go: the further you pull, the harder the putt. Walls bounce, sand grabs, ice slides, water and lava send you back with a one-stroke penalty. Finish in par for three stars!",
   controls: [["Drag back from the ball", "Aim and set the power"], ["Let go", "Putt"], ["Left / Right", "Turn the aim"], ["Up / Down", "More or less power"], ["Space or X", "Putt"], ["R", "Restart the hole"], ["P or Esc", "Pause"]],

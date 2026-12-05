@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { haptics } from "@/lib/haptics";
+import { sendMetric } from "@/lib/telemetry";
 
 const TIER_COLORS = {
   bronze: "#cd7f32",
@@ -21,6 +22,8 @@ export default function ResultOverlay({
   xpGained,
   error,
   offlineQueued,
+  guest = false,
+  signupHref = "/signup",
   onPlayAgain,
   onBack,
   onClose,
@@ -83,6 +86,12 @@ export default function ResultOverlay({
           {xpGained > 0 ? `+${xpGained} XP` : "\u00A0"}
         </div>
         {extra}
+        {guest && (
+          <div className="mb-6 rounded-md border p-3 text-left" style={{ borderColor: "#3ee6e0", background: "rgba(62,230,224,0.08)" }}>
+            <p className="text-[13px] text-textLight leading-snug">Nice run. Your score is only on this device right now.</p>
+            <a href={signupHref} onClick={() => sendMetric(`/games/${slug || "unknown"}`, "funnel_signup_click", 1)} className="mt-2 inline-block font-mono text-[12px] font-semibold text-accentCyan underline">Create a free account to save it and join the leaderboard</a>
+          </div>
+        )}
         {offlineQueued && (
           <div className="mb-6 rounded-md border p-2.5 text-left" style={{ borderColor: "#3ee6e0", background: "rgba(62,230,224,0.08)" }}>
             <p className="font-mono text-[11px] text-accentCyan">📡 Saved offline — this score will sync automatically once you're back online.</p>

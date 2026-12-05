@@ -1,6 +1,7 @@
 "use client";
 // Tiptoe — a tiny kid sneaking out of a house built for giants (free). Nine chapters of hiding, keys, crates and chases.
 import { createKitGame } from "../shell/Kit";
+import { STORIES } from "../shell/stories";
 import { SideSession, SideBot } from "../core/side";
 import { tiptoeLevel, TIPTOE_WORLDS } from "./tiptoe/levels";
 
@@ -11,7 +12,7 @@ const touch = [
 const CFG = { mode: "puzzle", relicName: "Button", relicColor: "#ffd23a", coinName: "Crumbs", coinColor: "#e8b46a", exitColor: "#fff1b0", boxColor: "#b07a3a", kid: { body: "#f2c230", accent: "#f3d3b0", hair: "#5a3a22" }, hideColor: "#3a5a32" };
 const def = {
   get unlockAll() { return typeof window !== "undefined" && !!window.__QA_UNLOCK; },
-  id: "tiptoe", title: "Tiptoe", titleSize: 100, genreLabel: "Stealth escape · Free", accent: "#f2c230", music: "puzzle", touch,
+  id: "tiptoe", story: STORIES.tiptoe, title: "Tiptoe", titleSize: 100, genreLabel: "Stealth escape · Free", accent: "#f2c230", music: "puzzle", touch,
   tagline: "A very small kid in a very big house. Stay quiet. Stay hidden. Find the front door.",
   goal: "Sneak to the glowing exit in every chapter. Hide from the Keeper in tall grass, carry keys to locked doors, put crates on plates, and run when he sees you. Collect 3 golden Buttons for 3 stars.",
   controls: [["← → or A D", "Walk"], ["Space or W", "Jump"], ["↓ or S", "Crouch (hold in tall grass to hide)"], ["Walk into a crate", "Push it"], ["P or Esc", "Pause"]],

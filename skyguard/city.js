@@ -1,5 +1,6 @@
 "use client";
 // Skyguard city: a procedural skyscraper city (merged geometry, window textures, traffic, lamps). All art is built in code.
+import { putProp } from "@/threeplay/props";
 import { THREE, mesh, glowMesh, sprite, rnd, clamp } from "@/threeplay/core";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
@@ -112,10 +113,15 @@ export function buildPlaza(rig, o = {}) {
     const b = new THREE.Mesh(scaledBox(w, h, dd), facadeMat(i % PAL.length, o.night !== false)); b.position.set(Math.cos(a) * d, h / 2, Math.sin(a) * d); b.rotation.y = -a + Math.PI / 2; scene.add(b);
   }
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; const pole = mesh(new THREE.CylinderGeometry(0.12, 0.16, 8, 6), 0x2a2d36, { metal: 0.5 }); pole.position.set(Math.cos(a) * (R + 0.5), 4, Math.sin(a) * (R + 0.5)); scene.add(pole); const lh = glowMesh(new THREE.SphereGeometry(0.5, 8, 6), o.lamp ?? 0xffe0a0, 3); lh.position.set(Math.cos(a) * (R + 0.5), 8.1, Math.sin(a) * (R + 0.5)); scene.add(lh); if (i % 3 === 0) { const pl = new THREE.PointLight(o.lamp ?? 0xffe0a0, 14, 30, 1.6); pl.position.copy(lh.position); scene.add(pl); } }
+  // Upgrade 164: real cargo containers and frames stacked around the edge of the plaza, so the fight happens in a working yard, not a bare disc.
+  { const yard = [["crate_cargo_blue", 7.5, 0.5], ["crate_cargo_blue_flat", 6, 1.9], ["crate_frame_red", 4.2, 3.2], ["crate_cargo_blue", 7.5, 4.4], ["crate_cargo_blue_flat", 6, 5.6]];
+    yard.forEach(([nm, len, a], i) => { const g = new THREE.Group(), ang = a + (i % 2) * 0.12, d = R + 4.2 + (i % 2) * 1.2; g.position.set(Math.cos(ang) * d, 0, Math.sin(ang) * d); g.rotation.y = -ang + Math.PI / 2; scene.add(g); putProp(g, nm, len); }); }
   const make = (kind, x, z, ang) => {
     const g = new THREE.Group(), hue = rnd(0, 1), c = new THREE.Color().setHSL(hue, 0.55, 0.42);
     if (kind === "car") { const b = mesh(new THREE.BoxGeometry(2.1, 0.8, 4.4), c, { metal: 0.5, rough: 0.35 }); b.position.y = 0.7; g.add(b); const t = mesh(new THREE.BoxGeometry(1.8, 0.7, 2.2), c.clone().multiplyScalar(0.8), { metal: 0.5, rough: 0.3 }); t.position.set(0, 1.35, -0.2); g.add(t); const gl = mesh(new THREE.BoxGeometry(1.7, 0.5, 2.0), 0x20303c, { metal: 0.8, rough: 0.1 }); gl.position.set(0, 1.38, -0.2); gl.scale.set(1.02, 0.9, 1.02); g.add(gl); for (const [sx, sz] of [[-1, -1.4], [1, -1.4], [-1, 1.4], [1, 1.4]]) { const w = mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.3, 10), 0x15171c); w.rotation.z = Math.PI / 2; w.position.set(sx * 1.05, 0.4, sz); g.add(w); } const hl = glowMesh(new THREE.BoxGeometry(1.6, 0.18, 0.1), 0xfff2c0, 1.5); hl.position.set(0, 0.8, 2.22); g.add(hl); }
-    else { const b = mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), 0x9a7a4a, { rough: 0.9 }); b.position.y = 0.7; g.add(b); const s = mesh(new THREE.BoxGeometry(1.45, 0.12, 1.45), 0x6a4e2a); s.position.y = 0.7; g.add(s); }
+    else { const b = mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), 0x9a7a4a, { rough: 0.9 }); b.position.y = 0.7; g.add(b); const s = mesh(new THREE.BoxGeometry(1.45, 0.12, 1.45), 0x6a4e2a); s.position.y = 0.7; g.add(s);
+      // Upgrade 164: swap the plain box for a real crate model as soon as it has loaded (the box stays if it cannot load).
+      putProp(g, "crate_small_a", 1.5, { rotY: rnd(0, 6.28), clear: () => { g.remove(b); g.remove(s); } }); }
     g.position.set(x, 0, z); g.rotation.y = ang; scene.add(g);
     const p = { kind, node: g, pos: g.position, vel: new THREE.Vector3(), r: kind === "car" ? 2.2 : 0.9, flying: false, hp: 1, dead: false, held: false, spin: 0 }; props.push(p); return p;
   };

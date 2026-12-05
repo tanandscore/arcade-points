@@ -16,6 +16,25 @@ export const FIGHTS = [
   { name: "Overload", sub: "The Static Syndicate's giant", mood: "night", par: 150, waves: [[["boss", 1]]], props: [["car", -11, 4, 1], ["car", 11, -4, -1.2], ["crate", 0, 10], ["crate", 8, -9]], tip: "Dodge the stomp rings and the sweeping beam. Slams and thrown cars hurt him most." },
 ];
 
+// ---- The Gauntlet: endless waves, a perk draft after every wave, a giant every fifth wave ----
+export const GAUNTLET = { name: "The Gauntlet", sub: "Endless waves. Pick a perk after every wave.", mood: "night", par: 0, waves: [], props: [["car", -11, 4, 1], ["car", 11, -4, -1.2], ["car", 0, -11, 0.1], ["crate", 0, 10], ["crate", 8, -9], ["crate", -8, -9]], tip: "Beat wave after wave. After each wave press 1, 2 or 3 to pick a perk (R to re-roll). Every fifth wave a giant arrives." };
+export const PERKS = [
+  { id: "fists", name: "Iron Fists", desc: "Punches and heat vision hit 22% harder", max: 6, apply: (P) => { P.dmg *= 1.22; } },
+  { id: "tough", name: "Thick Skin", desc: "+30 health and heal 40", max: 6, apply: (P) => { P.maxHp += 30; P.hp = Math.min(P.maxHp, P.hp + 40); } },
+  { id: "heal", name: "Second Wind", desc: "Each kill heals 3 health", max: 5, apply: (P) => { P.killHeal += 3; } },
+  { id: "energy", name: "Deep Reserves", desc: "Energy comes back 35% faster", max: 4, apply: (P) => { P.eRegen *= 1.35; } },
+  { id: "drain", name: "Static Drain", desc: "Each kill gives +6 energy", max: 4, apply: (P) => { P.killEnergy += 6; } },
+  { id: "dash", name: "Quick Feet", desc: "Dash comes back 25% sooner", max: 4, apply: (P) => { P.dashCdMax *= 0.75; } },
+  { id: "ghost", name: "Ghost Step", desc: "Stay safe 0.12 s longer after a dash", max: 3, apply: (P) => { P.invulBonus += 0.12; } },
+  { id: "slam", name: "Quake", desc: "Ground slam comes back 30% sooner", max: 4, apply: (P) => { P.slamCdMax *= 0.7; } },
+  { id: "heavy", name: "Heavy Lifter", desc: "Thrown cars and crates hit 50% harder", max: 4, apply: (P) => { P.throwMul *= 1.5; } },
+  { id: "combo", name: "Fast Hands", desc: "Punch combos swing 12% faster", max: 4, apply: (P) => { P.swingMul *= 0.88; } },
+  { id: "armor", name: "Plated Jacket", desc: "Take 10% less damage from everything", max: 4, apply: (P) => { P.guard *= 0.9; } },
+  { id: "rage", name: "Rampage", desc: "Hit 50% harder, but take 15% more damage", max: 2, rare: true, apply: (P) => { P.dmg *= 1.5; P.guard *= 1.15; } },
+  { id: "bank", name: "Street Fame", desc: "Earn 25% more Power Cells from this run", max: 3, rare: true, apply: (P) => { P.bank += 0.25; } },
+];
+const GENEMY = ["thug", "thug", "shooter", "shield", "brute"];
+
 const FOE = {
   thug: { name: "Street Thug", hp: 34, speed: 4.6, r: 0.55, wind: 0.55, dmg: 9, rng: 2.3, cdr: [0.9, 1.6] },
   shooter: { name: "Gunman", hp: 26, speed: 3.8, r: 0.55, wind: 0.55, dmg: 7, rng: 15, cdr: [1.6, 2.6] },
@@ -25,7 +44,7 @@ const FOE = {
 };
 
 export function createBrawl(rig, ctx) {
-  clearScene(rig); const { scene, camera, fx, sound, mouse, keys, pressed } = rig, L = FIGHTS[ctx.duel], power = ctx.power || 1, mood = MOODS[L.mood];
+  clearScene(rig); const { scene, camera, fx, sound, mouse, keys, pressed } = rig, rift = !!ctx.rift, RU = (ctx.rift && ctx.rift.up) || {}, L = rift ? GAUNTLET : FIGHTS[ctx.duel], power = ctx.power || 1, mood = MOODS[L.mood];
   rig.setSky(mood.sky); scene.fog = new THREE.FogExp2(mood.fog, mood.fd * 2.2); scene.add(new THREE.HemisphereLight(mood.hemi[0], mood.hemi[1], mood.hemi[2] * 0.9));
   const sun = new THREE.DirectionalLight(mood.sun[0], mood.sun[1] * 0.9); sun.position.set(...mood.sun[2]); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -24; sc.right = sc.top = 24; sc.near = 10; sc.far = 320; sun.shadow.bias = -0.0005; scene.add(sun); scene.add(sun.target);
   rig.cine.bloom && (rig.cine.bloom.strength = mood.night ? 0.6 : 0.3);
@@ -33,6 +52,8 @@ export function createBrawl(rig, ctx) {
   const hero = makeHero(); scene.add(hero);
   const Pl = { pos: V(0, 0, 8), vel: V(), face: Math.PI, hp: 100 + (power - 1) * 16, energy: 100, swing: 0, swingMax: 0.34, combo: 0, comboT: 0, queued: false, hitDone: false, dash: 0, dashCd: 0, dashDir: V(), invul: 0, slam: 0, slamCd: 0, stun: 0, hurt: 0, walk: 0, dmg: 1 + (power - 1) * 0.14, kills: 0, taken: 0, throws: 0, heat: false, t: 0 };
   Pl.maxHp = Pl.hp;
+  Object.assign(Pl, { eRegen: 8, dashCdMax: 0.55, slamCdMax: 3, killHeal: 0, killEnergy: 8, invulBonus: 0, throwMul: 1, swingMul: 1, guard: 1, bank: 0, perks: {} });
+  if (rift) { Pl.maxHp += (RU.health || 0) * 15; Pl.hp = Pl.maxHp; Pl.energy = 100; for (let h = 0; h < (RU.head || 0); h++) { const pool = PERKS.filter((x) => !x.rare && (Pl.perks[x.id] || 0) < x.max), pk = pool[(Math.random() * pool.length) | 0]; if (pk) { pk.apply(Pl); Pl.perks[pk.id] = (Pl.perks[pk.id] || 0) + 1; } } }
   const cam = { yaw: 0, pitch: 0.34, dist: 7.4 }, foes = [], shots = [], fxs = [], tmp = V(), tmp2 = V(), up = V(0, 1, 0);
   const st = { phase: "intro", t: 0, time: 0, msg: "", over: false, endT: 0, toast: "", toastT: 0, wave: 0, waitT: 0, nearProp: null };
   let lock = null; const say = (t, d = 1.4) => { st.toast = t; st.toastT = d; };
@@ -41,7 +62,22 @@ export function createBrawl(rig, ctx) {
   const sweep = glowMesh(new THREE.BoxGeometry(1.4, 0.5, 20), 0xff3a2a, 3); sweep.visible = false; scene.add(sweep);
   const shock = (p, color = 0xffd24a, r = 7) => { fx.ring(V(p.x, 0.3, p.z), color, 36, r, 0.5, 1.2, 0); fx.burst(V(p.x, 0.5, p.z), color, 16, 6, 0.5, 1, 2); };
 
+  st.rerolls = RU.reroll || 0; st.riftActive = false;
+  function riftChoices() {
+    const open = PERKS.filter((p) => (Pl.perks[p.id] || 0) < p.max && (!p.rare || st.wave >= 4)), out = [], n = Math.min(4, 3 + (RU.choice || 0));
+    while (out.length < n && open.length) out.push(open.splice((Math.random() * open.length) | 0, 1)[0]);
+    return out;
+  }
+  function riftWave(w) {
+    const boss = w % 5 === 4, cnt = Math.min(16, 3 + Math.floor(w * 0.8)), hpm = Math.pow(1.07, w), dm = Math.pow(1.04, w), made = [];
+    for (let i = 0; i < cnt; i++) { const lvl = Math.min(GENEMY.length - 1, Math.floor((w + Math.random() * 3) / 2.5)); made.push(GENEMY[Math.min(lvl, (Math.random() * (lvl + 1)) | 0 + 0)] || "thug"); }
+    const total = made.length + (boss ? 1 : 0);
+    made.forEach((kind, i) => { const a = (i / total) * Math.PI * 2 + rnd(-0.2, 0.2) + w, d = 12 + rnd(0, 2), e = addFoe(kind, Math.cos(a) * d, Math.sin(a) * d - 2); e.max = e.hp = e.hp * hpm; e.dmg *= dm; });
+    if (boss) { const e = addFoe("boss", 0, -9); e.max = e.hp = e.hp * 0.55 * Math.pow(1.06, w); e.dmg *= Math.pow(1.03, w); }
+    say(boss ? `Wave ${w + 1}: A GIANT!` : `Wave ${w + 1}`, 1.8);
+  }
   function spawnWave() {
+    if (rift) return;
     const w = L.waves[st.wave]; st.wave++; let idx = 0; const total = w.reduce((a, [, n]) => a + n, 0);
     for (const [kind, n] of w) for (let i = 0; i < n; i++) { const a = (idx / total) * Math.PI * 2 + rnd(-0.2, 0.2) + st.wave, d = kind === "boss" ? 9 : 12 + rnd(0, 2); addFoe(kind, Math.cos(a) * d, Math.sin(a) * d - 2); idx++; }
     if (L.waves.length > 1) say(`Wave ${st.wave} / ${L.waves.length}`, 1.6);
@@ -52,10 +88,11 @@ export function createBrawl(rig, ctx) {
     foes.push(e); if (!lock) lock = e; return e;
   }
   spawnWave();
+  st.waveT = 0.6;
 
   function bolt(from, dir, dmg, speed = 26, color = 0xff5a2a) { const m = glowMesh(new THREE.SphereGeometry(0.22, 8, 6), color, 4); m.add(sprite(color, 1.6, 0.8)); m.position.copy(from); scene.add(m); shots.push({ node: m, pos: from.clone(), vel: dir.clone().normalize().multiplyScalar(speed), dmg, life: 3 }); }
   function hurtPlayer(d, from, push = 5) {
-    if (Pl.invul > 0 || st.phase !== "play") return false; Pl.hp -= d; Pl.taken += d; Pl.hurt = 0.4; Pl.invul = 0.45; Pl.stun = Math.max(Pl.stun, 0.18); if (from) Pl.vel.addScaledVector(tmp.copy(Pl.pos).sub(from).setY(0).normalize(), push); rig.shake = Math.max(rig.shake, 0.5); sound.play("hurt");
+    if (Pl.invul > 0 || st.phase !== "play") return false; d *= Pl.guard; if (Pl.hp - d <= 0 && rift && RU.revive && !st.revived) { st.revived = true; d = 0; Pl.hp = Pl.maxHp * 0.5; Pl.invul = 2; say("SECOND CHANCE!", 2.2); sound.play("win"); return true; } Pl.hp -= d; Pl.taken += d; Pl.hurt = 0.4; Pl.invul = 0.45; Pl.stun = Math.max(Pl.stun, 0.18); if (from) Pl.vel.addScaledVector(tmp.copy(Pl.pos).sub(from).setY(0).normalize(), push); rig.shake = Math.max(rig.shake, 0.5); sound.play("hurt");
     if (Pl.hp <= 0) { Pl.hp = 0; st.phase = "lost"; st.msg = "DEFEATED"; sound.play("lose"); } return true;
   }
   function hurtFoe(e, d, o = {}) {
@@ -65,7 +102,7 @@ export function createBrawl(rig, ctx) {
     e.hp -= d; e.flash = 0.14; sound.play(o.heat ? "zap" : "punch"); fx.burst(V(e.pos.x, 1.3, e.pos.z), 0xffd8a0, 10, 5, 0.35, 0.6, 3);
     const heavy = e.kind === "brute" || e.kind === "boss" || (e.kind === "shield"); if (o.stun) e.stun = Math.max(e.stun, o.stun); else if (!o.heat && !heavy) { e.stun = 0.3; if (e.state === "wind") { e.state = "recover"; e.st = 0.6; e.tele = 0; } }
     if (o.push) e.vel.addScaledVector(tmp.copy(e.pos).sub(Pl.pos).setY(0).normalize(), o.push * (heavy ? 0.4 : 1));
-    if (e.hp <= 0) { e.dead = true; e.deadT = 0; Pl.kills++; Pl.energy = Math.min(100, Pl.energy + 8); sound.play("boom"); fx.burst(V(e.pos.x, 1, e.pos.z), 0xffb060, 22, 8, 0.7, 1.2, 4); rig.shake = Math.max(rig.shake, e.kind === "boss" ? 1.4 : 0.3); if (e === lock) lock = null; if (e.kind === "boss") { for (let i = 0; i < 5; i++) setTimeout(() => fx.burst(V(e.pos.x + rnd(-2, 2), rnd(0.5, 4), e.pos.z + rnd(-2, 2)), 0xff8a3a, 30, 12, 0.9, 2, 2), i * 180); } }
+    if (e.hp <= 0) { e.dead = true; e.deadT = 0; Pl.kills++; Pl.energy = Math.min(100, Pl.energy + Pl.killEnergy); if (Pl.killHeal) Pl.hp = Math.min(Pl.maxHp, Pl.hp + Pl.killHeal); sound.play("boom"); fx.burst(V(e.pos.x, 1, e.pos.z), 0xffb060, 22, 8, 0.7, 1.2, 4); rig.shake = Math.max(rig.shake, e.kind === "boss" ? 1.4 : 0.3); if (e === lock) lock = null; if (e.kind === "boss") { for (let i = 0; i < 5; i++) setTimeout(() => fx.burst(V(e.pos.x + rnd(-2, 2), rnd(0.5, 4), e.pos.z + rnd(-2, 2)), 0xff8a3a, 30, 12, 0.9, 2, 2), i * 180); } }
     return true;
   }
   function nearestFoe(maxD = 40, cone = null) {
@@ -73,18 +110,18 @@ export function createBrawl(rig, ctx) {
   }
 
   function updatePlayer(dt) {
-    const play = st.phase === "play", k = (c) => keys.has(c), m = mouse;
+    const play = st.phase === "play" || st.phase === "draft", k = (c) => keys.has(c), m = mouse;
     cam.yaw -= m.dx * 0.0024; cam.pitch = clamp(cam.pitch + m.dy * 0.0021, 0.04, 0.95);
     Pl.t += dt; Pl.invul = Math.max(0, Pl.invul - dt); Pl.hurt = Math.max(0, Pl.hurt - dt); Pl.stun = Math.max(0, Pl.stun - dt); Pl.dashCd = Math.max(0, Pl.dashCd - dt); Pl.slamCd = Math.max(0, Pl.slamCd - dt); Pl.comboT = Math.max(0, Pl.comboT - dt); if (Pl.comboT <= 0 && Pl.swing <= 0) Pl.combo = 0;
     const f = V(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw)), r = V(Math.cos(cam.yaw), 0, -Math.sin(cam.yaw)); let ix = 0, iz = 0;
     if (play && Pl.stun <= 0 && Pl.slam <= 0) { iz = (k("KeyW") || k("ArrowUp") ? 1 : 0) - (k("KeyS") || k("ArrowDown") ? 1 : 0); ix = (k("KeyD") || k("ArrowRight") ? 1 : 0) - (k("KeyA") || k("ArrowLeft") ? 1 : 0); }
     const mv = tmp2.set(0, 0, 0).addScaledVector(f, iz).addScaledVector(r, ix); const moving = mv.lengthSq() > 0.01; if (moving) mv.normalize();
-    Pl.energy = Math.min(100, Pl.energy + 8 * dt);
+    Pl.energy = Math.min(100, Pl.energy + Pl.eRegen * dt);
     if (!lock || lock.dead) lock = nearestFoe(60, 0.2) || nearestFoe(60); if (pressed.has("Tab") && play) { const alive = foes.filter((e) => !e.dead); if (alive.length) lock = alive[(alive.indexOf(lock) + 1) % alive.length]; }
     // dash
-    if (play && pressed.has("Space") && Pl.dashCd <= 0 && Pl.dash <= 0 && Pl.slam <= 0) { Pl.dash = 0.22; Pl.dashCd = 0.55; Pl.invul = Math.max(Pl.invul, 0.26); Pl.dashDir.copy(moving ? mv : tmp.set(Math.sin(Pl.face), 0, Math.cos(Pl.face)).negate()); sound.play("whoosh"); fx.ring(V(Pl.pos.x, 0.5, Pl.pos.z), 0x9fd8ff, 14, 3, 0.3, 0.8, 0); }
+    if (play && pressed.has("Space") && Pl.dashCd <= 0 && Pl.dash <= 0 && Pl.slam <= 0) { Pl.dash = 0.22; Pl.dashCd = Pl.dashCdMax; Pl.invul = Math.max(Pl.invul, 0.26 + Pl.invulBonus); Pl.dashDir.copy(moving ? mv : tmp.set(Math.sin(Pl.face), 0, Math.cos(Pl.face)).negate()); sound.play("whoosh"); fx.ring(V(Pl.pos.x, 0.5, Pl.pos.z), 0x9fd8ff, 14, 3, 0.3, 0.8, 0); }
     // slam
-    if (play && pressed.has("KeyQ") && Pl.slamCd <= 0 && Pl.energy >= 35 && Pl.slam <= 0) { Pl.energy -= 35; Pl.slam = 0.55; Pl.slamCd = 3; Pl.vel.set(0, 0, 0); sound.play("whoosh"); }
+    if (play && pressed.has("KeyQ") && Pl.slamCd <= 0 && Pl.energy >= 35 && Pl.slam <= 0) { Pl.energy -= 35; Pl.slam = 0.55; Pl.slamCd = Pl.slamCdMax; Pl.vel.set(0, 0, 0); sound.play("whoosh"); }
     // throw
     st.nearProp = null; let bp = null, bd = 6.5; for (const p of arena.props) { if (p.dead || p.flying) continue; const d = p.pos.distanceTo(Pl.pos); if (d < bd) { bd = d; bp = p; } } st.nearProp = bp;
     if (play && pressed.has("KeyE") && bp && lock) { const tgt = lock.pos; tmp.copy(tgt).sub(bp.pos).setY(0); const d = Math.max(4, tmp.length()); tmp.normalize(); bp.flying = true; bp.vel.set(tmp.x * 26, 8, tmp.z * 26); bp.pos.y = 1.4; Pl.throws++; Pl.swing = 0.3; Pl.swingMax = 0.3; Pl.hitDone = true; Pl.punchKind = "throw"; sound.play("whoosh"); say("Heave!", 0.8); Pl.face = Math.atan2(tmp.x, tmp.z); }
@@ -119,7 +156,7 @@ export function createBrawl(rig, ctx) {
   const lerpAng = (a, b, t) => a + angDiff(a, b) * t;
   function hurtFoeSilent(e, d) { if (e.dead) return; e.hp -= d; e.flash = 0.08; if (e.hp <= 0) { e.hp = 1; hurtFoe(e, 10, { heat: true, pierce: true }); } }
   function startPunch() {
-    Pl.combo = Pl.comboT > 0 ? (Pl.combo % 3) + 1 : 1; Pl.comboT = 0.75; Pl.swingMax = Pl.combo === 3 ? 0.46 : 0.32; Pl.swing = Pl.swingMax; Pl.hitDone = false; Pl.queued = false; Pl.punchKind = Pl.combo % 2 ? "R" : "L";
+    Pl.combo = Pl.comboT > 0 ? (Pl.combo % 3) + 1 : 1; Pl.comboT = 0.75; Pl.swingMax = (Pl.combo === 3 ? 0.46 : 0.32) * Pl.swingMul; Pl.swing = Pl.swingMax; Pl.hitDone = false; Pl.queued = false; Pl.punchKind = Pl.combo % 2 ? "R" : "L";
     const tg = lock && !lock.dead && lock.pos.distanceTo(Pl.pos) < 6 ? lock : nearestFoe(5); if (tg) { tmp.copy(tg.pos).sub(Pl.pos).setY(0); const d = tmp.length(); if (d > 1.8) Pl.vel.addScaledVector(tmp.normalize(), 11); Pl.face = Math.atan2(tg.pos.x - Pl.pos.x, tg.pos.z - Pl.pos.z); lock = tg; } sound.play("whoosh");
   }
   function doPunch() {
@@ -198,7 +235,7 @@ export function createBrawl(rig, ctx) {
     for (const p of arena.props) {
       if (p.dead) continue; p.node.rotation.y += 0; if (!p.flying) continue; p.pos.addScaledVector(p.vel, dt); p.vel.y -= 18 * dt; p.node.rotation.x += dt * 5; p.node.rotation.z += dt * 3;
       let hit = false; for (const e of foes) { if (e.dead) continue; if (Math.hypot(p.pos.x - e.pos.x, p.pos.z - e.pos.z) < p.r + e.r && p.pos.y < 3.5) { hit = true; break; } } if (p.pos.y <= 0.4) hit = true;
-      if (hit) { p.dead = true; p.flying = false; scene.remove(p.node); shock(p.pos, 0xffb040, 9); sound.play("boom"); rig.shake = 1; fx.burst(V(p.pos.x, 1, p.pos.z), 0xff9a3a, 30, 10, 0.8, 1.6, 4); for (const e of foes) { if (e.dead) continue; if (Math.hypot(p.pos.x - e.pos.x, p.pos.z - e.pos.z) < 4.2 + e.r) hurtFoe(e, (p.kind === "car" ? 78 : 40) * Pl.dmg, { stun: 1.4, push: 9, big: true, pierce: true }); } }
+      if (hit) { p.dead = true; p.flying = false; scene.remove(p.node); shock(p.pos, 0xffb040, 9); sound.play("boom"); rig.shake = 1; fx.burst(V(p.pos.x, 1, p.pos.z), 0xff9a3a, 30, 10, 0.8, 1.6, 4); for (const e of foes) { if (e.dead) continue; if (Math.hypot(p.pos.x - e.pos.x, p.pos.z - e.pos.z) < 4.2 + e.r) hurtFoe(e, (p.kind === "car" ? 78 : 40) * Pl.dmg * Pl.throwMul, { stun: 1.4, push: 9, big: true, pierce: true }); } }
     }
   }
   function updateCamera(dt) {
@@ -211,13 +248,23 @@ export function createBrawl(rig, ctx) {
     update(dt, t) {
       if (st.phase === "intro") { st.t += dt; st.msg = st.t < 1.3 ? L.name.toUpperCase() : "FIGHT!"; if (st.t > 2.1) { st.phase = "play"; st.msg = ""; } } else if (st.phase === "play") st.time += dt;
       st.toastT = Math.max(0, st.toastT - dt); updatePlayer(dt); updateFoes(dt); updateShots(dt); updateProps(dt); updateCamera(dt);
-      if (st.phase === "play" && !foes.some((e) => !e.dead)) { if (st.wave < L.waves.length) { st.waitT += dt; if (st.waitT > 1.2) { st.waitT = 0; spawnWave(); } } else { st.phase = "won"; st.msg = "VICTORY!"; sound.play("win"); } }
-      if ((st.phase === "won" || st.phase === "lost") && !st.over) { st.endT += dt; if (st.endT > 2.8) { st.over = true; ctx.onEnd(st.phase === "won", { time: st.time, kills: Pl.kills, hp: Pl.hp, taken: Pl.taken, maxHp: Pl.maxHp, throws: Pl.throws }); } }
+      if (rift) {
+        const alive = foes.some((e) => !e.dead);
+        if (st.phase === "play") {
+          if (!st.riftActive) { st.waveT -= dt; if (st.waveT <= 0) { riftWave(st.wave); st.wave++; st.riftActive = true; } }
+          else if (!alive) { st.riftActive = false; st.phase = "draft"; Pl.hp = Math.min(Pl.maxHp, Pl.hp + 12); Pl.energy = 100; st.choices = riftChoices(); say(`Wave ${st.wave} cleared!`, 1.8); sound.play("win"); }
+        } else if (st.phase === "draft") {
+          const idx = ["Digit1", "Digit2", "Digit3", "Digit4"].findIndex((c) => pressed.has(c) || pressed.has("Numpad" + c.slice(5)));
+          if (idx >= 0 && idx < st.choices.length) { const pk = st.choices[idx]; pk.apply(Pl); Pl.perks[pk.id] = (Pl.perks[pk.id] || 0) + 1; sound.play("click"); say(pk.name + "!", 1.4); st.phase = "play"; st.waveT = 2; }
+          else if (pressed.has("KeyR") && st.rerolls > 0) { st.rerolls--; st.choices = riftChoices(); sound.play("click"); }
+        }
+      } else if (st.phase === "play" && !foes.some((e) => !e.dead)) { if (st.wave < L.waves.length) { st.waitT += dt; if (st.waitT > 1.2) { st.waitT = 0; spawnWave(); } } else { st.phase = "won"; st.msg = "VICTORY!"; sound.play("win"); } }
+      if ((st.phase === "won" || st.phase === "lost") && !st.over) { st.endT += dt; if (st.endT > 2.8) { st.over = true; ctx.onEnd(st.phase === "won", { wave: st.wave - (st.riftActive ? 1 : 0), perks: Pl.perks, bank: Pl.bank, time: st.time, kills: Pl.kills, hp: Pl.hp, taken: Pl.taken, maxHp: Pl.maxHp, throws: Pl.throws }); } }
     },
     snapshot() {
       const marks = [], sc = { x: 0, y: 0, on: false }; for (const e of foes) { if (e.dead) continue; toScreen(rig, V(e.pos.x, e.kind === "boss" ? 5.2 : e.kind === "brute" ? 2.9 : 2.3, e.pos.z), sc); marks.push({ x: sc.x, y: sc.y, on: sc.on, hp: e.hp / e.max, lock: e === lock, tele: e.tele, kind: e.kind }); }
       const alive = foes.filter((e) => !e.dead).length;
-      return { kind: "brawl", phase: st.phase, hp: Pl.hp, maxHp: Pl.maxHp, energy: Pl.energy, slamCd: Pl.slamCd, hurt: Pl.hurt, time: st.time, title: L.name, wave: `Wave ${Math.min(st.wave, L.waves.length)} / ${L.waves.length}`, left: alive, marks, combo: Pl.combo, toast: st.toastT > 0 ? st.toast : "", msg: st.msg, tip: st.phase === "intro" || st.time < 8 ? L.tip : "", prop: !!st.nearProp, target: lock && !lock.dead ? { name: lock.name, hp: lock.hp, max: lock.max } : null };
+      return { kind: "brawl", phase: st.phase, hp: Pl.hp, maxHp: Pl.maxHp, energy: Pl.energy, slamCd: Pl.slamCd, hurt: Pl.hurt, time: st.time, title: L.name, wave: `Wave ${Math.min(st.wave, L.waves.length)} / ${L.waves.length}`, left: alive, marks, combo: Pl.combo, toast: st.toastT > 0 ? st.toast : "", msg: st.msg, tip: st.phase === "intro" || st.time < 8 ? L.tip : "", prop: !!st.nearProp, rift: rift ? { wave: st.wave, draft: st.phase === "draft" ? st.choices.map((c) => ({ name: c.name, desc: c.desc, n: Pl.perks[c.id] || 0, max: c.max, rare: !!c.rare })) : null, rerolls: st.rerolls, perks: Object.entries(Pl.perks).map(([id, n]) => (PERKS.find((x) => x.id === id) || {}).name + (n > 1 ? " x" + n : "")) } : null, target: lock && !lock.dead ? { name: lock.name, hp: lock.hp, max: lock.max } : null };
     },
     dispose() { for (const s of shots) scene.remove(s.node); camera.up.set(0, 1, 0); },
   };

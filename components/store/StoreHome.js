@@ -6,11 +6,12 @@ import GameCard from "./GameCard";
 import Shelf from "./Shelf";
 import { PassBand } from "./PassCompare";
 import RankMark from "./RankMark";
+import DailyQuest from "./DailyQuest";
 import CountdownTimer from "@/components/CountdownTimer";
 import { CheckIcon, BoltIcon, CloudIcon, TrophyIcon, ArrowRight } from "./Icons";
 
 export const STORE_FAQ = [
-  ["Is it really free?", "Yes. An account is free and so are the Free games. The passes are optional and every game says clearly which pass it belongs to."],
+  ["Is it really free?", "Yes. The Free games need no account at all. An account is free too, and it keeps your scores and saves. The passes are optional and every game says clearly which pass it belongs to."],
   ["Do I need to download anything?", "No. Every game runs in your browser on a phone, tablet or computer. The four flagship 3D games need a laptop or desktop with a keyboard."],
   ["What does a pass include?", "Power Pass adds the Power Pass games on top of everything Free. Legend Pass adds the four flagship games on top of everything else. Both renew monthly or yearly and can be cancelled any time."],
   ["Is my progress saved?", "Yes. Your levels, stars and scores are saved to your account, so you can carry on from another device."],
@@ -30,12 +31,12 @@ export function buildSlides(games, viewer) {
       let cta;
       if (!viewer) {
         cta = g.free
-          ? { label: "Play free", href: `/signup?next=${encodeURIComponent(`/games/${g.slug}?play=1`)}` }
-          : { label: `Unlock with ${g.tierName}`, href: `/games/${g.slug}`, locked: true };
+          ? { label: "Play free", href: `/games/${g.slug}?play=1` }
+          : { label: "Try free for 10 minutes", href: `/games/${g.slug}?play=1` };
       } else if (canPlay(viewer, g)) {
         cta = { label: "Play now", href: `/games/${g.slug}?play=1` };
       } else {
-        cta = { label: `Unlock with ${g.tierName}`, href: `/games/${g.slug}`, locked: true };
+        cta = g.tier === "legend" ? { label: "Try free for 10 minutes", href: `/games/${g.slug}?play=1` } : { label: `Unlock with ${g.tierName}`, href: `/games/${g.slug}`, locked: true };
       }
       return { slug: g.slug, name: g.name, icon: g.icon, tier: g.tier, genre: g.genre, accentColor: g.accentColor, capsule: g.capsule, tagline: g.tagline, pitch: g.pitch, isNew: g.isNew, cta, details: `/games/${g.slug}` };
     });
@@ -45,12 +46,12 @@ function IntroStrip({ freeCount }) {
   return (
     <section className="st-panel mb-5 px-5 py-5 sm:px-8 sm:py-7 flex flex-col md:flex-row md:items-center gap-5 md:gap-10 justify-between" aria-label="Welcome">
       <div className="min-w-0">
-        <h1 className="st-h1" style={{ fontSize: "clamp(1.7rem, 3.4vw, 2.5rem)" }}>Big games in your browser. No downloads, no ads.</h1>
-        <p className="st-muted mt-2 text-[15.5px] max-w-[60ch]">Start with {freeCount} free games. Go further with a pass whenever you like. One account keeps your scores and saves everywhere.</p>
+        <h1 className="st-h1" style={{ fontSize: "clamp(1.7rem, 3.4vw, 2.5rem)" }}>Real 3D games in your browser. No download, no account to start.</h1>
+        <p className="st-muted mt-2 text-[15.5px] max-w-[60ch]">Pick a free game and play it right now, with no account. Make a free account only when you want to keep your scores and saves.</p>
       </div>
       <div className="flex flex-wrap gap-3 shrink-0" style={{ "--acc": "#3ee6e0" }}>
-        <Link href="/signup" className="st-btn st-btn-primary">Create free account</Link>
-        <Link href="/login" className="st-btn st-btn-ghost">Log in</Link>
+        <Link href="/games?tier=free" className="st-btn st-btn-primary">Play free games</Link>
+        <Link href="/signup" className="st-btn st-btn-ghost">Save my progress</Link>
       </div>
     </section>
   );
@@ -104,7 +105,7 @@ function TierShelf({ tier, games, soon, viewer }) {
   const title = (
     <span className="inline-flex items-center gap-2.5">
       <i className="w-2.5 h-2.5 rounded-full" style={{ background: t.color, boxShadow: `0 0 12px ${t.color}` }} aria-hidden />
-      {tier === "free" ? "Free to play" : t.name}
+      {tier === "free" ? "Free to play" : tier === "legend" ? "Flagship 3D games (free 10-minute demos)" : t.name}
     </span>
   );
   const grid = (
@@ -200,6 +201,7 @@ export default function StoreHome({ games, soon, viewer = null, recent = [], cha
       <StoreTabs active="featured" home={home} />
       {!viewer && <IntroStrip freeCount={freeCount} />}
       <FeaturedCarousel slides={slides} />
+      <DailyQuest className="mt-5" />
 
       {viewer && <TodayStrip streakDays={streakDays} challenges={challenges} />}
       {countdown && (
@@ -230,9 +232,9 @@ export default function StoreHome({ games, soon, viewer = null, recent = [], cha
           </Shelf>
         )}
 
+        <TierShelf tier="legend" games={games} soon={soon} viewer={viewer} />
         <TierShelf tier="free" games={games} soon={soon} viewer={viewer} />
         <TierShelf tier="power" games={games} soon={soon} viewer={viewer} />
-        <TierShelf tier="legend" games={games} soon={soon} viewer={viewer} />
 
         {(showPasses || board.length > 0) && (
           <div className="space-y-5">

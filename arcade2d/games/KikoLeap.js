@@ -1,6 +1,7 @@
 "use client";
 // Kiko Leap — a bouncy platform adventure (free). Four worlds, 24 levels, a boss at the end of every world.
 import { createKitGame } from "../shell/Kit";
+import { STORIES } from "../shell/stories";
 import { KikoSession } from "./kiko/session";
 import { Bot } from "./kiko/bot";
 import { worldDefs } from "./kiko/level";
@@ -11,7 +12,7 @@ const touch = [
 ];
 
 const def = {
-  id: "kikoleap", title: "Kiko Leap", titleSize: 88, genreLabel: "Platformer · Free", accent: "#3ee6e0", music: "sunny", touch,
+  id: "kikoleap", story: STORIES.kikoleap, title: "Kiko Leap", titleSize: 88, genreLabel: "Platformer · Free", accent: "#3ee6e0", music: "sunny", touch,
   tagline: "A bouncy platform adventure across four worlds. Stomp, float and smash your way to the flag!",
   goal: "Reach the flag at the end of every level. Collect the 3 big Star Seeds and beat the par time to earn 3 stars. At the end of each world a boss is waiting!",
   controls: [["← → or A D", "Run"], ["Space or Z", "Jump (hold for higher)"], ["Jump again, hold", "Float in mid-air"], ["↓ or S in the air", "Ground-pound"], ["X, J or Shift", "Hold to sprint"], ["P or Esc", "Pause"]],

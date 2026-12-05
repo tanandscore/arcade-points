@@ -222,7 +222,7 @@ export function* createCityWorldGen(seed = 7, era = "now") {
           for (const q2 of lmZones) if (Math.hypot(x - q2[0], z - q2[1]) < q2[2] + half) { flat = false; break; } if (!flat) continue;
           return { x, z, rot, k, w: w * k, d: d * k, y: hb, gx: nr.x, gz: nr.z }; } }
       return null; };
-    const want = [["wankhede", mx(1.83), mz(5.0), 126, 104, 700], ["cst", mx(1.98), mz(5.4), 46, 108, 600], ["rajabai", mx(1.95), mz(5.62), 34, 34, 500]];
+    const want = [["wankhede", mx(1.83), mz(5.0), 126, 104, 700], ["cst", mx(1.98), mz(5.4), 46, 108, 600], ["rajabai", mx(1.95), mz(5.62), 34, 34, 500], ["bkctower", mx(2.2), mz(3.05), 58, 44, 420]]; // Upgrade 157: the hero glass tower (a real model, cut down in Blender) at BKC
     for (const [id, x0, z0, w, d, maxR] of want) { const S = planSite(x0, z0, w, d, maxR); if (!S) continue; lmSites[id] = S; lmZones.push([S.x, S.z, Math.hypot(S.w, S.d) / 2]);
       const c = Math.cos(S.rot), sn = Math.sin(S.rot); let n = 0, cut = 0;
       for (let i = 0; i < buildings.length; i++) { const b = buildings[i], ax = (b.x - S.x) * c + (b.z - S.z) * sn, az = -(b.x - S.x) * sn + (b.z - S.z) * c;
@@ -396,6 +396,7 @@ export function* createCityWorldGen(seed = 7, era = "now") {
     if (gatewayPlan) { const G0 = gatewayPlan, c = Math.cos(G0.rot), sn = Math.sin(G0.rot); for (const sx of [-1, 1]) solid(G0.x + sx * 9.5 * c, G0.z + sx * 9.5 * sn, 7, 9, G0.rot, 22); if (G0.taj) solid(G0.taj.x, G0.taj.z, 40, 60, G0.taj.rot, 70); }
     if (lmSites.cst) { const S = lmSites.cst; solid(S.x, S.z, 98 * S.k, 34 * S.k, S.rot + Math.PI / 2, 22); }
     if (lmSites.rajabai) { const S = lmSites.rajabai; solid(S.x, S.z, 22, 22, 0, 60); }
+    if (lmSites.bkctower) { const S = lmSites.bkctower; solid(S.x, S.z, 51 * S.k, 37 * S.k, S.rot, 160 * S.k); }
     if (lmSites.wankhede) { const S = lmSites.wankhede, c = Math.cos(S.rot), sn = Math.sin(S.rot); for (let i = 0; i < 24; i++) { if (i === 0 || i === 12) continue; const a = (i / 24) * 6.2832, lx = Math.cos(a) * 46 * S.k, lz = Math.sin(a) * 38 * S.k; solid(S.x + lx * c - lz * sn, S.z + lx * sn + lz * c, 12 * S.k, 5, S.rot + a + Math.PI / 2, 12); } }
   }
 
@@ -427,6 +428,7 @@ export function* createCityWorldGen(seed = 7, era = "now") {
     { id: "marinedrive", name: "Queen's Necklace, Marine Drive", x: marinePin ? marinePin.x : mx(1.76), z: marinePin ? marinePin.z : mz(4.85), kind: "marine", sites: marinePlan },
     { id: "hajiali", name: "Haji Ali Dargah & Worli Sea Face", x: hajiPin ? hajiPin.x : mx(1.72), z: hajiPin ? hajiPin.z : mz(4.2), kind: "none", park: hajiPark },
     { id: "bkc", name: "BKC Towers", x: mx(2.2), z: mz(3.05), kind: "none" },
+    { id: "bkctower", name: "BKC Hero Tower", x: lmSites.bkctower ? lmSites.bkctower.x : mx(2.2), z: lmSites.bkctower ? lmSites.bkctower.z : mz(3.05), kind: "none", site: lmSites.bkctower },
     { id: "dharavi", name: "Dharavi Rooftops", x: mx(2.3), z: mz(3.55), kind: "none" },
     { id: "powai", name: "Powai Lake", x: mx(2.55), z: mz(2.3), kind: "none" },
     { id: "upvan", name: "Upvan Lake, Thane", x: mx(3.0), z: mz(0.8), kind: "none" },

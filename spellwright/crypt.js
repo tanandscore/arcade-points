@@ -10,16 +10,32 @@ export const FLOORS = [
   { name: "The Void Sanctum", sub: "The warlock waits below", wall: "#6a5a8a", floor: ["#3e3454", "#30284a"], fog: 0x0c0818, torch: 0xc070ff, glow: 0xd070ff, hemi: 0x6a50a0 },
 ];
 const RW = 26, RD = 22, CW = 5, CL = 9;
+// ---- The Endless Descent: waves in one big hall, a perk draft after every wave, a Warlock every fifth wave ----
+export const RIFT_FLOOR = { ...FLOORS[0], name: "The Endless Descent", sub: "How deep can you go?" };
+export const PERKS = [
+  { id: "arcane", name: "Arcane Power", desc: "All spells hit 22% harder", max: 6, apply: (P) => { P.dmgMul *= 1.22; } },
+  { id: "vital", name: "Vitality", desc: "+30 health and heal 40", max: 6, apply: (P) => { P.maxHp += 30; P.hp = Math.min(P.maxHp, P.hp + 40); } },
+  { id: "quick", name: "Quick Casting", desc: "Spells recharge 18% faster", max: 5, apply: (P) => { P.cdSpeed *= 1.18; } },
+  { id: "well", name: "Deep Well", desc: "Mana comes back 35% faster", max: 4, apply: (P) => { P.manaRegen *= 1.35; } },
+  { id: "siphon", name: "Life Siphon", desc: "Each kill heals 3 health", max: 5, apply: (P) => { P.killHeal += 3; } },
+  { id: "essence", name: "Essence", desc: "Each kill gives +8 mana", max: 4, apply: (P) => { P.killMana += 8; } },
+  { id: "feet", name: "Light Feet", desc: "Roll comes back 25% sooner", max: 4, apply: (P) => { P.rollCdMax *= 0.75; } },
+  { id: "robes", name: "Warded Robes", desc: "Take 10% less damage", max: 4, apply: (P) => { P.guard *= 0.9; } },
+  { id: "surge", name: "Storm Surge", desc: "Your big spell charges 40% faster", max: 3, apply: (P) => { P.ultMul *= 1.4; } },
+  { id: "glass", name: "Glass Cannon", desc: "Spells hit 60% harder, but you take 15% more damage", max: 2, rare: true, apply: (P) => { P.dmgMul *= 1.6; P.guard *= 1.15; } },
+  { id: "bank", name: "Sage's Fortune", desc: "Earn 25% more Arcane Dust from this run", max: 3, rare: true, apply: (P) => { P.bank += 0.25; } },
+  { id: "light", name: "Second Light", desc: "Once, get back up with half your health", max: 1, rare: true, apply: (P) => { P.reviveLeft += 1; } },
+];
 
 export function createCrypt(rig, ctx) {
-  clearScene(rig); const { scene } = rig, th = FLOORS[ctx.floor], f = ctx.floor;
+  clearScene(rig); const { scene } = rig, rift = !!ctx.rift, RU = (ctx.rift && ctx.rift.up) || {}, th = rift ? RIFT_FLOOR : FLOORS[ctx.floor], f = rift ? 0 : ctx.floor;
   rig.setSky({ zenith: 0x000000, mid: 0x000000, horizon: 0x000000, sunSize: 0, glow: 0, cloud: 0 });
   scene.background = new THREE.Color(th.fog); scene.fog = new THREE.FogExp2(th.fog, 0.022);
   scene.add(new THREE.HemisphereLight(th.hemi, 0x302830, 2.4));
   const wallTex = stoneTexture(th.wall, "#2a2a34", 5, 2), floorTex = floorTexture(th.floor[0], th.floor[1], RW / 4, RD / 4);
   const rooms = [], blockers = [], torches = [], gates = [], pickups = [];
   const rects = []; // walkable
-  const roomCount = 3;
+  const roomCount = rift ? 1 : 3;
   for (let i = 0; i < roomCount; i++) {
     const z0 = i * (RD + CL), r = { i, x0: -RW / 2, x1: RW / 2, z0, z1: z0 + RD, cz: z0 + RD / 2, state: "idle", spawned: false };
     rooms.push(r); rects.push({ x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1, open: true });
@@ -66,8 +82,10 @@ export function createCrypt(rig, ctx) {
     camClamp(c) { let bx = c.x, bz = c.z, best = 1e9; for (const q of rects) { if (!q.open) continue; const x = clamp(c.x, q.x0 + 0.8, q.x1 - 0.8), z = clamp(c.z, q.z0 + 0.8, q.z1 - 0.8), d = (x - c.x) ** 2 + (z - c.z) ** 2; if (d < best) { best = d; bx = x; bz = z; } } c.x = bx; c.z = bz; c.y = Math.min(c.y, 9); },
   };
   const combat = createCombat(rig, arena, { power: ctx.power, camDist: 8.2, hpScale: f * 0.12 });
+  const P0 = combat.player;
+  if (rift) { P0.maxHp += (RU.health || 0) * 15; P0.hp = P0.maxHp; P0.reviveLeft = RU.revive || 0; }
   combat.cam.pitch = 0.5; const wandLight = new THREE.PointLight(0xaad0ff, 40, 22, 1.4); scene.add(wandLight);
-  const st = { phase: "intro", t: 0, over: false, room: -1, msg: "", obj: "", crystals: 0, time: 0, endT: 0, kills: 0 };
+  const st = { phase: "intro", t: 0, over: false, room: rift ? 0 : -1, wave: 0, riftActive: false, waveT: 1, rerolls: RU.reroll || 0, choices: [], msg: "", obj: "", crystals: 0, time: 0, endT: 0, kills: 0 };
   const spec = (r) => {
     const d = f * 3 + r, list = [];
     if (f === 3 && r === 2) { list.push({ kind: "warlock", name: "Vaelrix the Warlock", hp: 420, x: 0, z: 0 }); for (let i = 0; i < 2; i++) list.push({ kind: "imp", hp: 24, color: 0x6a3a5a, eye: 0xd070ff }); return list; }
@@ -77,6 +95,25 @@ export function createCrypt(rig, ctx) {
     for (let i = 0; i < brutes; i++) list.push({ kind: "brute", name: "Stone Brute", hp: 120 + f * 22, color: [0x6a6e7a, 0x5a6e52, 0x7a4a3a, 0x4a3a6a][f], eye: [0xffb030, 0xe0ff60, 0xff9a30, 0xd070ff][f], speed: 2.7 });
     return list;
   };
+  if (rift) {
+    rooms[0].state = "rift"; rooms[0].spawned = true; portal.visible = false;
+    for (let h = 0; h < (RU.head || 0); h++) { const pool = PERKS.filter((x) => !x.rare && (P0.perks[x.id] || 0) < x.max), pk = pool[(Math.random() * pool.length) | 0]; if (pk) { pk.apply(P0); P0.perks[pk.id] = (P0.perks[pk.id] || 0) + 1; } }
+  }
+  function riftChoices() {
+    const open = PERKS.filter((p) => (P0.perks[p.id] || 0) < p.max && (!p.rare || st.wave >= 4)), out = [], n = Math.min(4, 3 + (RU.choice || 0));
+    while (out.length < n && open.length) out.push(open.splice((Math.random() * open.length) | 0, 1)[0]);
+    return out;
+  }
+  function riftWave(w) {
+    const k = Math.floor(w / 5) % 4, boss = w % 5 === 4, hpm = Math.pow(1.07, w), dm = Math.pow(1.04, w), room = rooms[0], list = [];
+    const imps = Math.min(12, 3 + Math.floor(w * 0.7)), shades = w >= 2 ? Math.min(7, 1 + Math.floor((w - 2) / 2.5)) : 0, brutes = w >= 4 ? Math.min(5, 1 + Math.floor((w - 4) / 3)) : 0;
+    for (let i = 0; i < imps; i++) list.push({ kind: "imp", name: "Crypt Imp", hp: 26 + k * 6, color: [0x6a7a62, 0x5a7a5a, 0x8a5a3a, 0x6a3a5a][k], eye: [0xff5a30, 0xa0ff50, 0xffb030, 0xd070ff][k] });
+    for (let i = 0; i < shades; i++) list.push({ kind: "shade", name: "Gloom Shade", hp: 38 + k * 8, eye: [0xc070ff, 0x80ff9a, 0xff6a30, 0xff70d0][k] });
+    for (let i = 0; i < brutes; i++) list.push({ kind: "brute", name: "Stone Brute", hp: 120 + k * 22, color: [0x6a6e7a, 0x5a6e52, 0x7a4a3a, 0x4a3a6a][k], eye: [0xffb030, 0xe0ff60, 0xff9a30, 0xd070ff][k], speed: 2.7 });
+    if (boss) list.push({ kind: "warlock", name: "Warlock of Depth " + (w + 1), hp: (260 + w * 16) , x: 0, z: 0 });
+    list.forEach((d, i) => { const a = (i / list.length) * Math.PI * 2 + rnd(0, 1), rad = rnd(6, 10), x = clamp(Math.cos(a) * rad, -RW / 2 + 3, RW / 2 - 3), z = clamp(room.cz + Math.sin(a) * rad * 0.8, room.z0 + 3, room.z1 - 3); const e = combat.addFoe({ ...d, x: d.x ?? x, z: d.z !== undefined ? room.cz + d.z : z, hp: d.hp * hpm }); if (e) { e.dmgMul = (e.dmgMul || 1) * dm; } });
+    rig.sound.play("alarm"); combat.say(boss ? `Depth ${w + 1}: A WARLOCK!` : `Depth ${w + 1}`, 2);
+  }
   function spawnRoom(r) {
     const room = rooms[r]; room.spawned = true; room.state = "fight"; st.room = r;
     const list = spec(r); list.forEach((d, i) => { const a = (i / list.length) * Math.PI * 2 + rnd(0, 1), rad = r === 0 && i < 2 ? 7 : rnd(6, 10); const x = clamp(Math.cos(a) * rad, -RW / 2 + 3, RW / 2 - 3), z = clamp(room.cz + Math.sin(a) * rad * 0.8, room.z0 + 3, room.z1 - 3); const e = combat.addFoe({ ...d, x: d.x ?? x, z: d.z !== undefined ? room.cz + d.z : z }); rig.fx.burst(new THREE.Vector3(e.pos.x, 1, e.pos.z), e.color, 24, 6, 0.8, 0.8, 0); if (d.kind === "warlock") { e.boss = true; e.keep = 10; combat.setLock(e); } });
@@ -98,6 +135,11 @@ export function createCrypt(rig, ctx) {
       if (st.phase === "intro") { st.msg = st.t < 2.6 ? th.name : ""; P.invul = 1; if (st.t > 1.2 && st.room < 0) spawnRoom(0); if (st.t > 2.6) st.phase = "play"; }
       else if (st.phase === "play") {
         st.time += dt;
+        if (rift && P.alive) {
+          const alive = combat.foes.some((e) => !e.dead);
+          if (st.phase === "play" && !st.riftActive) { st.waveT -= dt; if (st.waveT <= 0) { riftWave(st.wave); st.wave++; st.riftActive = true; } }
+          else if (st.riftActive && !alive) { st.riftActive = false; st.phase = "draft"; P.hp = Math.min(P.maxHp, P.hp + 15); P.mana = 100; st.choices = riftChoices(); combat.say(`Depth ${st.wave} cleared!`, 2); rig.sound.play("win"); }
+        }
         const room = rooms[Math.max(0, st.room)];
         // entering the next room starts its fight
         const next = rooms[st.room + 1];
@@ -110,10 +152,14 @@ export function createCrypt(rig, ctx) {
         for (const g of gates) { const op = !g.closed; g.g.visible = !op; if (g.g2) g.g2.visible = !g.rect.open; if (g.g.visible) g.g.children[0].material.opacity = 0.25 + Math.sin(time * 5) * 0.08; }
         for (const pk of pickups) { if (pk.got) continue; pk.node.rotation.y += dt * 2; pk.node.position.y = 1.1 + Math.sin(time * 2 + pk.x) * 0.15; pk.glow.position.y = pk.node.position.y; if (Math.hypot(P.pos.x - pk.x, P.pos.z - pk.z) < 1.3) { pk.got = true; pk.node.visible = false; pk.glow.visible = false; st.crystals++; P.mana = 100; P.hp = Math.min(P.maxHp, P.hp + 8); P.ult = Math.min(100, P.ult + 25); rig.sound.play("pick"); rig.fx.burst(new THREE.Vector3(pk.x, 1.2, pk.z), th.glow, 16, 4, 0.6, 0.6, 0); } }
         if (portal.visible) { portal.rotation.y += dt; pd_anim(time); if (Math.hypot(P.pos.x - portal.position.x, P.pos.z - portal.position.z) < 2.2) { st.phase = "won"; st.endT = 0; rig.sound.play("win"); combat.say("DESCENDING...", 2); P.invul = 99; } }
-      } else { st.endT += dt; if (st.endT > 2.2 && !st.over) { st.over = true; ctx.onEnd(st.phase === "won", { time: st.time, kills: st.kills, crystals: st.crystals, hp: P.hp, maxHp: P.maxHp }); } }
+      } else if (st.phase === "draft") {
+        const pr = rig.pressed, idx = ["Digit1", "Digit2", "Digit3", "Digit4"].findIndex((c) => pr.has(c) || pr.has("Numpad" + c.slice(5)));
+        if (idx >= 0 && idx < st.choices.length) { const pk = st.choices[idx]; pk.apply(P); P.perks[pk.id] = (P.perks[pk.id] || 0) + 1; rig.sound.play("click"); combat.say(pk.name + "!", 1.5); st.phase = "play"; st.waveT = 2; }
+        else if (pr.has("KeyR") && st.rerolls > 0) { st.rerolls--; st.choices = riftChoices(); rig.sound.play("click"); }
+      } else { st.endT += dt; if (st.endT > 2.2 && !st.over) { st.over = true; ctx.onEnd(st.phase === "won", { wave: st.wave - (st.riftActive ? 1 : 0), perks: P.perks, bank: P.bank, time: st.time, kills: st.kills, crystals: st.crystals, hp: P.hp, maxHp: P.maxHp }); } }
       combat.update(dt); wandLight.position.set(combat.player.pos.x, 4.2, combat.player.pos.z);
     },
-    snapshot() { return { ...combat.snapshot(), kind: "crypt", phase: st.phase, msg: st.msg, obj: st.obj, room: Math.max(0, st.room) + 1, rooms: rooms.length, crystals: st.crystals, title: th.name, sub: th.sub, time: st.time, tip: st.phase === "intro" ? "Clear each room to open the next door. Collect glowing crystals for health and mana." : "" }; },
+    snapshot() { return { ...combat.snapshot(), rift: rift ? { wave: st.wave, draft: st.phase === "draft" ? st.choices.map((c) => ({ name: c.name, desc: c.desc, n: P0.perks[c.id] || 0, max: c.max, rare: !!c.rare })) : null, rerolls: st.rerolls, perks: Object.entries(P0.perks).map(([id, n]) => (PERKS.find((x) => x.id === id) || {}).name + (n > 1 ? " x" + n : "")) } : null, kind: "crypt", phase: st.phase, msg: st.msg, obj: st.obj, room: Math.max(0, st.room) + 1, rooms: rooms.length, crystals: st.crystals, title: th.name, sub: th.sub, time: st.time, tip: st.phase === "intro" ? "Clear each room to open the next door. Collect glowing crystals for health and mana." : "" }; },
     dispose() { combat.dispose(); },
   };
   function pd_anim(t) { portalL.intensity = 26 + Math.sin(t * 4) * 6; }

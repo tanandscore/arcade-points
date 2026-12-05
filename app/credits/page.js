@@ -31,6 +31,10 @@ const GUNS = [
   ["Sniper rifle futuristic (CC BY 4.0)", "trolosqlfod", "Ghost-X"],
   ["HK G28 sniper rifle (CC BY 4.0)", "trolosqlfod", "Marshal G28"],
 ];
+const PROPS = [
+  ["LowPoly SciFi Containers Pack (CC BY 4.0)", "Raoul_in_Red", "Crates and cargo containers in Skyguard's street fights"],
+  ["Maple trees pack, lowpoly, game ready, LODs (CC BY 4.0)", "LOLIPOP (sketchfab.com/lolipop_1707)", "The maple forest around the castle in Spellwright"],
+];
 const LICENCE = "https://creativecommons.org/licenses/by/4.0/";
 const WORKS = [
   ["Porsche 930 Turbo", "Lionsharp Studios", "Rennsport Turbo"],
@@ -123,6 +127,18 @@ export default function CreditsPage() {
         <p>Every firearm in Operation Blacksite is one of the models below, all under CC BY 4.0 and all found on Sketchfab. We resized them, moved them so they sit properly in a hand, trimmed loose parts, compressed the textures and gave them the game&apos;s own names and stats. The weapon names in the game are our own.</p>
         <ul className="mt-4 space-y-3">
           {GUNS.map(([title, author, inGame]) => (
+            <li key={title} className="st-band p-4">
+              <p className="text-[15px] font-semibold text-[#f5f0ff]">{title}</p>
+              <p className="text-[14px] mt-0.5">by {author}</p>
+              <p className="text-[13.5px] mt-1 text-[#a99fd6]">In the game: {inGame}</p>
+            </li>
+          ))}
+        </ul>
+      </LegalSection>
+      <LegalSection id="props" title="3D models: crates and containers">
+        <p>The crates and cargo containers in the free 3D games are from the model below, under CC BY 4.0, found on Sketchfab. We resized it, split it into single pieces and compressed the textures.</p>
+        <ul className="mt-4 space-y-3">
+          {PROPS.map(([title, author, inGame]) => (
             <li key={title} className="st-band p-4">
               <p className="text-[15px] font-semibold text-[#f5f0ff]">{title}</p>
               <p className="text-[14px] mt-0.5">by {author}</p>

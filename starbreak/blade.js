@@ -2,6 +2,7 @@
 // Starbreak blade duels: third-person energy-blade fights. Swing, guard, deflect blaster bolts back at the shooters, dodge and push.
 import { THREE, clearScene, mesh, glowMesh, sprite, rnd, clamp, lerp, angDiff, metalTexture, floorTexture } from "@/threeplay/core";
 import { torch } from "../spellwright/scenery";
+import { makeKnightFighter, hasChars } from "./chars";
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -15,6 +16,7 @@ export const DUELS = [
 ];
 
 export function makeHumanoid(o = {}) {
+  if (hasChars()) { const f = makeKnightFighter({ tint: o.tint, rifle: o.rifle, blade: o.blade, emissive: o.emsv, height: o.height }); if (f) return f; }
   const armor = o.armor ?? 0xdde2ea, accent = o.accent ?? 0x2a5a8a, g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const torso = mesh(new THREE.BoxGeometry(0.62, 0.72, 0.36), armor, { rough: 0.45, metal: 0.3 }); torso.position.y = 1.2; body.add(torso);
   const chest = mesh(new THREE.BoxGeometry(0.5, 0.3, 0.1), accent, { rough: 0.5 }); chest.position.set(0, 1.3, 0.2); body.add(chest);
@@ -53,7 +55,7 @@ export function createBlade(rig, ctx) {
 
   const P = { pos: V(0, 0, 9), vel: V(), yaw: Math.PI, hp: 100 + (power - 1) * 14, force: 100, guard: false, guardAge: 9, roll: 0, rollCd: 0, rollDir: V(), swing: 0, swingMax: 0.4, combo: 0, comboT: 0, queued: false, hit: false, stagger: 0, invul: 0, alive: true, walk: 0, flash: 0, pushCd: 0, dmg: 1 + (power - 1) * 0.14, kills: 0, taken: 0, parries: 0, deflects: 0, dir: 1, ultime: 0, t: 0, pushT: 0 };
   P.maxHp = P.hp;
-  const pm = makeHumanoid({ armor: 0xc8b890, accent: 0x2a4a6a, helm: 0xc8b890, hood: true, visor: 0x101828, blade: 0x6fd0ff });
+  const pm = makeHumanoid({ tint: [0.78, 0.7, 0.5], emsv: 0x1a4a7a, armor: 0xc8b890, accent: 0x2a4a6a, helm: 0xc8b890, hood: true, visor: 0x101828, blade: 0x6fd0ff });
   scene.add(pm);
   const foes = [], shots = [], tmp = V(), tmp2 = V(); let lock = null;
   const cam = { yaw: 0, pitch: 0.22, dist: 6.4, pos: V(9 * 0, 3, 16) };
@@ -62,7 +64,7 @@ export function createBlade(rig, ctx) {
 
   function addFoe(kind, def = {}, x, z) {
     const knight = kind === "knight", trooper = kind === "trooper";
-    const m = makeHumanoid(trooper ? { armor: 0xe8ecf0, accent: 0x3a4050, helm: 0xf0f0f4, visor: 0x101010, visorGlow: 0.1, rifle: true } : { armor: knight ? 0x2a2630 : 0x4a3a3a, accent: knight ? 0x8a1a1a : 0x7a2a2a, helm: knight ? 0x1a1620 : 0x3a2a2a, visor: 0xff3a2a, visorGlow: 3, blade: 0xff3a3a, hood: !trooper && !knight });
+    const m = makeHumanoid(trooper ? { tint: [0.9, 0.92, 0.96], armor: 0xe8ecf0, accent: 0x3a4050, helm: 0xf0f0f4, visor: 0x101010, visorGlow: 0.1, rifle: true } : { tint: knight ? [0.2, 0.16, 0.22] : [0.5, 0.26, 0.24], emsv: knight ? 0x6a0e0e : 0x5a1010, height: knight ? 1.85 : 1.85, armor: knight ? 0x2a2630 : 0x4a3a3a, accent: knight ? 0x8a1a1a : 0x7a2a2a, helm: knight ? 0x1a1620 : 0x3a2a2a, visor: 0xff3a2a, visorGlow: 3, blade: 0xff3a3a, hood: !trooper && !knight });
     if (knight) m.scale.setScalar(1.28); scene.add(m);
     const hp = def.hp || (trooper ? 30 : knight ? 340 : 80);
     const wm = mesh(new THREE.SphereGeometry(1.2, 14, 10), 0xff6a3a, { opacity: 0, emissive: 0xff4a1a, ei: 1.5, cast: false, recv: false }); wm.material.depthWrite = false; wm.position.y = 1; m.add(wm);
@@ -131,6 +133,7 @@ export function createBlade(rig, ctx) {
     ud.legs[0].rotation.x = Math.sin(e.walk * 8) * 0.6 * Math.min(1, sp / 3); ud.legs[1].rotation.x = -Math.sin(e.walk * 8) * 0.6 * Math.min(1, sp / 3);
     if (e.kind === "trooper") { ud.arm.rotation.x = -1.25; ud.arm2.rotation.x = -1.1; ud.glow.material.opacity = e.state === "aim" ? 0.4 + e.aim * 0.6 : 0; ud.glow.scale.setScalar(0.4 + e.aim * 1.6); }
     else { let ax = -1.0, bz = 0; if (e.state === "wind") { ax = -1.0 - e.aim * 1.4; bz = e.aim * 0.4; } else if (e.state === "swing") { ax = -2.4 + (0.22 - e.st) / 0.22 * 2.0; } else if (e.state === "slam") { ax = -1 - e.aim * 2.4; } else if (e.state === "shock") { ax = -0.6; ud.arm2.rotation.x = -1.2 - e.aim; } ud.arm.rotation.x = ax; ud.arm.rotation.z = bz; ud.body.rotation.y = e.state === "swing" ? (e.st / 0.22 - 0.5) * 1.4 : 0; ud.glow.scale.setScalar(1.6 + (e.state === "wind" ? e.aim * 1.6 : 0)); }
+    if (ud.sync) ud.sync();
     e.wm.material.opacity = e.guard > 0 ? 0.28 : 0; const tint = e.flash > 0 ? 1 : 0; m.traverse((o) => { if (o.material && o.material.emissive && o !== e.wm && o.material.emissiveIntensity < 1.5 && o.material !== e.wm.material) { if (o.material.userData.e0 === undefined) o.material.userData.e0 = o.material.emissive.getHex(); o.material.emissive.setHex(tint ? 0xffffff : o.material.userData.e0); } });
     if (e.stagger > 0) { m.rotation.z = Math.sin(e.walk * 30) * 0.08; if (Math.random() < 0.3) fx.spark(V(e.pos.x, 2, e.pos.z), 0xffe070, 0.4, 0.4, 1); } else m.rotation.z = 0;
   }
@@ -159,6 +162,7 @@ export function createBlade(rig, ctx) {
     const m = pm, ud = m.userData, sp2 = Math.hypot(P.vel.x, P.vel.z); m.position.set(P.pos.x, 0, P.pos.z); m.rotation.y = P.yaw;
     ud.legs[0].rotation.x = Math.sin(P.walk * 2.2) * 0.7 * Math.min(1, sp2 / 4); ud.legs[1].rotation.x = -Math.sin(P.walk * 2.2) * 0.7 * Math.min(1, sp2 / 4);
     let ax = -1.0, bz = 0, by = 0; if (P.guard) { ax = -1.7; bz = -0.2; } if (P.swing > 0) { const pg = 1 - P.swing / P.swingMax; if (P.combo === 3) ax = -2.8 + pg * 2.6; else ax = -1.45; by = P.dir * (0.9 - pg * 1.8); } ud.arm.rotation.x = ax; ud.arm.rotation.z = bz; ud.body.rotation.y = by; ud.arm2.rotation.x = P.pushT > 0 ? -1.5 : -0.2; ud.body.rotation.x = P.roll > 0 ? 0.9 : 0;
+    if (ud.sync) ud.sync();
     if (ud.cape) ud.cape.rotation.x = 0.1 + Math.min(0.7, sp2 * 0.08); ud.glow.scale.setScalar(1.8 + (P.guard ? 1 : 0) + Math.sin(P.t * 10) * 0.1);
     if (P.swing > 0 || P.guard) { const t = ud.tip.getWorldPosition(V()); fx.spark(t, 0x6fd0ff, 0.5, 0.25, 0.4); }
     // camera

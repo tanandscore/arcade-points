@@ -7,6 +7,8 @@ import { IS_TOKYO } from "./mapId";
 import { buildTokyoLandmarks } from "./maps/landmarksTokyo3d";
 import { buildMumbaiIcons } from "./mumbaiIcons3d";
 import { TiledGB } from "./tiledGB";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
 const dome = new THREE.SphereGeometry(1, 22, 14); /* Upgrade 141: round domes (they were faceted lumps) */ const ico = new THREE.IcosahedronGeometry(1, 1), cyl = new THREE.CylinderGeometry(1, 1, 1, 12, 1); cyl.translate(0, 0.5, 0);
 const rod = (g, a, b, w, col) => { // a thin beam between two points
@@ -234,5 +236,17 @@ export function buildLandmarks(world, mats) {
     const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.BufferAttribute(pos, 3)); pg.setAttribute("color", new THREE.BufferAttribute(col, 3)); pg.setAttribute("size", new THREE.BufferAttribute(size, 1));
     group.add(new THREE.Points(pg, mats.glowPts));
   }
+  // Upgrade 157: the BKC hero tower, a real glass skyscraper model (cut down from 143k to 30k triangles in Blender). Its model file loads after the rest of the city is up.
+  { const l = !IS_TOKYO && get("bkctower"); if (l && l.site) { const S = l.site;
+    const go = (tries) => { const ld = new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder);
+      ld.load("/midnightburn/city/hero_tower.glb", (gl) => { try {
+        const m = gl.scene, inner = new THREE.Group(); inner.add(m); m.position.set(-1.35, 4.7, 8.4); // model middle to the origin, base on y = 0
+        m.traverse((o) => { if (!o.isMesh) return; o.frustumCulled = true; const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const q of ms) { if (!q) continue; q.envMapIntensity = 0.5; if (q.emissiveMap) q.emissiveIntensity = Math.max(q.emissiveIntensity || 0, 1.4); } });
+        const holder = new THREE.Group(); holder.add(inner); inner.rotation.y = Math.PI / 2 - S.rot; holder.position.set(S.x, gh(S.x, S.z), S.z); holder.scale.setScalar(S.k); group.add(holder);
+        glowAt(S.x, gh(S.x, S.z) + 163 * S.k, S.z);
+      } catch (e) { console.warn("hero tower failed", e); } }, undefined, () => { if (tries > 0) setTimeout(() => go(tries - 1), 1200); }); };
+    go(2);
+    const glowAt = (x, y, z) => { const pg = new THREE.BufferGeometry(); pg.setAttribute("position", new THREE.Float32BufferAttribute([x, y, z], 3)); pg.setAttribute("color", new THREE.Float32BufferAttribute([1, 0.1, 0.1], 3)); pg.setAttribute("size", new THREE.Float32BufferAttribute([22], 1)); group.add(new THREE.Points(pg, mats.glowPts)); };
+  } }
   return group;
 }

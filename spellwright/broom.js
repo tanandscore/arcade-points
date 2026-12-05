@@ -3,6 +3,7 @@ import { THREE, clearScene, mesh, glowMesh, sprite, rnd, clamp, lerp, angDiff } 
 import { makeParticles } from "@/lib/cinematic/atmos";
 import { makeWizard } from "./combat";
 import { makeCastle, makeTerrain, makeTrees, stoneTexture } from "./scenery";
+import { addMapleForest } from "@/threeplay/props";
 
 const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export function heightAt(x, z) {
@@ -38,7 +39,7 @@ export function createBroomRace(rig, ctx) {
   const terrain = makeTerrain(heightAt, 2400, 200, colorFn); scene.add(terrain);
   const water = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ color: storm ? 0x1a4a6c : 0x2a78b8, emissive: storm ? 0x0a2840 : 0x000000, roughness: 0.2, metalness: 0.25, transparent: true, opacity: 0.88 })); water.rotation.x = -Math.PI / 2; water.position.y = -0.4; scene.add(water);
   const castle = makeCastle(5); castle.position.set(0, 36, 0); castle.scale.setScalar(1.35); scene.add(castle);
-  scene.add(makeTrees(heightAt, 1500, 900, (x, y, z) => Math.hypot(x, z) < 150));
+  scene.add(makeTrees(heightAt, 900, 900, (x, y, z) => Math.hypot(x, z) < 190)); scene.add(addMapleForest(heightAt, { count: 240, rMin: 150, rMax: 700 })); // Upgrade 164: real maple trees near the castle
 
   const curve = pathFor(c), length = curve.getLength(), N = c.rings, rings = [], towers = [];
   const ringMat = (col) => new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.9, roughness: 0.4 });

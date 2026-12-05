@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServiceSupabase } from "@/lib/supabaseServer";
 
-const ALLOWED_METRICS = new Set(["lcp", "cls", "ttfb", "fid", "load_time", "game_launch", "resource_count"]);
+const ALLOWED_METRICS = new Set(["lcp", "cls", "ttfb", "fid", "load_time", "game_launch", "resource_count", "funnel_view", "funnel_play", "funnel_finish", "funnel_signup_click", "funnel_demo_end"]);
 
 // Deliberately no auth check — this needs to work for signed-out
 // visitors on the homepage, not just logged-in users, and it carries

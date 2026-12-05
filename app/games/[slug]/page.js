@@ -146,9 +146,19 @@ export default async function GamePage({ params, searchParams }) {
     notFound(); // a signed-out visitor can never be an admin
   }
 
+  // Upgrade 159: a signed-out visitor may play a Free game straight away (no signup wall). Scores and saves stay in this browser until
+  // they choose to create an account. Pass games, and any game inside an active tournament, still need an account.
+  let guestOk = false;
+  if (!user && !soon && game.free && !game.adminTestOnly && game.accessType === "free") {
+    const tournaments = await getTournaments();
+    guestOk = !findActiveTournamentForGame(tournaments, slug);
+  }
+
   const countdownActive = countdownAtAll && !profile?.is_admin;
   const blocked = soon || game.underMaintenance || countdownActive;
-  const canPlay = !!user && owned && !blocked;
+  // Upgrade 159: a free timed demo of the flagship (Legend) games for anyone who does not own them yet, so a visitor can see the best games before paying.
+  const demoOk = !soon && !blocked && game.tier === "legend" && !game.adminTestOnly && !(!!user && owned) && !tournamentLocked && !exclusiveLocked;
+  const canPlay = ((!!user && owned) || guestOk || demoOk) && !blocked;
   const autoPlay = sp?.play === "1" || sp?.play === "true";
   const playPath = `/games/${slug}?play=1`;
 
@@ -268,6 +278,10 @@ export default async function GamePage({ params, searchParams }) {
         <GameHero
           game={game}
           canPlay={canPlay}
+          demo={demoOk}
+          guest={guestOk && !user}
+          signupHref={`/signup?next=${enc(playPath)}`}
+          loginHref={`/login?next=${enc(playPath)}`}
           autoPlay={autoPlay}
           action={action}
           best={best}

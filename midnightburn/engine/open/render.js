@@ -1,4 +1,5 @@
 // Midnight Burn — the 3D view of the city: streams the world in chunks around the car, draws the cars, traffic, markers, weather and the camera.
+import { applyInterp, restoreInterp } from "./interp";
 import * as THREE from "three";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
@@ -55,8 +56,8 @@ export function createCityView(mount, G, opts = {}) {
   const QL = [
     { name: "FEATHER",  pr: 0.6,  px: 0.8, msaa: 0, fxaa: 0, bloom: 0,    grade: 1,   sh: [512, 30],   rad: 2, veg: 0.35, crowd: 0.25 },
     { name: "LIGHT",    pr: 0.8,  px: 1.1, msaa: 0, fxaa: 1, bloom: 0,    grade: 1,   sh: [768, 12],   rad: 2, veg: 0.5,  crowd: 0.25 },
-    { name: "EASY",     pr: 0.9,  px: 1.5, msaa: 0, fxaa: 1, bloom: 0.25,    grade: 0.5, sh: [1024, 6],   rad: 2, veg: 0.6,  crowd: 0.35 },
-    { name: "BALANCED", pr: 1.0,  px: 1.9, msaa: 0, fxaa: 1, bloom: 0.4,  grade: 0.5, sh: [1024, 3],   rad: 2, /* Upgrade 142: was 3; the outer ring of blocks cost about 40% of the memory on ordinary laptops */ veg: 0.7,  crowd: 0.45 },
+    { name: "EASY",     pr: 0.9,  px: 1.5, msaa: 0, fxaa: 1, bloom: 0.25,    grade: 1, sh: [1024, 6],   rad: 2, veg: 0.6,  crowd: 0.35 },
+    { name: "BALANCED", pr: 1.0,  px: 1.9, msaa: 0, fxaa: 1, bloom: 0.4,  grade: 1, sh: [1024, 3],   rad: 2, /* Upgrade 142: was 3; the outer ring of blocks cost about 40% of the memory on ordinary laptops */ veg: 0.7,  crowd: 0.45 },
     { name: "GOOD",     pr: 1.0,  px: 2.4, msaa: 2, fxaa: 0, bloom: 0.5,  grade: 0.5, sh: [1024, 2],   rad: 3, veg: 0.85, crowd: 0.8 },
     { name: "HIGH",     pr: 1.0,  px: 2.6, msaa: 2, fxaa: 0, bloom: 0.5,  grade: 0,   sh: [1536, 2],   rad: 3, veg: 1,    crowd: 1 },
     { name: "VERY HIGH", pr: 1.25, px: 3.6, msaa: 2, fxaa: 0, bloom: 0.75, grade: 0,   sh: [1536, 1],   rad: 3, veg: 1,    crowd: 1 },
@@ -289,16 +290,24 @@ export function createCityView(mount, G, opts = {}) {
     streamStat.stagedMax = Math.max(streamStat.stagedMax || 0, used); if (!pend.length) { best.userData.pending = null; staging.delete(best); best.userData.lodDirty = true; }
   }
   // a block the car has reached: its freshly built full-detail models are moved into the block already on screen (nothing else is replaced), then sent to the card one per frame
-  function graftHi(old, nu) { const Lo = old.userData.lod2, Ln = nu.userData.lod2; if (!Lo || !Ln) return false; for (const m of Ln.hi.slice()) { nu.remove(m); m.visible = false; m.userData.cold = true; if (SHADOWS) { m.receiveShadow = true; m.userData.sh = true; m.castShadow = chunkShadows; } old.add(m); m.updateMatrixWorld(true); Lo.hi.push(m); warmQ.push(m);
+  function graftHi(old, nu) { const Lo = old.userData.lod2, Ln = nu.userData.lod2; if (!Lo || !Ln) return false; for (const m of Ln.hi.slice()) { nu.remove(m); m.visible = false; m.userData.cold = true; if (SHADOWS) { m.receiveShadow = true; m.userData.sh = true; m.castShadow = chunkShadows; } if (cheapOn) cheapGroup(m, true); old.add(m); m.updateMatrixWorld(true); Lo.hi.push(m); warmQ.push(m);
     }
     // the light models come across too: the new ones are in quarters, each already tied to its full-detail partner (the old block's were in one piece)
     for (const l of Lo.lo) { old.remove(l); if (l.geometry) l.geometry.dispose(); } Lo.lo.length = 0;
-    for (const l of Ln.lo.slice()) { nu.remove(l); if (SHADOWS) { l.receiveShadow = true; l.userData.sh = false; l.castShadow = false; } l.visible = true; old.add(l); l.updateMatrixWorld(true); Lo.lo.push(l); } Ln.lo.length = 0;
+    for (const l of Ln.lo.slice()) { nu.remove(l); if (SHADOWS) { l.receiveShadow = true; l.userData.sh = false; l.castShadow = false; } l.visible = true; if (cheapOn) cheapGroup(l, true); old.add(l); l.updateMatrixWorld(true); Lo.lo.push(l); } Ln.lo.length = 0;
     Ln.hi.length = 0; old.userData.hasHi = true; old.userData.lodDirty = true; disposeGroup(nu); return true; }
-  function adopt(i, j, grp, staged) { const k = ck(i, j); if (loaded.has(k)) { disposeGroup(grp); return false; } if (SHADOWS) grp.traverse((m) => { if (m.isMesh) { m.receiveShadow = true; m.userData.sh = !(m.material === mats.road || m.material === mats.decal || m.material === mats.terrain || m.material === mats.pool || m.material === mats.neon || m.material === mats.walk || m.material === mats.cover || m.userData.cover) && m.userData.lod !== "lo"; m.castShadow = m.userData.sh && chunkShadows; } }); if (grp.userData.lod2) { grp.userData.lodNear = false; grp.userData.detOn = false; } root.add(grp); loaded.set(k, grp); applyTier(grp); if (staged) stage(grp); return true; }
+  function adopt(i, j, grp, staged) { const k = ck(i, j); if (loaded.has(k)) { disposeGroup(grp); return false; } if (SHADOWS) grp.traverse((m) => { if (m.isMesh) { m.receiveShadow = true; m.userData.sh = !(m.material === mats.road || m.material === mats.decal || m.material === mats.terrain || m.material === mats.pool || m.material === mats.neon || m.material === mats.walk || m.material === mats.cover || m.userData.cover) && m.userData.lod !== "lo"; m.castShadow = m.userData.sh && chunkShadows; if (cheapOn) m.receiveShadow = false; } }); if (cheapOn) cheapGroup(grp, true); if (grp.userData.lod2) { grp.userData.lodNear = false; grp.userData.detOn = false; } root.add(grp); loaded.set(k, grp); applyTier(grp); if (staged) stage(grp); return true; }
   // Upgrade 133: full-detail models only in the blocks right around the camera; everything else shows the light copies (about a tenth of the triangles).
   let lodNearM = 110, lodDetM = 200;
   // the city only throws moon shadows on the richer picture settings; on the others just the cars do, which keeps every frame the same weight (no stutter on the frames that redraw the shadows)
+  // ---- Upgrade 158: LIGHT SHADING tier. Measured on a laptop with integrated Radeon graphics: at the same picture size, the full glossy lighting on every wall, road and
+  // roof cost about half of each frame (35 FPS), plain diffuse lighting without moon-shadow lookups on the city blocks ran at 60 FPS. On the lower picture steps the city
+  // blocks therefore use the cheaper material (same colours, textures and lights, no gloss / sky-reflection maths / shadow lookups); cars, trains and the sea keep the full look.
+  let cheapOn = false; const cheapMap = new Map();
+  const cheapOf = (m) => { if (!m || !m.isMeshStandardMaterial) return m; let n = cheapMap.get(m); if (!n) { n = new THREE.MeshLambertMaterial({ vertexColors: m.vertexColors, transparent: m.transparent, opacity: m.opacity, side: m.side, alphaTest: m.alphaTest, fog: m.fog, depthWrite: m.depthWrite, depthTest: m.depthTest, blending: m.blending, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits }); n.color = m.color; n.emissive = m.emissive; n.map = m.map; n.emissiveMap = m.emissiveMap; n.alphaMap = m.alphaMap; n.emissiveIntensity = m.emissiveIntensity; n.name = m.name; n.userData.src = m; cheapMap.set(m, n); } return n; };
+  const cheapGroup = (grp, on) => grp.traverse((o) => { if (!o.isMesh) return; if (on) { if (o.userData.stdMat === undefined) { const m = o.material; if (Array.isArray(m) ? m.some((x) => x && x.isMeshStandardMaterial) : m && m.isMeshStandardMaterial) { o.userData.stdMat = m; o.material = Array.isArray(m) ? m.map(cheapOf) : cheapOf(m); } } o.receiveShadow = false; } else { if (o.userData.stdMat !== undefined) { o.material = o.userData.stdMat; o.userData.stdMat = undefined; } o.receiveShadow = true; } });
+  let cheapSyncT = 0; const cheapSync = (dt) => { cheapSyncT -= dt; if (cheapSyncT > 0 || !cheapOn) return; cheapSyncT = 0.4; for (const n of cheapMap.values()) { const m = n.userData.src; if (n.emissiveIntensity !== m.emissiveIntensity) n.emissiveIntensity = m.emissiveIntensity; if (n.opacity !== m.opacity) n.opacity = m.opacity; if (n.map !== m.map) { n.map = m.map; n.needsUpdate = true; } if (n.emissiveMap !== m.emissiveMap) { n.emissiveMap = m.emissiveMap; n.needsUpdate = true; } } };
+  function setCheap(on) { if (on === cheapOn) return; cheapOn = on; fogK = on ? 0.55 : 1; for (const grp of loaded.values()) cheapGroup(grp, on); try { moon.castShadow = SHADOWS && !on; } catch {} }
   function setChunkShadows(on) { if (on === chunkShadows) return; chunkShadows = on; for (const grp of loaded.values()) grp.traverse((m) => { if (m.isMesh) m.castShadow = !!m.userData.sh && on; }); }
   function lodStep(x, z) { const H2 = CH / 2; for (const [k, grp] of loaded) { const L = grp.userData.lod2; if (!L) continue; const i = Math.floor(k / 128), j = k % 128; const dx = Math.max(0, Math.abs(x - (i + 0.5) * CH) - CH / 2), dz = Math.max(0, Math.abs(z - (j + 0.5) * CH) - CH / 2);
       // Upgrade 144: each quarter-block switches between its full-detail and light models on its own distance
@@ -429,8 +438,10 @@ export function createCityView(mount, G, opts = {}) {
         const rotor = new THREE.Mesh(new THREE.BoxGeometry(9, 0.05, 0.3), new THREE.MeshBasicMaterial({ color: 0x555a66, transparent: true, opacity: 0.55 })); rotor.position.y = 1.5; heliMesh.add(rotor); heliMesh.userData.rotor = rotor;
         const nav = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), new THREE.MeshBasicMaterial({ color: 0xff2020 })); nav.position.set(-6.3, 0.35, 0); heliMesh.add(nav); heliMesh.userData.nav = nav;
         const beamG = new THREE.ConeGeometry(5, 1, 20, 1, true); beamG.translate(0, -0.5, 0);   // apex at the helicopter, opening towards the ground
-        const beam = new THREE.Mesh(beamG, new THREE.MeshBasicMaterial({ color: 0xdff0ff, transparent: true, opacity: 0.06, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); heliMesh.userData.beam = beam; scene.add(beam);
-        const spot = new THREE.Mesh(new THREE.CircleGeometry(5, 24), new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.24, depthWrite: false, blending: THREE.AdditiveBlending })); spot.rotation.x = -Math.PI / 2; heliMesh.userData.spot = spot; scene.add(spot);
+        // Upgrade 158: the searchlight used a hard-edged flat disc and a hard-edged cone (a pale oval and a lit rectangle in a chase). Now the cone fades out towards the ground and the pool on the road is a soft glow.
+        { const pa = beamG.attributes.position, ca = new Float32Array(pa.count * 3); for (let i = 0; i < pa.count; i++) { const f = pa.getY(i) < -0.5 ? 0.12 : 0.9; ca[i * 3] = f; ca[i * 3 + 1] = f; ca[i * 3 + 2] = f; } beamG.setAttribute("color", new THREE.BufferAttribute(ca, 3)); }
+        const beam = new THREE.Mesh(beamG, new THREE.MeshBasicMaterial({ color: 0xdff0ff, vertexColors: true, transparent: true, opacity: 0.05, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false })); heliMesh.userData.beam = beam; scene.add(beam);
+        const spot = new THREE.Mesh(new THREE.PlaneGeometry(13, 13), new THREE.MeshBasicMaterial({ map: glowTex, color: 0xeaf6ff, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); spot.rotation.x = -Math.PI / 2; heliMesh.userData.spot = spot; scene.add(spot);
         scene.add(heliMesh);
       }
       const P = G.player; heliMesh.visible = true; heliMesh.position.set(H.x, (P.y || 0) + H.y, H.z); heliMesh.rotation.y = -Math.atan2(P.z - H.z, P.x - H.x);
@@ -511,7 +522,7 @@ export function createCityView(mount, G, opts = {}) {
   const trimTM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.35, envMap, envMapIntensity: 0.7 });
   const blobPlane = new THREE.PlaneGeometry(1, 1); const trafficBlobMat = new THREE.MeshBasicMaterial({ map: blobTex, color: 0x000000, transparent: true, opacity: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const variantOf = (t) => (t.kind === "car" ? t.id % 10 : t.kind === "truck" ? t.id % 2 : 0);
-  preloadTraffic();
+  const trafficReady = preloadTraffic();
   function trafficMesh(t) {
     const vr = variantOf(t); const key = t.kind + t.color + vr; let list = vFree.get(key); let m = list && list.pop();
     if (!m) {
@@ -747,13 +758,17 @@ export function createCityView(mount, G, opts = {}) {
     if (Math.abs(np - pr) > 0.015 || force) applyPR(np); else if (composer && bloom) composer.setSize(mount.clientWidth || width, mount.clientHeight || height);
     const cc = opts.lite || fx ? 0 : cpuCut;
     if (SHADOWS) { shEvery = Math.max(1, q.sh[1]) * CUT.sh[cc]; if (q.sh[0] !== shAppliedSize) { shAppliedSize = q.sh[0]; moon.shadow.mapSize.set(q.sh[0], q.sh[0]); if (moon.shadow.map) { moon.shadow.map.dispose(); moon.shadow.map = null; } } renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; }
-    { const lv = fx ? effLevel() : L; world.lodHi = !opts.lite && lv >= 3; lodNearM = !world.lodHi ? 0 : lv >= 6 ? 200 : lv >= 5 ? 150 : lv >= 4 ? 100 : 70; lodDetM = opts.lite ? 120 : lv >= 6 ? 420 : lv >= 4 ? 300 : lv >= 2 ? 200 : 130; setChunkShadows(lv >= 4); }
+    { const lv = fx ? effLevel() : L; world.lodHi = !opts.lite && lv >= 3; lodNearM = !world.lodHi ? 0 : lv >= 6 ? 200 : lv >= 5 ? 150 : lv >= 4 ? 100 : 70; lodDetM = opts.lite ? 120 : lv >= 6 ? 420 : lv >= 4 ? 300 : lv >= 2 ? 200 : 130; setChunkShadows(lv >= 4); if (!opts.lite) setCheap(lv <= 3 && !window.__mbFullLook); }
     world.vegQuality = opts.lite ? 0.5 : q.veg * CUT.veg[cc]; world.libQuality = opts.lite ? 0 : CUT.lib[cc] * ((fx ? effLevel() : L) >= 4 ? 1 : (fx ? effLevel() : L) === 3 ? 0.8 : (fx ? effLevel() : L) === 2 ? 0.6 : (fx ? effLevel() : L) === 1 ? 0.45 : 0.3); // Upgrade 93: how much of the real 3D building and prop layer to build; the frame-rate governor turns this down BEFORE it shrinks the picture RADIUS = cc >= 2 ? Math.min(q.rad, 2) : q.rad; fogK = RADIUS >= 3 ? 1 : 0.7;
     if (crowdRef && crowdRef.setDensity) crowdRef.setDensity(q.crowd * CUT.crowd[cc], q.crowd * CUT.crowd[cc] >= 0.8);
     if (typeof dropFar === "function" && lastCi > -90) dropFar(lastCi, lastCj);
   }
   // ---- camera ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
   const cockpit = createCockpit(); scene.add(camera); camera.add(cockpit.group);
+  // Upgrade 151: camera "speed tables" (speed in m/s -> value). Eased (smoothstep) between rows, so there are no kinks.
+  const CAM_BACK = [[0, 0], [20, 0.25], [45, 0.65], [70, 1.1]];  // extra metres behind the car
+  const CAM_FOV = [[0, 54], [20, 55.2], [45, 61.5], [60, 66], [80, 68]];      // lens angle in degrees
+  const tbl = (T, x) => { if (x <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (x <= T[i][0]) { const q = (x - T[i - 1][0]) / (T[i][0] - T[i - 1][0]); return T[i - 1][1] + (T[i][1] - T[i - 1][1]) * q * q * (3 - 2 * q); } return T[T.length - 1][1]; };
   const cam = { x: 0, y: 5, z: 0, ang: 0, init: false, mode: 0, shake: 0, fov: 64, look: 0 };
   let clock = 0, lastCi = -99, lastCj = -99, prevStamp = 0;
 
@@ -920,8 +935,11 @@ export function createCityView(mount, G, opts = {}) {
       o.sp.visible = d < 520;
     }
   }
-  function update(realDt, simDt) {
-    clock += realDt; const P = G.player;
+  function update(realDt, simDt, alpha = 1) {
+    try { applyInterp(G, alpha); update0(realDt, simDt); } finally { restoreInterp(); }
+  }
+  function update0(realDt, simDt) {
+    clock += realDt; const P = G.player; cheapSync(realDt);
     if (landmarkGroup.userData.beamUpdate) landmarkGroup.userData.beamUpdate(clock, T.lampK, cam.x, cam.z); // the casino searchlights sweep at night
     if (todAuto) { if (!G.pause) todClock += Math.min(realDt, 0.25); stepAutoTod(false); }
     if (cam.lx !== undefined && Math.hypot(P.x - cam.lx, P.z - cam.lz) > 40) { cam.snap = true; cam.init = false; } cam.lx = P.x; cam.lz = P.z;
@@ -982,7 +1000,7 @@ export function createCityView(mount, G, opts = {}) {
     }
     updateCamera(realDt, P); if (view.debugCam) { const d = view.debugCam; camera.position.set(d.x, d.y, d.z); camera.lookAt(d.lx, d.ly, d.lz); if (d.roll) camera.rotateZ(d.roll); if (d.fov && Math.abs(camera.fov - d.fov) > 0.01) { camera.fov = d.fov; camera.updateProjectionMatrix(); } camera.updateMatrixWorld(); } syncMarkers(P, realDt);
     if (gradePass) { const u = gradePass.uniforms; u.uTime.value = clock; u.uRain.value = G.weather.rain; const kickK = Math.pow(clamp((P.kick || 0) / 0.7, 0, 1), 1.3); // Upgrade 39: 1 the instant the nitrous hits, fading to 0 over 0.7 s
-      const nm = G.nmFlash ? Math.max(0, (G.nmFlash.t - 0.7) / 0.5) : 0; /* Upgrade 99: a near miss snaps the picture for half a second */ const ins = clamp((P.speed - 55) / 25, 0, 1); /* Upgrade 98: 'insane' speed above ~200 km/h */ const tb = clamp((P.speed - 22) / 46, 0, 1) * 0.125 + ins * 0.05 + nm * 0.07 + (P.nos ? 0.11 : 0) + kickK * 0.06; u.uBlur.value += (tb - u.uBlur.value) * Math.min(1, realDt * (tb > u.uBlur.value ? 9 : 4)); u.uCA.value = 0.0008 + Math.min(1, P.speed / 70) * 0.0016 + ins * 0.0022 + nm * 0.003 + (P.nos ? 0.0026 : 0) + kickK * 0.005;
+      const nm = G.nmFlash ? Math.max(0, (G.nmFlash.t - 0.7) / 0.5) : 0; /* Upgrade 99: a near miss snaps the picture for half a second */ const ins = clamp((P.speed - 55) / 25, 0, 1); /* Upgrade 98: 'insane' speed above ~200 km/h */ const tb = ((q) => q * q * (3 - 2 * q))(clamp((P.speed - 20) / 50, 0, 1)) * 0.125 + ins * 0.05 + nm * 0.07 + (P.nos ? 0.11 : 0) + kickK * 0.06; u.uBlur.value += (tb - u.uBlur.value) * Math.min(1, realDt * (tb > u.uBlur.value ? 9 : 4)); u.uCA.value = 0.0008 + Math.min(1, P.speed / 70) * 0.0016 + ins * 0.0022 + nm * 0.003 + (P.nos ? 0.0026 : 0) + kickK * 0.005;
       { const vb = view.vigBase; if (vb != null) u.uVig.value = vb * (1 + clamp((P.speed - 25) / 45, 0, 1) * 0.55); } // Upgrade 89: the dark edges close in as you go faster (tunnel vision)
       { const st = clamp((P.speed - 20) / 40, 0, 1) * 0.7 + ins * 0.25 + nm * 0.3 + (P.nos ? 0.45 : 0); u.uStreak.value += (st * LOOK.streak - u.uStreak.value) * Math.min(1, realDt * (st > u.uStreak.value ? 6 : 3)); u.uFlash.value = kickK * 0.55; }
       // sun glare: only while the sun is low and in front of the camera
@@ -996,7 +1014,7 @@ export function createCityView(mount, G, opts = {}) {
     { const h = crowd.takeHits && crowd.takeHits(); if (h && G.pedHit) G.pedHit(h); }
     if (SHADOWS) { shFrame++; if (cam.snap) shFrame = shEvery; if (shFrame >= shEvery) { shFrame = 0; const sx = Math.round(camera.position.x), sz = Math.round(camera.position.z), D = T.sun.dir; moon.target.position.set(sx, P.y, sz); moon.position.set(sx + D[0] * 335, P.y + D[1] * 335, sz + D[2] * 335); renderer.shadowMap.needsUpdate = true; } } // the moon shadows are redrawn every few frames on lighter steps
     govStep(Math.max(0.004, realDt - streamPrev / 1000)); streamPrev = streamStat.frameMs; streamStat.frameMs = 0; // block-building time is not the picture's fault, so it does not lower the quality
-    if (reflMode === "on" && !opts.lite && rainK > 0.12) renderReflection(P.y, rainK); else if (reflU.uReflK.value) { reflU.uReflK.value = 0; reflU.tRefl.value = reflDummy; }
+    if (reflMode === "on" && !opts.lite && !cheapOn && rainK > 0.12) renderReflection(P.y, rainK); else if (reflU.uReflK.value) { reflU.uReflK.value = 0; reflU.tRefl.value = reflDummy; }
     updateLiveEnv(P); steamStep(P, realDt);
     { const lv = effLevel(); ART.uIntK.value = !opts.lite && lv >= 3 && !window.__mbNoInt ? 1 : 0; ART.uTime.value = clock;
       // Upgrade 63: low mist over the streets, lit by the city (thickest at night)
@@ -1044,7 +1062,7 @@ export function createCityView(mount, G, opts = {}) {
     if (!steam.mat) return; const on = !window.__mbNoSteam && effLevel() >= 3 ? Math.min(1, T.lampK) : 0; steam.mat.opacity = 0.32 * on;
     if (on < 0.05) { for (const v of steam.list) v.g.visible = false; return; }
     if (!steam.at || Math.hypot(P.x - steam.at.x, P.z - steam.at.z) > 140) { // move the vents to the streets around the car
-      steam.at = { x: P.x, z: P.z }; for (const v of steam.list) { scene.remove(v.g); for (const sp of v.ps) sp.material.dispose(); } steam.list.length = 0;
+      steam.at = { x: P.x, z: P.z }; for (const v of steam.list) { scene.remove(v.g); /* Upgrade 158: the old sprite materials are NOT disposed here. Disposing the last user of the vent shader dropped the shader, and the next frame rebuilt it (a 190-325 ms freeze every time the car moved about 140 m). The materials hold no GPU memory of their own. */ } steam.list.length = 0;
       for (let n = 0; n < 40 && steam.list.length < 12; n++) { const a = Math.random() * 6.283, r = 25 + Math.random() * 150; const nr = city.nearestRoad(P.x + Math.cos(a) * r, P.z + Math.sin(a) * r, 40, (q) => q.cls !== "hwy" && !q.ramp, null); if (!nr || nr.y > (city.groundH(nr.x, nr.z) || 0) + 1.5) continue;
         const g = new THREE.Group(); g.position.set(nr.x + (Math.random() - 0.5) * 3, nr.y + 0.05, nr.z + (Math.random() - 0.5) * 3); const ps = [];
         for (let k = 0; k < 9; k++) { const sp = new THREE.Sprite(steam.mat.clone()); sp.userData.t = k / 9; g.add(sp); ps.push(sp); } scene.add(g); steam.list.push({ g, ps, w: Math.random() * 6 }); } }
@@ -1071,7 +1089,9 @@ export function createCityView(mount, G, opts = {}) {
     renderer.shadowMap.autoUpdate = shAuto; for (const m of hide) m.visible = true;
   }
   // ---- the governor: watches the frame rate and moves between the quality steps -----------------------------------------------------------------------
-  const gov = { n: 0, t: 0, c: 0, cool: 3.5, good: 0, probing: false, probeKind: "", ceiling: QMAX, ceilUntil: 0, cutFloor: 0, cutUntil: 0, waitUp: 6, age: 0, saved: -1 };
+  // Upgrade 158: on integrated chips (guessed step 3 or lower) the full-gloss steps 4+ ran at 23-29 FPS in measurements, so Auto never probes above the light-shading tier there
+  const HARD = (!opts.lite && !window.__mbFullLook && guessLevel() <= 3) ? 3 : QMAX;
+  const gov = { n: 0, t: 0, c: 0, cool: 3.5, good: 0, probing: false, probeKind: "", ceiling: HARD, ceilUntil: 0, cutFloor: 0, cutUntil: 0, waitUp: 6, age: 0, saved: -1 };
   function setLevel(L) { level = L; applyLevel(L); }
   function setCut(c) { cpuCut = Math.max(0, Math.min(3, c)); applyLevel(level); }
   function saveLevel() { if (gov.saved === level) return; gov.saved = level; try { localStorage.setItem("mb-q", JSON.stringify({ r: gpuName, l: level })); } catch {} }
@@ -1098,7 +1118,7 @@ export function createCityView(mount, G, opts = {}) {
         else if (cpuCut > gov.cutFloor) { gov.probing = true; gov.probeKind = "cpu"; setCut(cpuCut - 1); gov.cool = 1.0; gov.good = 0; }
       }
       if (!gov.probing && gov.good > 20) saveLevel();
-      if (gov.ceilUntil && gov.age > gov.ceilUntil) { gov.ceiling = QMAX; gov.ceilUntil = 0; }
+      if (gov.ceilUntil && gov.age > gov.ceilUntil) { gov.ceiling = HARD; gov.ceilUntil = 0; }
     } else gov.good = Math.max(0, gov.good - span * 0.5);
   }
   function applyPR(p) { pr = p; renderer.setPixelRatio(pr); if (composer && composer.setPixelRatio) composer.setPixelRatio(pr); resize(); }
@@ -1131,9 +1151,9 @@ export function createCityView(mount, G, opts = {}) {
     else {
       const far = cam.mode === 1 ? 1 : 0;
       // Upgrade 39: the camera falls back when the car surges away (smoothed acceleration) and is thrown back by the nitrous slam, then eases in again
-      const accNow = dt > 0 ? (speed - (cam.sp0 ?? speed)) / dt : 0; cam.sp0 = speed; cam.acc = (cam.acc || 0) + (clamp(accNow, -30, 40) - (cam.acc || 0)) * Math.min(1, dt * 2.5);
+      const accNow = typeof P.acc === "number" ? P.acc : (dt > 0 ? (speed - (cam.sp0 ?? speed)) / dt : 0); cam.sp0 = speed; /* Upgrade 148: use the car's own acceleration; working it out from speed change per DRAWN frame spiked on frames where no physics step happened */ cam.acc = (cam.acc || 0) + (clamp(accNow, -30, 40) - (cam.acc || 0)) * Math.min(1, dt * 2.5);
       const kickK2 = Math.pow(clamp((P.kick || 0) / 0.7, 0, 1), 1.3);
-      const back = 6.0 + far * 3.8 + speed * 0.012 + (nosOn ? 2.6 : 0) + clamp(cam.acc, -6, 18) * 0.11 + kickK2 * 2.8;
+      const back = 6.0 + far * 3.8 + tbl(CAM_BACK, speed) + (nosOn ? 2.6 : 0) + clamp(cam.acc, -6, 18) * 0.11 + kickK2 * 2.8;
       const tx = P.x - Math.cos(cam.ang) * back, tz = P.z - Math.sin(cam.ang) * back, ty = P.y + 2.15 + far * 1.5 + speed * 0.002 - speedF * 0.5;
       const kf = 1 - Math.pow(0.0005, dt);
       if (cam.snap) { cam.x = tx; cam.z = tz; cam.y = ty; cam.snap = false; } cam.x += (tx - cam.x) * kf; cam.z += (tz - cam.z) * kf; cam.y += (ty - cam.y) * kf;
@@ -1156,7 +1176,7 @@ export function createCityView(mount, G, opts = {}) {
     // Most Wanted rush: the view widens with speed and punches wide when the nitrous hits.
     // (Upgrade 39 fix: this used to sit on one line after a // comment, so the widening never actually ran.)
     // Upgrade 137: a calmer lens. It used to stretch from 60 to 84 degrees (95 with nitrous), which makes speed look like a cartoon tunnel and the car look like a toy. Now 54 to 66 (72 with nitrous), closer to what the eye sees from a chase car.
-    const fovT = 54 + Math.pow(speedF, 1.4) * 12 + (nosOn ? 6 : 0) + Math.min(5, (P.kick || 0) * 6);
+    const fovT = tbl(CAM_FOV, speed) + (nosOn ? 6 : 0) + Math.min(5, (P.kick || 0) * 6);
     if (!(cam.fov > 0)) cam.fov = camera.fov || 64;
     cam.fov += (fovT - cam.fov) * Math.min(1, dt * 4); if (Math.abs(camera.fov - cam.fov) > 0.05) { camera.fov = cam.fov; camera.updateProjectionMatrix(); }
     // the sea, sky and haze follow the camera so they never end
@@ -1170,7 +1190,11 @@ export function createCityView(mount, G, opts = {}) {
     for (const w of want) { if (w[0] > 6) break; ensureChunk(w[1], w[2]); n++; if (onProgress) onProgress(n / 24); await new Promise((r) => setTimeout(r, 0)); }
     cam.snap = true; cam.init = false;
     // Upgrade 144: every drawing program the city needs is prepared here, behind the loading screen, so the first sight of a new kind of surface never stalls a frame while driving
+    // Upgrade 158: every kind of car (traffic, taxi, bus, trucks, police...) is shown once, far below the city, while this compile runs. Measured on a laptop with integrated graphics: the first police car to appear built its glass shader mid-drive (a 370 ms freeze).
+    const warmCars = [];
+    try { await Promise.race([trafficReady, new Promise((r) => setTimeout(r, 8000))]); for (const kind of Object.keys(TRAFFIC_FILES)) for (const f of TRAFFIC_FILES[kind]) { try { const wm = createTrafficGlb(f, 0x884422, { envMap, glass: glassTM, head: headMat, tailOff }); wm.position.set(0, -3000, 0); wm.visible = true; scene.add(wm); warmCars.push(wm); } catch {} } } catch {}
     try { await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 12000))]); } catch {}
+    for (const wm of warmCars) scene.remove(wm);
   }
   function resize() {
     const w = mount.clientWidth || width, h = mount.clientHeight || height;
@@ -1183,7 +1207,7 @@ export function createCityView(mount, G, opts = {}) {
   // test helper: what is drawn at a point of the screen (x, y from -1 to 1). Used by the art checks; costs nothing unless called.
   function pick(nx, ny) { const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(nx, ny), camera); const rev = new Map(); for (const k of Object.keys(mats)) { const m = mats[k]; if (m && m.isMaterial) rev.set(m, k); else if (m && typeof m === "object") for (const k2 of Object.keys(m)) if (m[k2] && m[k2].isMaterial) rev.set(m[k2], k + "." + k2); }
     const hits = []; scene.traverse((o) => { if (!o.isMesh) return; let vis = true, p = o; while (p) { if (!p.visible) { vis = false; break; } p = p.parent; } if (!vis) return; try { o.raycast(rc, hits); } catch {} }); hits.sort((a, b) => a.distance - b.distance); return hits.slice(0, 4).map((h) => { const o = h.object, mt = [].concat(o.material)[0]; let chain = []; let p = o; while (p && chain.length < 4) { chain.push(p.name || p.type); p = p.parent; } let vc = ""; try { const ca = o.geometry.attributes.color; if (ca && h.face) vc = [ca.getX(h.face.a), ca.getY(h.face.a), ca.getZ(h.face.a)].map((x) => x.toFixed(2)).join(","); } catch {} let bb = ""; try { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const z = o.geometry.boundingBox; bb = [z.max.x - z.min.x, z.max.y - z.min.y, z.max.z - z.min.z].map((x) => Math.round(x)).join("x"); } catch {} return { p: [h.point.x, h.point.y, h.point.z].map((x) => Math.round(x)), n: h.face ? [h.face.normal.x, h.face.normal.y, h.face.normal.z].map((x) => x.toFixed(1)).join(",") : "", vc, bb, gname: (o.parent && (o.parent.name || Object.keys(o.parent.userData).join("/"))) || "", d: Math.round(h.distance), mat: rev.get(mt) || mt.name || mt.type, color: mt.color ? mt.color.getHexString() : "", emissive: mt.emissive ? mt.emissive.getHexString() + "*" + mt.emissiveIntensity : "", env: mt.envMapIntensity, rough: mt.roughness, metal: mt.metalness, transp: mt.transparent, lod: o.userData.lod || "", chain: chain.join("<"), keys: Object.keys(o.userData).slice(0, 5).join(",") }; }); }
-  const view = { renderer, setMeter, get meterOn() { return perf.on; }, perf: () => perf.out, streamStat, chunkInfo: () => { let n = 0, hi = 0; for (const g0 of loaded.values()) { n++; if (g0.userData.hasHi) hi++; } return { n, hi, radius: RADIUS, job: !!job, staging: staging.size, warmQ: warmQ.length }; }, pick, look: LOOK, applyLook: () => applyTodObj(T), snap, setPhotoLook, crowd, setReflections(on) { reflMode = on ? "on" : "off"; try { localStorage.setItem("mb-refl", reflMode); } catch {} if (!on) { reflU.uReflK.value = 0; reflU.tRefl.value = reflDummy; } }, get reflections() { return reflMode === "on"; }, setResolution, get resolution() { return resMode; }, get quality() { const L = effLevel(); return { level: L, name: QL[L].name, auto: resMode === "auto", gpu: gpuName, steps: QL.length, pr, cut: cpuCut }; }, noteCpu(ms) { gov.c += ms; }, get level() { return effLevel(); }, setLevel(L) { if (resMode === "auto" && L >= 0 && L <= QMAX) { gov.cool = 6; gov.probing = false; setLevel(L); } }, get renderSize() { const c = renderer.domElement; return [c.width, c.height]; }, setFestival(c) { festChoice = c; try { localStorage.setItem("mb-festival", c); } catch {} fest.setMode(festActive()); }, get festivalChoice() { return festChoice; }, get festivalActive() { return fest.mode; }, festival: fest, festivalNames: FEST_NAMES, update, preload, resize, setCameraMode, dispose, cam, renderer, scene, camera, refreshPlayer, get chunkCount() { return loaded.size; }, prof: null, get streaming() { return { busy: !!job, ...streamStat }; }, resetStreamStat() { streamStat.max = 0; streamStat.built = 0; streamStat.slices = 0; } };
+  const view = { renderer, setMeter, get meterOn() { return perf.on; }, perf: () => perf.out, streamStat, chunkInfo: () => { let n = 0, hi = 0; for (const g0 of loaded.values()) { n++; if (g0.userData.hasHi) hi++; } return { n, hi, radius: RADIUS, job: !!job, staging: staging.size, warmQ: warmQ.length }; }, pick, look: LOOK, applyLook: () => applyTodObj(T), snap, setPhotoLook, crowd, setReflections(on) { reflMode = on ? "on" : "off"; try { localStorage.setItem("mb-refl", reflMode); } catch {} if (!on) { reflU.uReflK.value = 0; reflU.tRefl.value = reflDummy; } }, get reflections() { return reflMode === "on" && !cheapOn; }, setResolution, get resolution() { return resMode; }, get quality() { const L = effLevel(); return { level: L, name: QL[L].name, auto: resMode === "auto", gpu: gpuName, steps: QL.length, pr, cut: cpuCut }; }, noteCpu(ms) { gov.c += ms; }, get level() { return effLevel(); }, setLevel(L) { if (resMode === "auto" && L >= 0 && L <= QMAX) { gov.cool = 6; gov.probing = false; setLevel(L); } }, get renderSize() { const c = renderer.domElement; return [c.width, c.height]; }, setFestival(c) { festChoice = c; try { localStorage.setItem("mb-festival", c); } catch {} fest.setMode(festActive()); }, get festivalChoice() { return festChoice; }, get festivalActive() { return fest.mode; }, festival: fest, festivalNames: FEST_NAMES, update, preload, resize, setCameraMode, dispose, cam, renderer, scene, camera, refreshPlayer, get chunkCount() { return loaded.size; }, prof: null, get streaming() { return { busy: !!job, ...streamStat }; }, resetStreamStat() { streamStat.max = 0; streamStat.built = 0; streamStat.slices = 0; } };
   // ---- time of day: night / dusk / golden hour. Everything that depends on it is set here ---------------------------------------------------------------
   let discOff = [-1800, 1400, -2500];
   function setMatsEnv(oldEnv, newEnv) {
@@ -1196,8 +1220,8 @@ export function createCityView(mount, G, opts = {}) {
   function applyTodObj(Tn) {
     T = Tn; todName = T.name; const lite = !!opts.lite;
     scene.background.setHex(T.fog.color); scene.fog.color.setHex(T.fog.color);
-    ambient.color.setHex(T.ambient.color); ambient.intensity = (lite ? T.ambient.iLite : T.ambient.i) * lk("amb", T.lampK);
-    hemi.color.setHex(T.hemi.sky); hemi.groundColor.setHex(T.hemi.ground); hemi.intensity = (lite ? T.hemi.iLite : T.hemi.i) * lk("hemi", T.lampK);
+    ambient.color.setHex(T.ambient.color); ambient.intensity = (lite ? T.ambient.iLite : T.ambient.i) * lk("amb", T.lampK); if (cheapOn) ambient.intensity *= 2.4;
+    hemi.color.setHex(T.hemi.sky); hemi.groundColor.setHex(T.hemi.ground); hemi.intensity = (lite ? T.hemi.iLite : T.hemi.i) * lk("hemi", T.lampK); if (cheapOn) hemi.intensity *= 2.7;
     moon.color.setHex(T.sun.color); moon.intensity = (lite ? T.sun.iLite : T.sun.i) * lk("moon", T.lampK);
     if (SHADOWS) { moon.shadow.bias = T.sun.bias; const sc = moon.shadow.camera, e = T.sun.extent; sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.updateProjectionMatrix(); }
     renderer.toneMappingExposure = T.exposure * lk("exp", T.lampK);

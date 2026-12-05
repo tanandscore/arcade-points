@@ -1,11 +1,12 @@
 "use client";
 // Snip & Drop — a rope-cutting physics puzzle (free). Feed the critter the berry, grab the stars. 4 worlds, 20 levels, every level solved by the automatic player.
 import { createKitGame } from "../shell/Kit";
+import { STORIES } from "../shell/stories";
 import { SnipSession, NO_INPUT } from "./snip/session";
 import { WORLDS, FLAT, describeLevel } from "./snip/levels";
 
 const def = {
-  id: "snipdrop", title: "Snip & Drop", titleSize: 80, genreLabel: "Rope puzzle · Free", accent: "#4fd1ff", music: "sunny", touch: "none",
+  id: "snipdrop", story: STORIES.snipdrop, title: "Snip & Drop", titleSize: 80, genreLabel: "Rope puzzle · Free", accent: "#4fd1ff", music: "sunny", touch: "none",
   tagline: "Snip the ropes in the right order and guide the glowing berry to a hungry critter.",
   goal: "Swipe across a rope to cut it. Work out which rope to cut, and when, so the berry swings and drops into the critter's mouth. Grab all three stars on the way for a perfect score. Tap bubbles to pop them, and keep the berry away from spikes!",
   controls: [["Swipe across a rope", "Cut it"], ["Click a bubble", "Pop it"], ["1 2 3 ...", "Cut the ropes from left to right"], ["Space", "Pop a bubble"], ["R", "Restart the level"], ["P or Esc", "Pause"]],

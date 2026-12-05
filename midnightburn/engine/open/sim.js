@@ -1,6 +1,7 @@
 // Midnight Burn — the game itself, with no graphics: the player, the traffic, the rival racers, every event type, rewards
 // and saving. The renderer and the menus only read from it. Headless-testable.
-import { newVehicle, stepVehicle, collideVehicles, newDriver, driveInput, DT, wrapPi } from "./drive";
+import { newPace, stepPace } from "./pace";
+import { newVehicle, stepVehicle, collideVehicles, newDriver, driveInput, DT, PLAYER_SUB, wrapPi } from "./drive";
 import { buildRoute, MEDAL_PTS } from "./content";
 import { makeStats, cityStats, cityUpgradeCost, CITY_UPGRADES, ZERO_TUNE, CARS, POLICE_CARS, UPGRADES, heroUnlocked, upgradeLock, carRating } from "../physics";
 import { LEVEL_XP, levelOf } from "../drivers";
@@ -427,7 +428,7 @@ export function createGame(world, content, careerIn, opts = {}) {
       if (r.out) continue; const v = r.v;
       if (!r.finished) {
         const rs = L[Math.min(r.drv.pi, L.length - 1)].s; const gap = rs - ps; // + means the rival is ahead
-        const mulRB = run.ev.type === "duel" ? clamp(1 - gap / 1600, 0.93, 1.05) : clamp(1 - gap / 700, 0.9, 1.1);
+        const mulRB = stepPace(r.pace || (r.pace = newPace()), gap, dt, run.ev.type === "duel" ? { lo: 0.93, hi: 1.05, kp: 1 / 1600 } : {});
         const inp = driveInput(world, v, r.drv, OTHERS, mulRB);
         for (const t of G.traffic) { const dx = t.x - v.x, dz = t.z - v.z; if (Math.abs(dx) > 30 || Math.abs(dz) > 30) continue; const f = dx * Math.cos(v.yaw) + dz * Math.sin(v.yaw); const side = Math.abs(-dx * Math.sin(v.yaw) + dz * Math.cos(v.yaw)); if (f > 1 && f < 16 + v.speed * 0.25 && side < 2.6) { inp.brake = Math.max(inp.brake, f < 8 ? 1 : 0.4); inp.throttle *= 0.3; r.drv.off += (side < 0.5 ? 0.15 : (-dz * Math.cos(v.yaw) + dx * Math.sin(v.yaw)) > 0 ? -0.2 : 0.2); } }
         stepVehicle(world, v, inp, dt, { wet: G.wet });
@@ -854,7 +855,7 @@ export function createGame(world, content, careerIn, opts = {}) {
     const rp = projectOnRoute(L, run.rIdx, v.x, v.z); run.rIdx = rp.i; r.drv.pi = Math.max(r.drv.pi, 0);
     run.lead = pp.s - rp.s;
     // the racer drives: cruising until the lights go out, then flat out, easing off when it is ahead and pushing when it is behind
-    const mul = !run.live ? OUT.CRUISE : clamp(1 + run.lead / 900, 0.88, 1.08);
+    const mul = !run.live ? OUT.CRUISE : stepPace(r.pace || (r.pace = newPace()), -run.lead, dt, { lo: 0.88, hi: 1.08, kp: 1 / 900 });
     fillOthers(v);
     const inp = driveInput(world, v, r.drv, OTHERS, mul); avoidTraffic(v, r.drv, inp);
     stepVehicle(world, v, inp, dt, { wet: G.wet });
@@ -969,7 +970,7 @@ export function createGame(world, content, careerIn, opts = {}) {
     else if (frozen) inp = { throttle: 0, brake: 0, steer: 0, hand: false, nos: false };
     if (G.state !== "shop") {
       const before = { x: P.x, z: P.z };
-      stepVehicle(world, P, inp, dt, { wet: G.wet, feel: true }); career.odo += Math.hypot(P.x - before.x, P.z - before.z);
+      { let hitMax = 0; const sub = dt / PLAYER_SUB; for (let q = 0; q < PLAYER_SUB; q++) { stepVehicle(world, P, inp, sub, { wet: G.wet, feel: true }); hitMax = Math.max(hitMax, P.hit); } P.hit = hitMax; } career.odo += Math.hypot(P.x - before.x, P.z - before.z);
       career.topSpeed = Math.max(career.topSpeed, Math.round(P.speed * KMH)); if (!G.run) { G.dailyAdd("dist", Math.hypot(P.x - before.x, P.z - before.z) / 1000); G.dailyAdd("topspeed", Math.round(P.speed * KMH)); }
       stepTraffic(dt);
       const h = trafficHits(P, true); if (h > P.hit) P.hit = h;
