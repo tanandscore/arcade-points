@@ -64,7 +64,6 @@ const GAME_ART = [
   ["DAE Diorama - Forest Loner (CC BY 4.0)", "vervoortward", "Shadow of Valoria: the hollow cabin"],
   ["Rocky path (CC BY 4.0)", "Obi-Wanya", "Shadow of Valoria: rock outcrops"],
   ["Trees Set A (CC BY 4.0)", "Satendra Saraswat", "Shadow of Valoria: trees"],
-  ["Modular Castle Wall Kit (CC BY-NC 4.0)", "Fred Beckhusen", "Shadow of Valoria: castle walls"],
 ];
 const LICENCE = "https://creativecommons.org/licenses/by/4.0/";
 const WORKS = [

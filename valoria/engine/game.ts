@@ -60,11 +60,15 @@ export class Game { atmo: any; scenP: any; slipYaw: any; lampPos: any; lampLight
   }
   // ---- extras: castle landmark wall, safehouse props, flags -----------------------------------------------------------------------
   async loadKit() {
-    const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder); const g: any = await new Promise<any>((res, rej) => gl.load(BASE + "castle_kit.glb", res, undefined, rej));
-    g.scene.updateMatrixWorld(true); const geos: any[] = []; g.scene.traverse((o: any) => { if (o.isMesh) { const ge = o.geometry.clone(); ge.applyMatrix4(o.matrixWorld); for (const k of Object.keys(ge.attributes)) if (k !== "position" && k !== "normal" && k !== "uv") ge.deleteAttribute(k); if (!ge.attributes.uv) ge.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(ge.attributes.position.count * 2), 2)); geos.push(ge.index ? ge.toNonIndexed() : ge); } });
-    if (!geos.length) return; const m = mergeGeometries(geos); m.computeBoundingBox(); const bb = m.boundingBox, sz = bb.getSize(new THREE.Vector3()), s = 1; m.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
+    // the castle landmark wall: built from simple blocks (the earlier wall model had a non-commercial licence), dressed in the real limestone texture
+    const parts: any[] = []; const add = (w: number, h: number, d: number, x: number, y: number, z: number) => { const b = new THREE.BoxGeometry(w, h, d); b.translate(x, y + h / 2, z); parts.push(b); };
+    const L = 46, H = 10, T = 3.2;
+    add(L, H, T, 0, 0, 0); add(L, 0.6, T + 0.6, 0, H, 0); // curtain wall + walkway lip
+    for (let x = -L / 2 + 0.9; x <= L / 2 - 0.9; x += 2.2) add(1.2, 1.5, T + 0.6, x, H + 0.6, 0); // merlons
+    for (const sx of [-1, 1]) { add(7, H + 5, 7, sx * (L / 2 + 2.5), 0, 0); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; add(1.5, 1.6, 1.5, sx * (L / 2 + 2.5) + Math.cos(a) * 2.8, H + 5, Math.sin(a) * 2.8); } }
+    add(6, 6.5, T + 1.4, 0, 0, 0.1); // gate block (darker arch is the texture)
+    const m = mergeGeometries(parts); m.computeBoundingBox(); const bb = m.boundingBox, sz = bb.getSize(new THREE.Vector3());
     const mat = new THREE.MeshStandardMaterial({ color: "#c9b99a", roughness: 0.95, map: this.T.stone }); this.T.stone.repeat.set(1, 1);
-    // triplanar-ish: world-position UVs so the limestone tiles evenly
     mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <uv_vertex>", "#include <uv_vertex>\n vMapUv = vec2(position.x + position.z, position.y) * 0.18;"); };
     const n = 3, im = new THREE.InstancedMesh(m, mat, n); im.castShadow = im.receiveShadow = true; const d = new THREE.Object3D();
     for (let i = 0; i < n; i++) { if (i === 1) { im.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0)); continue; } d.position.set((i - 1) * (sz.x - 0.5), -0.2, -146); d.rotation.set(0, 0, 0); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }
