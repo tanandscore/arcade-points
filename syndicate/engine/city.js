@@ -178,7 +178,7 @@ export function buildCity(net, quality, mats) {
         g++; const b = ch.get(bx, bz, "b_concrete"), gw = w - 8, gd = d - 8; b.box(bx, bz, gw, gd, 4.2, 15, 0, col("#e8e2d6"), 8, 3.6, roofB, col("#6a6862"));
         for (let ix = -3; ix <= 3; ix++) for (let iz = -3; iz <= 3; iz++) { const px = bx + ix * gw / 6.2, pz = bz + iz * gd / 6.2; const cb = ch.get(px, pz, "concrete"); cb.box(px, pz, 1.4, 1.4, 0, 4.4, 0, col("#9c978c"), 2, 2, cb); if (Math.abs(ix) === 3 || Math.abs(iz) === 3) solids.addBox(px, pz, 1.6, 1.6, 0, "column", 5); else solids.addBox(px, pz, 1.4, 1.4, 0, "column", 5); }
         info.hide.push({ x: bx, z: bz, r: Math.min(gw, gd) * 0.45, kind: "Parking garage" }); info.garages.push({ x: bx, z: bz }); continue; }
-      if (dc < 0.9 && R() < 0.3) { const c = libBuilding(bx, bz, w * 0.86, d * 0.86, dc < 0.5 ? ["tower"] : ["mid"], R() < 0.5 ? 0 : Math.PI / 2); if (c) { info.stats.libBuildings = (info.stats.libBuildings || 0) + 1; continue; } }
+      if (dc < 0.95 && R() < 0.78) { const c = libBuilding(bx, bz, w * 0.86, d * 0.86, dc < 0.5 ? ["tower"] : ["mid"], R() < 0.5 ? 0 : Math.PI / 2); if (c) { info.stats.libBuildings = (info.stats.libBuildings || 0) + 1; continue; } }
       const style = dc < 0.55 && r > 0.6 ? "glass" : R.pick(wallStyles), hMax = lerp(200, 55, clamp(dc, 0, 1)) * (0.7 + R() * 0.45);
       const bB = ch.get(bx, bz, "b_" + style);
       if (r < 0.62) { // stepped tower
