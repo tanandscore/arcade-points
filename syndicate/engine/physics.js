@@ -71,7 +71,7 @@ export class Vehicle {
     if (vf > 0 && nv < 0 && brk > 0 && a >= 0) nv = 0; if (vf < 0 && c.brake < 0.05 && thr > 0.02) nv += 8 * dt;
     vf = nv; if (vf < 0 && vf < -16) vf = -16; if (this.parked || this.disabled > 0) vf *= 1 - Math.min(1, 3.2 * dt);
     // steering (speed-sensitive wheel angle, smoothed)
-    const maxSt = lerp(0.62, 0.052 + 0.02 * (s.steer - 1) , smooth(0, 78, Math.abs(vf))) * (s.steer || 1) * (this.spec.aero ? 1 : 1);
+    const maxSt = lerp(0.6, 0.06 + 0.015 * (s.steer - 1), smooth(0, 46, Math.abs(vf))) * (s.steer || 1); // wheel angle shrinks quickly with speed, like a real car
     const tgt = c.steer * maxSt, rate = lerp(5.0, 2.4, smooth(10, 70, Math.abs(vf)));
     this.steerS += clamp(tgt - this.steerS, -rate * dt * maxSt * 2.2, rate * dt * maxSt * 2.2);
     // yaw: bicycle model + handbrake kick + drift assist
@@ -81,7 +81,9 @@ export class Vehicle {
     if (Math.abs(vf) > 12 && this.ground) { // counter-steer assist: pull the nose back towards where the car is travelling
       const align = -slipA * (c.hand > 0.1 ? 0.35 : 1.7) * smooth(10, 40, Math.abs(vf)) * (1.2 - Math.min(1, Math.abs(c.steer)) * 0.5); yawT += clamp(align, -1.1, 1.1) * (vf > 0 ? 1 : -1) * -1 * -1;
     }
-    this.yr += clamp(yawT - this.yr, -9 * dt, 9 * dt) * (this.ground ? 1 : 0.2) * (1 - 0) ; if (this.ground) this.yr *= 1 - Math.min(1, 0.6 * dt);
+    // the tyres can only turn the car as hard as their grip allows (lateral g = speed x yaw rate); without this the car spun at speed
+    if (c.hand <= 0.1 && this.ground) { const ym = (gripBase * G * 2.1) / Math.max(6, Math.abs(vf)); yawT = clamp(yawT, -ym, ym); }
+    this.yr += clamp(yawT - this.yr, -7 * dt, 7 * dt) * (this.ground ? 1 : 0.2) * (1 - 0) ; if (this.ground) this.yr *= 1 - Math.min(1, 0.6 * dt);
     // lateral grip: kill sideways velocity up to the grip limit; past it the car slides (drift)
     const handK = c.hand > 0.1 ? 0.26 : 1, aLat = gripBase * G * 1.62 * handK * (this.spec.drift > 1 && c.hand > 0.1 ? 1.0 : 1) * (1 + s.aero * 0.012 * clamp(sp / 60, 0, 1.5));
     const need = Math.abs(vl) * 14, dv = Math.min(need, aLat) * dt; vl -= Math.sign(vl) * Math.min(Math.abs(vl), dv);

@@ -66,7 +66,7 @@ export default function Syndicate({ onFinish, accentColor = AMBER }) {
     let dead = false, game = null;
     try { const c = document.createElement("canvas"); if (!(c.getContext("webgl2") || c.getContext("webgl"))) throw new Error("WebGL is not available in this browser."); } catch (e) { setFail(e.message); return; }
     const save = loadSave(); saveRef.current = save;
-    game = new Game(mount.current, { save, onSave: () => {} }); gameRef.current = game;
+    game = new Game(mount.current, { save, onSave: () => {} }); gameRef.current = game; if (typeof window !== "undefined" && window.__QA_UNLOCK) window.__hl = { game, setScreen: (x) => setScreen(x) };
     game.bus.on("pause", () => { const s = screenRef.current; if (s === "play") { game.paused = true; setScreen("pause"); } else if (s === "pause") { game.paused = false; setScreen("play"); } });
     game.bus.on("raceResult", (res) => { setData(res); setTimeout(() => { if (!dead) { game.paused = true; setScreen("result"); } }, 2600); });
     game.bus.on("busted", (b) => { setData(b); setTimeout(() => { if (!dead) setScreen("busted"); }, 1400); });
