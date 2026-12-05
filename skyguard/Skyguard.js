@@ -5,7 +5,7 @@ import { THREE, createRig, clearScene } from "@/threeplay/core";
 import { MISSIONS, MOODS, createFly } from "./fly";
 import { FIGHTS, createBrawl } from "./brawl";
 import { buildCity, preloadSkyArt } from "./city";
-import { makeHero } from "./figures";
+import { makeHero, loadSkyChars } from "./figures";
 import { PROLOGUE, EPILOGUE, STORY } from "./story";
 
 // Skyguard — a free 3D superhero game: Sky Patrol (flight missions over the city) and Street Justice (street fights).
@@ -68,7 +68,7 @@ export default function Skyguard({ onFinish, accentColor = "#4aa3ff" }) {
     let rig; try { rig = createRig(mountRef.current, { exposure: 1.1, bloom: [0.5, 0.6, 0.82], far: 1800, shadows: true, grade: { vig: 0.38, grain: 0.012, sat: 1.08, contrast: 1.07 } }); } catch (e) { setFail(true); return; }
     rigRef.current = rig; rig.update = (dt, t) => { if (modeRef.current) modeRef.current.update(dt, t); else if (menuRef.current) menuRef.current.update(dt, t); };
     rig.setLockHandler((on) => { setLocked(on); if (!on && screenRef.current === "play") { rig.paused = true; setPaused(true); } });
-    rig.start(); preloadSkyArt().then(() => { if (rigRef.current === rig && !modeRef.current) menuRef.current = buildMenuScene(rig); });
+    rig.start(); Promise.all([preloadSkyArt(), loadSkyChars()]).then(() => { if (rigRef.current === rig && !modeRef.current) menuRef.current = buildMenuScene(rig); });
     const iv = setInterval(() => { if (modeRef.current && !rig.paused) setHud(modeRef.current.snapshot()); }, 80);
     const esc = (e) => { if (e.code === "Escape" && screenRef.current === "play") { rig.paused = !rig.paused; setPaused(rig.paused); if (!rig.paused) { try { rig.el.requestPointerLock(); } catch {} } } };
     window.addEventListener("keydown", esc);

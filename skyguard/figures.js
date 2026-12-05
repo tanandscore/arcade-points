@@ -1,12 +1,56 @@
 "use client";
-// Skyguard figures: the hero, street enemies, drones, civilians, the getaway car and the boss airship — all built from simple shapes.
+// Skyguard figures. The people are real sculpted 3D models (public/skyguard/chars), posed by the same skinning rig Shadow of Valoria uses:
+// the hero is the Ivory Oathkeeper, the street gang are ash-grey cultists, the sorceress shields them and the Final Gambit queen is the boss.
+// The old block figures below stay only as a fallback for a model that fails to download.
 import { THREE, mesh, glowMesh, sprite, rnd } from "@/threeplay/core";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { humanAssets, makeSculptHero } from "@/valoria/engine/rigs";
+
+const CHAR_FILES = { sg_hero: "/skyguard/chars/guardian.glb", sg_cult: "/skyguard/chars/cultist.glb", sg_witch: "/skyguard/chars/sorceress.glb", sg_queen: "/skyguard/chars/queen.glb", sg_civ: "/valoria/civ_traveller.glb", sg_civ2: "/valoria/civ_noble.glb" };
+// machines: real models already on the site (Starbreak ships, a Nightrun car), loaded once and copied
+const MACHINE_FILES = { drone: ["/starbreak/ships/cb1.glb", 3.4, -Math.PI / 2], airship: ["/starbreak/ships/mothership.glb", 58, Math.PI / 2], car: ["/games/nightrun/cars/gt3r_lo.glb", 4.8, 0] };
+const machines = {};
+const CHAR_TURN = { sg_cult: -Math.PI / 2 }; // models that were sculpted facing sideways: turn them to face +Z before rigging
+const ROBED = { sg_witch: true, sg_queen: true }; // long gowns: the legs are not driven, so the cloth is not torn apart
+let charsReady = null;
+export function loadSkyChars() {
+  if (charsReady) return charsReady;
+  const L = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  charsReady = Promise.all(Object.entries(CHAR_FILES).map(([k, f]) => new Promise((res) => L.load(f, (g) => { const t = CHAR_TURN[k]; if (t) { const m = new THREE.Matrix4().makeRotationY(t); g.scene.updateMatrixWorld(true); g.scene.traverse((n) => { if (n.isMesh) { n.geometry = n.geometry.clone(); n.geometry.applyMatrix4(new THREE.Matrix4().copy(n.matrixWorld)); n.geometry.applyMatrix4(m); n.position.set(0, 0, 0); n.quaternion.identity(); n.scale.set(1, 1, 1); n.updateMatrix(); } }); g.scene.traverse((n) => { if (!n.isMesh && n !== g.scene) { n.position.set(0, 0, 0); n.quaternion.identity(); n.scale.set(1, 1, 1); } }); g.scene.position.set(0, 0, 0); g.scene.quaternion.identity(); g.scene.scale.set(1, 1, 1); g.scene.updateMatrixWorld(true); } humanAssets[k] = g.scene; res(true); }, undefined, () => res(false)))));
+  charsReady = Promise.all([charsReady, ...Object.entries(MACHINE_FILES).map(([k, [f, size, rot]]) => new Promise((res) => L.load(f, (g) => {
+    const box = new THREE.Box3().setFromObject(g.scene), sz = box.getSize(new THREE.Vector3()), ctr = box.getCenter(new THREE.Vector3()), k2 = size / Math.max(sz.x, sz.y, sz.z);
+    const holder = new THREE.Group(), inner = new THREE.Group(); inner.add(g.scene); g.scene.position.sub(ctr); inner.scale.setScalar(k2); inner.rotation.y = rot; holder.add(inner);
+    if (k === "car") inner.position.y = (sz.y * k2) / 2;
+    holder.traverse((n) => { if (n.isMesh) { n.castShadow = true; n.frustumCulled = true; } }); machines[k] = holder; res(true); }, undefined, () => res(false))))]);
+  return charsReady;
+}
+const machine = (k) => (machines[k] ? machines[k].clone(true) : null);
+// a real figure in the same shape the game code expects: arms[0]/legs[0] are on -X (the figure's right), +rotation.x swings back.
+function realFigure(key, height) {
+  if (!humanAssets[key]) return null;
+  let fig = null; try { fig = makeSculptHero(height / 1.82, key, false); } catch (e) { fig = null; } if (!fig) return null;
+  const r = fig.userData.rig, g = new THREE.Group(), body = new THREE.Group(); g.add(body); body.add(fig);
+  let sm = null; fig.traverse((n) => { if (!n.isSkinnedMesh) return; if (!sm) sm = n; const ge = n.geometry, uv = ge.attributes.uv; // some sculpts carry an AO map that wants a second UV set
+    if (uv) { if (!ge.attributes.uv1) ge.setAttribute("uv1", uv); if (!ge.attributes.uv2) ge.setAttribute("uv2", uv); } else { const m = n.material; m.aoMap = null; m.lightMap = null; m.needsUpdate = true; } });
+  if (sm) sm.onBeforeRender = () => { try { r.sync(); } catch (e) {} }; // pose follows the proxies every frame
+  let hand = null; fig.traverse((n) => { if (n.isBone && n.name === "handR") hand = n; });
+  const dummy = () => new THREE.Group();
+  return { g, body, r, sm, arms: ROBED[key] ? [dummy(), dummy()] : [r.armR, r.armL], legs: ROBED[key] ? [dummy(), dummy()] : [r.legR, r.legL], head: r.head, hand };
+}
 
 const cyl = (r0, r1, h, s = 8) => new THREE.CylinderGeometry(r0, r1, h, s);
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
 // The hero: Kestrel. Blue suit, gold emblem, long cape. Body axis is +Y (head up), chest faces +Z.
 export function makeHero() {
+  const F = realFigure("sg_hero", 2.0);
+  if (F) {
+    const eyes = glowMesh(new THREE.BoxGeometry(0.22, 0.04, 0.04), 0xff3a2a, 0.0); eyes.position.set(0, 1.86, 0.17); F.body.add(eyes);
+    const aura = sprite(0x7fc8ff, 3.2, 0.0); aura.position.y = 1.2; F.body.add(aura);
+    F.g.userData = { body: F.body, cape: new THREE.Group(), arms: F.arms, legs: F.legs, eyes, aura, head: F.head, real: true };
+    return F.g;
+  }
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const suit = 0x1f4fb8, red = 0xc8281e, gold = 0xffc83a, skin = 0xe0b08c;
   const torso = mesh(box(0.7, 0.78, 0.38), suit, { rough: 0.45, metal: 0.1 }); torso.position.y = 1.25; body.add(torso);
@@ -30,7 +74,23 @@ export function makeHero() {
 }
 
 // Street enemies. kind: thug | shooter | brute | shield | boss
+const FOE_ART = { thug: ["sg_cult", 1.95], shooter: ["sg_cult", 1.95], brute: ["sg_cult", 2.6], shield: ["sg_witch", 2.05], boss: ["sg_queen", 4.2] };
 export function makeFoe(kind) {
+  const fa = FOE_ART[kind], F = fa && realFigure(fa[0], fa[1]);
+  if (F) {
+    const o = { thug: { c: 0x5a4a44, a: 0x9a3a2a, s: 1 }, shooter: { c: 0x3a4a5a, a: 0x2a8ac8, s: 1 }, brute: { c: 0x4a4a52, a: 0xc87a1a, s: 1.38 }, shield: { c: 0x3a3e4a, a: 0x3ac8a0, s: 1.1 }, boss: { c: 0x2a2630, a: 0xff3a2a, s: 2.2 } }[kind];
+    const g = F.g; let gun = null, shield = null;
+    if (kind === "shooter") { gun = new THREE.Group(); const rr = mesh(box(0.08, 0.11, 0.7), 0x1c1e24, { metal: 0.7 }); rr.position.z = 0.25; gun.add(rr); const tip = new THREE.Object3D(); tip.position.z = 0.62; gun.add(tip); gun.userData.tip = tip; if (F.hand) { const ws = new THREE.Vector3(); F.hand.getWorldScale(ws); gun.scale.setScalar(1 / (ws.x || 1)); F.hand.add(gun);
+      // keep the gun pointing where the body faces, whatever way the hand bone is turned
+      const qG = new THREE.Quaternion(), qH = new THREE.Quaternion(), prev = F.sm && F.sm.onBeforeRender;
+      if (F.sm) F.sm.onBeforeRender = (...a) => { if (prev) prev(...a); g.updateMatrixWorld(true); g.getWorldQuaternion(qG).invert(); F.hand.getWorldQuaternion(qH); gun.quaternion.copy(qH.premultiply(qG).invert()); };
+    } else F.body.add(gun); }
+    if (kind === "shield") { shield = new THREE.Group(); const gl = glowMesh(new THREE.SphereGeometry(1.25, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), o.a, 0.7); gl.material.transparent = true; gl.material.opacity = 0.16; gl.rotation.x = Math.PI / 2; shield.add(gl); shield.position.set(0, 1.1, 0.55); F.body.add(shield); }
+    if (kind === "boss") { const core = glowMesh(new THREE.SphereGeometry(0.3, 12, 8), o.a, 4); core.position.set(0, 2.6, 0.5); F.body.add(core); g.userData.core = core; }
+    const flash = mesh(new THREE.SphereGeometry(1.1 * o.s, 12, 9), 0xff6a3a, { opacity: 0, emissive: 0xff4a1a, ei: 1.6, cast: false, recv: false }); flash.material.depthWrite = false; flash.position.y = 1.1 * o.s; g.add(flash);
+    g.userData = { ...g.userData, body: F.body, arms: F.arms, legs: F.legs, gun, shield, flash, o, head: F.head, real: true };
+    return g;
+  }
   const sets = {
     thug: { c: 0x5a4a44, a: 0x9a3a2a, s: 1 }, shooter: { c: 0x3a4a5a, a: 0x2a8ac8, s: 1 }, brute: { c: 0x4a4a52, a: 0xc87a1a, s: 1.38 },
     shield: { c: 0x3a3e4a, a: 0x3ac8a0, s: 1.1 }, boss: { c: 0x2a2630, a: 0xff3a2a, s: 2.2 },
@@ -64,6 +124,8 @@ export function makeFoe(kind) {
 
 export function makeDrone(boss) {
   const g = new THREE.Group(), s = boss ? 1.6 : 1;
+  const real = machine("drone");
+  if (real) { real.scale.setScalar(s); g.add(real); const eye = glowMesh(new THREE.SphereGeometry(0.22 * s, 10, 8), 0xff3a2a, 3.5); eye.position.set(0, 0, 1.5 * s); g.add(eye); const lamp = sprite(0xff3a2a, 2.2 * s, 0.5); lamp.position.z = 1.5 * s; g.add(lamp); const rings = [new THREE.Object3D(), new THREE.Object3D()]; g.userData = { eye, rings, lamp, real: true }; return g; }
   const hull = mesh(new THREE.SphereGeometry(1.0 * s, 14, 10), 0x2a2e38, { metal: 0.7, rough: 0.35 }); hull.scale.set(1, 0.6, 1); g.add(hull);
   const eye = glowMesh(new THREE.SphereGeometry(0.34 * s, 10, 8), 0xff3a2a, 3.5); eye.position.set(0, 0, 0.78 * s); g.add(eye);
   const rings = []; for (const a of [0, Math.PI / 2]) { const r = mesh(new THREE.TorusGeometry(1.35 * s, 0.07, 6, 24), 0x7a8294, { metal: 0.8, rough: 0.3 }); r.rotation.x = Math.PI / 2; r.rotation.z = a; g.add(r); rings.push(r); }
@@ -72,6 +134,8 @@ export function makeDrone(boss) {
 }
 
 export function makeCivilian(c = 0xffd24a) {
+  const F = realFigure(Math.random() < 0.5 ? "sg_civ" : "sg_civ2", 1.0); // drawn at half size: the old figure was a 1 m tall stand-in
+  if (F) { const halo = sprite(0xfff0a0, 2.8, 0.6); halo.position.y = 0.5; F.g.add(halo); F.arms[0].rotation.x = F.arms[1].rotation.x = -2.6; F.g.userData = { real: true }; return F.g; }
   const g = new THREE.Group(); const b = mesh(cyl(0.2, 0.17, 0.7), c, { rough: 0.8 }); b.position.y = 0.2; g.add(b);
   const h = mesh(new THREE.SphereGeometry(0.17, 10, 8), 0xd8a888, { rough: 0.7 }); h.position.y = 0.72; g.add(h);
   for (const s of [-1, 1]) { const a = mesh(cyl(0.05, 0.05, 0.55), c, { rough: 0.8 }); a.position.set(s * 0.3, 0.5, 0); a.rotation.z = s * 0.9; g.add(a); const l = mesh(cyl(0.07, 0.06, 0.6), 0x2a3040, { rough: 0.8 }); l.position.set(s * 0.1, -0.35, 0); g.add(l); }
@@ -79,6 +143,8 @@ export function makeCivilian(c = 0xffd24a) {
 }
 
 export function makeGetaway() {
+  const real = machine("car");
+  if (real) { const g = new THREE.Group(); g.add(real); const tg = sprite(0xff3a2a, 5, 0.5); tg.position.set(0, 1.0, -2.8); g.add(tg); const beacon = glowMesh(new THREE.SphereGeometry(0.3, 8, 6), 0xff3a2a, 3); beacon.position.set(0, 1.9, 0); g.add(beacon); g.userData = { beacon, real: true }; return g; }
   const g = new THREE.Group(); const c = 0xd8282e;
   const b = mesh(box(2.3, 0.9, 5), c, { metal: 0.5, rough: 0.3 }); b.position.y = 0.8; g.add(b);
   const t = mesh(box(1.9, 0.75, 2.4), 0x8a1a1e, { metal: 0.5, rough: 0.3 }); t.position.set(0, 1.5, -0.2); g.add(t);
@@ -100,5 +166,6 @@ export function makeAirship() {
   const core = glowMesh(new THREE.SphereGeometry(2.6, 16, 12), 0xff3a2a, 3.2); core.position.set(0, 7.2, 0); g.add(core);
   const shell = mesh(new THREE.SphereGeometry(3.6, 16, 12), 0x6a7a96, { metal: 0.8, rough: 0.2, opacity: 0.55 }); shell.material.depthWrite = false; shell.position.copy(core.position); g.add(shell);
   const turrets = []; [[-12, 5.9, 4], [-12, 5.9, -4], [12, 5.9, 4], [12, 5.9, -4]].forEach(([x, y, z], i) => { const t = new THREE.Group(); t.position.set(x, y, z); const b = mesh(cyl(1.5, 1.8, 1.4, 10), 0x4a4f60, { metal: 0.7 }); t.add(b); const gu = mesh(box(0.5, 0.5, 3), 0x2a2e3a, { metal: 0.7 }); gu.position.set(0, 1, 1.4); t.add(gu); const l = glowMesh(new THREE.SphereGeometry(0.55, 8, 6), 0xff3a2a, 3); l.position.y = 1.4; t.add(l); g.add(t); turrets.push({ node: t, light: l, i }); });
+  const real = machine("airship"); if (real) { for (const m of [hull, deck, bridge, win]) g.remove(m); g.add(real); }
   g.userData = { core, shell, turrets }; return g;
 }

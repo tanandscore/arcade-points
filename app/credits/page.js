@@ -36,6 +36,10 @@ const PROPS = [
   ["Maple trees pack, lowpoly, game ready, LODs (CC BY 4.0)", "LOLIPOP (sketchfab.com/lolipop_1707)", "The maple forest around the castle in Spellwright"],
 ];
 const GAME_ART = [
+  ["AURENCAST // The Ivory Oathkeeper (CC BY 4.0)", "Atahan3D", "Skyguard: the guardian you play"],
+  ["Ash-Grey Cultist - Ritual Mask & Chains (CC BY 4.0)", "Pigcraft", "Skyguard: the street gang"],
+  ["Dark Fantasy Sorceress - Crystal Staff (CC BY 4.0)", "Pigcraft", "Skyguard: the shield sorceress"],
+  ["ZUGVEIL // The Final Gambit (CC BY 4.0)", "Atahan3D", "Skyguard: Overload, the final boss"],
   ["Light Fighter Spaceship (Sketchfab Standard licence)", "Kerem Kavalci", "Starbreak: the Ember fighter"],
   ["Futuristic Airfighter CGPT-14 (CC BY 4.0)", "Jungle Jim", "Starbreak: the Lancer fighter"],
   ["SpaceShip (CC BY 4.0)", "JazOone", "Starbreak: the Bulwark gunship"],
@@ -174,8 +178,8 @@ export default function CreditsPage() {
           ))}
         </ul>
       </LegalSection>
-      <LegalSection id="gameart" title="3D models: Starbreak and Shadow of Valoria">
-        <p>The ships, fighters, characters and buildings in Starbreak and Shadow of Valoria are the models below, found on Sketchfab and used under the licence shown next to each. We resized them, simplified the shapes, compressed the textures and posed the characters with the games&apos; own animation. The names in the games are our own.</p>
+      <LegalSection id="gameart" title="3D models: Starbreak, Skyguard and Shadow of Valoria">
+        <p>The ships, fighters, characters and buildings in Starbreak, Skyguard and Shadow of Valoria are the models below, found on Sketchfab and used under the licence shown next to each. We resized them, simplified the shapes, compressed the textures and posed the characters with the games&apos; own animation. The names in the games are our own.</p>
         <ul className="mt-4 space-y-3">
           {GAME_ART.map(([title, author, inGame]) => (
             <li key={title} className="st-band p-4">
