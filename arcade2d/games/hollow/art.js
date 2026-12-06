@@ -1,6 +1,8 @@
 // Hollow Deep: the pictures, all drawn with code. The room, the knight, every monster and boss, arrows, sparks, spikes, the chest and the stairs.
 import { circle, ellipse, fillRR, rr, poly, line, star, heart, glow, gloss, makeCanvas, capsule, OUT } from "../../core/draw";
 import { TAU, shade, rgba, clamp, lerp, hash2 } from "../../core/util";
+import { realSheet, frameOf, drawReal, drawWisp } from "../../core/realsprite";
+import { HOLLOW_SPRITES } from "./spritemeta";
 import { TS, GW, GH, OY, tilePos, spikeOn, spikeWarn, ENEMY, SWING_REACH } from "./sim";
 
 export const LOOKS = [
@@ -45,6 +47,7 @@ export function roomLayer(lv, F) {
 }
 
 // ------------------------------------------------------------------------------------------------------------------ the knight
+const RS = (k) => realSheet("hollow", k, HOLLOW_SPRITES[k]);
 export function drawHero(g, S, t, state) {
   const h = S.hero, dead = state === "dead";
   if (h.iframes > 0 && Math.floor(t * 18) % 2 === 0 && !dead && h.dashT <= 0) g_alpha(g, 0.45);
@@ -54,12 +57,16 @@ export function drawHero(g, S, t, state) {
   const bob = Math.sin(t * 14) * (Math.hypot(h.vx, h.vy) > 5 ? 1 : 0.4);
   g.translate(0, bob);
   const ang = Math.atan2(h.fy, h.fx), flip = Math.cos(ang) < 0 ? -1 : 1;
+  const hs = RS("hero"), real = hs.ok;
+  if (real) { const mv = Math.hypot(h.vx, h.vy) > 5, an = dead ? "hurt" : h.swingT > 0 ? "attack" : mv ? "run" : "idle"; const fr = h.swingT > 0 ? frameOf(hs.meta, "attack", 1 - h.swingT / 0.2, 3 / 0.2, false) : frameOf(hs.meta, an, t, an === "run" ? 12 : 2.2, true); drawReal(g, hs, fr, 0, 13, 52, { face: flip }); }
+  else {
   // cape
   g.save(); g.scale(flip, 1); poly(g, [[-3, -2], [-11, 6 + Math.sin(t * 8) * 1.5], [-6, 11], [2, 4]], "#c0392b", OUT, 2); g.restore();
   // body
   circle(g, 0, 1, 9.5, "#5a7be6", OUT, 2.4); ellipse(g, 0, 4, 6, 4.5, "#8fa8ff", null, 0);
   // helmet with a visor
   circle(g, 0, -5, 8.6, "#c9d3ee", OUT, 2.4); g.save(); g.scale(flip, 1); fillRR(g, -1, -8, 9, 4.5, 2, "#1b2140", null); g.fillStyle = "rgba(255,255,255,.7)"; g.fillRect(3, -7, 3, 1.4); g.restore(); poly(g, [[-2, -13], [0, -18 - Math.sin(t * 6) * 1], [2, -13]], "#ff5a6e", OUT, 1.6);
+  }
   // sword: a slash arc while swinging, otherwise held at the side
   g.restore();
   g.save(); g.translate(h.x, h.y + bob);
@@ -68,8 +75,8 @@ export function drawHero(g, S, t, state) {
     g.save(); g.globalAlpha = clamp(1.2 - k, 0, 1) * 0.9; g.lineCap = "round";
     g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 7; g.beginPath(); g.arc(0, 0, SWING_REACH - 8, a0, cur); g.stroke();
     g.strokeStyle = "rgba(159,231,255,.8)"; g.lineWidth = 3.5; g.beginPath(); g.arc(0, 0, SWING_REACH - 15, a0 + 0.05, cur); g.stroke(); g.restore();
-    g.save(); g.rotate(cur); g.translate(8, 0); fillRR(g, 0, -2, SWING_REACH - 14, 4, 2, "#e6efff", OUT, 1.6); fillRR(g, -2, -4.5, 6, 9, 2, "#f1c04a", OUT, 1.6); g.restore();
-  } else { g.save(); g.rotate(ang + 0.9 * flip); g.translate(10, 0); fillRR(g, 0, -1.8, 20, 3.6, 1.8, "#e6efff", OUT, 1.6); fillRR(g, -1, -4, 5, 8, 2, "#f1c04a", OUT, 1.6); g.restore(); }
+    if (!real) { g.save(); g.rotate(cur); g.translate(8, 0); fillRR(g, 0, -2, SWING_REACH - 14, 4, 2, "#e6efff", OUT, 1.6); fillRR(g, -2, -4.5, 6, 9, 2, "#f1c04a", OUT, 1.6); g.restore(); }
+  } else if (!real) { g.save(); g.rotate(ang + 0.9 * flip); g.translate(10, 0); fillRR(g, 0, -1.8, 20, 3.6, 1.8, "#e6efff", OUT, 1.6); fillRR(g, -1, -4, 5, 8, 2, "#f1c04a", OUT, 1.6); g.restore(); }
   g.restore(); g_alpha(g, 1);
 }
 function g_alpha(g, a) { g.globalAlpha = a; }
@@ -77,12 +84,32 @@ function g_alpha(g, a) { g.globalAlpha = a; }
 // ------------------------------------------------------------------------------------------------------------------ monsters
 function eyes(g, x, y, sp, r = 3, look = [0, 0]) { for (const s of [-1, 1]) { circle(g, x + s * sp, y, r, "#fff", OUT, 1.5); circle(g, x + s * sp + look[0] * r * 0.4, y + look[1] * r * 0.4, r * 0.5, "#150a33", null, 0); } }
 
+// Real 3D models (rendered to frames) for the people and monsters; light and shadow for the spirits. Drawn at the enemy's centre.
+const REAL_E = { slime: ["cult", 3.4], archer: ["archer", 3.7], brute: ["brute", 3.6], warden: ["warden", 3.5], queen: ["queen", 3.4], golem: ["golem", 3.3] };
+function drawEnemyReal(g, e, t, S, look, flash) {
+  const ty = e.type;
+  if (ty === "bat") { drawWisp(g, 0, 0, 7, t, e.ph, [150, 90, 230]); return true; }
+  if (ty === "wisp") { drawWisp(g, 0, 0, 10, t, e.ph, [170, 150, 255]); if (e.cd < 0.5) drawWisp(g, 0, 0, 16, t, e.ph, [255, 255, 255], 0.6); return true; }
+  if (ty === "eye") { drawWisp(g, 0, 0, 24, t, e.ph, e.hp < e.max * 0.5 ? [255, 60, 140] : [150, 70, 230]); g.save(); g.fillStyle = "rgba(10,4,24,.92)"; g.beginPath(); g.arc(look[0] * 6, look[1] * 6, 9, 0, TAU); g.fill(); g.restore(); return true; }
+  const r = REAL_E[ty]; if (!r) return false; const sh = RS(r[0]); if (!sh.ok) return false;
+  const ch = e.st === "charge", tele = e.st === "tele", stun = e.st === "stun", boss = ENEMY[ty].boss;
+  if (tele) { g.save(); g.rotate(Math.atan2(e.diry, e.dirx)); const k = 1 - e.stT / (boss ? 0.85 : 0.8); g.fillStyle = `rgba(255,70,70,${0.12 + k * 0.25})`; const w = boss ? 24 : 16; g.fillRect(0, -w, boss ? 330 : 300, w * 2); g.restore(); glow(g, 0, 0, boss ? 56 : 36, "#ff3e3e", 0.5); }
+  if (ty === "golem" && e.st === "stomp") { glow(g, 0, 0, 70, "#ff6a2d", 0.6 * (0.5 + 0.5 * Math.sin(t * 30))); g.strokeStyle = "rgba(255,120,40,.5)"; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 40 + (1 - e.stT / 0.9) * 30, 0, TAU); g.stroke(); }
+  if (ty === "queen") glow(g, 0, 0, 44, "#9fe7ff", 0.35);
+  if (stun) for (let i = 0; i < 3; i++) star(g, Math.cos(t * 5 + i * 2.1) * 14, -e.r * 1.6 + Math.sin(t * 5 + i * 2.1) * 4, 4, "#ffd54a", OUT, 1);
+  const m = sh.meta, moving = !(stun || e.st === "tele"), an = stun ? "hurt" : ch ? (m.anims.run ? "run" : "walk") : (ty === "queen" ? (e.st === "cast" || e.st === "blink" ? "cast" : "levitate") : ty === "archer" && e.st === "aim" ? "cast" : "walk");
+  const fr = frameOf(m, an, t + e.ph, ch ? 12 : 7, true), face = look[0] >= 0 ? 1 : -1;
+  drawReal(g, sh, fr, 0, e.r * 0.95, e.r * r[1], { face, flash: flash ? 0.8 : 0, tint: ch ? "rgba(255,70,50,.28)" : null });
+  if (ty === "archer" && e.st === "aim") { const a = Math.atan2(look[1], look[0]), draw = clamp(1 - e.stT / 0.5, 0, 1); g.save(); g.rotate(a); g.strokeStyle = "#8a5a2a"; g.lineWidth = 2.4; g.beginPath(); g.arc(12, 0, 10, -1.1, 1.1); g.stroke(); g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 1; g.beginPath(); g.moveTo(12 + Math.cos(-1.1) * 10, Math.sin(-1.1) * 10); g.lineTo(12 - draw * 9, 0); g.lineTo(12 + Math.cos(1.1) * 10, Math.sin(1.1) * 10); g.stroke(); g.restore(); }
+  return true;
+}
 export function drawEnemy(g, e, t, S) {
   const h = S.hero, d = ENEMY[e.type], look = (() => { const dx = h.x - e.x, dy = h.y - e.y, l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; })();
   if (e.spawn > 0) { const k = 1 - e.spawn / 0.8; g.save(); g.globalAlpha = clamp(k, 0, 1) * 0.8; glow(g, e.x, e.y, 24 + (1 - k) * 30, "#c06bff", 0.7); g.strokeStyle = "rgba(220,190,255,.9)"; g.lineWidth = 3; g.beginPath(); g.arc(e.x, e.y, 6 + (1 - k) * 26, 0, TAU); g.stroke(); g.restore(); return; }
   g.save(); g.translate(e.x, e.y);
   ellipse(g, 0, e.r * 0.85, e.r * 0.9, e.r * 0.35, "rgba(0,0,0,.35)", null, 0);
   const flash = e.flash > 0, hf = (c) => (flash ? "#ffffff" : c);
+  if (drawEnemyReal(g, e, t, S, look, flash)) { g.restore(); if (!d.boss && e.hp < e.max) { fillRR(g, e.x - 12, e.y - e.r - 12, 24, 4, 2, "rgba(14,6,36,.8)", null); fillRR(g, e.x - 12, e.y - e.r - 12, 24 * (e.hp / e.max), 4, 2, "#ff5a6e"); } return; }
   switch (e.type) {
     case "slime": { const sq = 1 + Math.sin(t * 6 + e.ph) * 0.07; g.scale(1 / sq, sq); ellipse(g, 0, 0, 12, 10, hf("#59d96a"), OUT, 2.4); ellipse(g, -3, -4, 5, 3, "rgba(255,255,255,.5)", null, 0); eyes(g, 0, -1, 4, 2.8, look); break; }
     case "bat": { const f = Math.sin(t * 22 + e.ph); for (const s of [-1, 1]) { g.save(); g.scale(s, 1); poly(g, [[3, -1], [16, -8 - f * 5], [13, 0], [17, 5 + f * 3], [8, 3], [3, 5]], hf("#7c4dbb"), OUT, 2); g.restore(); } circle(g, 0, 0, 7, hf("#4a2a7a"), OUT, 2.2); eyes(g, 0, -1, 2.6, 1.8, look); poly(g, [[-4, -6], [-3, -11], [-1, -6]], "#4a2a7a", OUT, 1.5); poly(g, [[4, -6], [3, -11], [1, -6]], "#4a2a7a", OUT, 1.5); break; }
