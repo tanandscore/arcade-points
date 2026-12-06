@@ -36,6 +36,7 @@ const PROPS = [
   ["Maple trees pack, lowpoly, game ready, LODs (CC BY 4.0)", "LOLIPOP (sketchfab.com/lolipop_1707)", "The maple forest around the castle in Spellwright"],
 ];
 const GAME_ART = [
+  ["Dark Samurai Shadow Warrior (CC BY 4.0)", "Pigcraft (sketchfab.com/s8819296)", "Olympus: the ronin"],
   ["AURENCAST // The Ivory Oathkeeper (CC BY 4.0)", "Atahan3D", "Skyguard: the guardian you play"],
   ["Ash-Grey Cultist - Ritual Mask & Chains (CC BY 4.0)", "Pigcraft", "Skyguard: the street gang; Spellwright: imps and shades"],
   ["Dark Fantasy Sorceress - Crystal Staff (CC BY 4.0)", "Pigcraft", "Skyguard: the shield sorceress; Spellwright: the witch you play; Threefold: the Wisp"],

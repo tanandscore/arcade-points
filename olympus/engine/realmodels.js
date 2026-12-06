@@ -13,7 +13,7 @@ const SPEC = {
   knight: { h: 1.12, yaw: 0 }, king: { h: 1.75, yaw: Math.PI, anim: true }, zeus_statue: { h: 3.4, yaw: 0 }, zeus_god: { h: 4.2, yaw: -Math.PI / 2 },
   dragon: { h: 2.3, yaw: -Math.PI / 2 }, deathknight: { h: 1.75, yaw: 0 }, assassin: { h: 1.2, yaw: 0 }, warlord: { h: 1.9, yaw: -Math.PI / 2 },
   armor: { h: 1.1, yaw: 0 }, wallshield: { h: 1.0, yaw: 0 }, hammer: { h: 1.0, yaw: 0 }, skelset: { h: 0.9, yaw: 0 },
-  kratos: { h: 1.7, yaw: Math.PI, dir: "models2" }, amarok: { h: 2.0, yaw: 0, dir: "models2" }, samurai: { h: 1.55, yaw: Math.PI / 2, dir: "models2" },
+  kratos: { h: 1.7, yaw: Math.PI, dir: "models2" }, amarok: { h: 2.0, yaw: 0, dir: "models2" }, samurai: { h: 1.5, yaw: 0, dir: "models2" },
   perun: { h: 4.2, yaw: 0, dir: "models2" }, ares: { h: 3.4, yaw: 0, dir: "models2" }, swordstaff: { h: 1.5, rx: Math.PI / 2, fit: 1, dir: "models2" },
   blade: { h: 1.6, rz: Math.PI / 2, fit: 1 }, aegis: { h: 1.0, fit: 1 }, greatsword: { h: 1.0, rx: Math.PI / 2, fit: 1 },
 };
