@@ -5,8 +5,22 @@ import { STORIES } from "../shell/stories";
 import { SideSession, SideBot } from "../core/side";
 import { brambleLevel, BRAMBLE_WORLDS } from "./bramble/levels";
 import { capsule, ellipse, circle, OUT } from "../core/draw";
+import { realSheet, frameOf, drawReal, realShadow } from "../core/realsprite";
+import { SIDE_SPRITES } from "../core/sidemeta";
+
+// Real 3D-rendered runner sprite (public/sprites/side/bram.webp). The old code-drawn fox below is only a fallback while the image loads.
+function drawBramReal(g, H, t) {
+  const sh = realSheet("side", "bram", SIDE_SPRITES.bram); if (!sh.ok) return false;
+  const air = !H.onGround, moving = H.onGround && Math.abs(H.vx) > 30;
+  const anim = H.roll > 0 || H.hurt ? "hurt" : air ? (H.vy < 0 ? "jump" : "fall") : moving ? "run" : "idle";
+  const fr = frameOf(sh.meta, anim, anim === "run" ? H.runT / 3.1 : t, anim === "run" ? 10 : 2.2, true);
+  realShadow(g, H.x, H.y, 14, 0.22);
+  drawReal(g, sh, fr, H.x, H.y + 1, (H.h + 10) * 1.25, { face: H.face >= 0 ? 1 : -1, rot: H.roll > 0 ? H.runT * 6 : 0, glow: { color: "rgba(255,190,110,.5)", r: 46, a: 0.4 } });
+  return true;
+}
 
 function drawBram(g, H, t, cfg) {
+  if (drawBramReal(g, H, t)) return;
   const moving = H.onGround && Math.abs(H.vx) > 30, sw = moving ? Math.sin(H.runT * 3) : 0, air = !H.onGround;
   g.save(); g.translate(H.x, H.y); g.scale(H.face >= 0 ? 1 : -1, 1);
   if (H.roll > 0) { g.translate(0, -16); g.rotate(H.runT * 6); ellipse(g, 0, 0, 17, 17, "#f08a3c", OUT, 2.5); ellipse(g, 4, 3, 9, 9, "#fde3b8", OUT, 2); g.restore(); return; }
