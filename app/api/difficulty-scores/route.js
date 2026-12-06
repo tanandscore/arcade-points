@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createServerSupabase } from "@/lib/supabaseServer";
+import { createServerSupabase, createCounterSupabase } from "@/lib/supabaseServer";
 import { getGame } from "@/lib/games";
 import { isAdmin } from "@/lib/admin";
 import { hasSubscriptionAccess, hasAnySubscription } from "@/lib/access";
@@ -81,7 +81,7 @@ export async function POST(request) {
   // pattern /api/scores already uses: accumulates on every finish,
   // not just new personal bests, since it's a separate, ever-growing
   // counter powering the Hall of Fame.
-  await supabase.rpc("increment_lifetime_points", { p_user_id: user.id, p_amount: score });
+  await (createCounterSupabase() || supabase).rpc("increment_lifetime_points", { p_user_id: user.id, p_amount: score });
 
   // Tournament-scoped best, tracked independently of the all-time
   // best above — see migration_056 for why this can't just reuse

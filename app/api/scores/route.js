@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createServerSupabase } from "@/lib/supabaseServer";
+import { createServerSupabase, createCounterSupabase } from "@/lib/supabaseServer";
 import { getGame } from "@/lib/games";
 import { isAdmin } from "@/lib/admin";
 import { hasSubscriptionAccess } from "@/lib/access";
@@ -79,7 +79,7 @@ export async function POST(request) {
   // Lifetime points accumulate on EVERY finish, not just personal
   // bests — this is a separate, ever-growing counter that powers the
   // Hall of Fame, distinct from the per-game "best score" leaderboards.
-  await supabase.rpc("increment_lifetime_points", { p_user_id: user.id, p_amount: score });
+  await (createCounterSupabase() || supabase).rpc("increment_lifetime_points", { p_user_id: user.id, p_amount: score });
 
   // Detect whether this specific submission just pushed the player to
   // #1 — either for this one game, or overall (summed across every
