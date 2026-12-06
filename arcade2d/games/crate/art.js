@@ -1,5 +1,7 @@
 // Crate Courier: all the pictures, drawn with code. Floor, wall, ice and hole tiles are drawn once per size and cached; crates, pads and the courier move.
 import { cached, circle, ellipse, fillRR, rr, poly, line, glow, gloss, OUT } from "../../core/draw";
+import { realSheet, frameOf, drawReal, realShadow } from "../../core/realsprite";
+import { CRATE_SPRITES } from "./spritemeta";
 import { TAU, shade, rgba, hash2 } from "../../core/util";
 
 // one look per world
@@ -89,6 +91,14 @@ export function drawCrate(g, x, y, s, look, onPad, t, squash = 0) {
 // the courier: a little person in a cap and hi-vis vest. dir 0 up, 1 right, 2 down, 3 left
 export function drawCourier(g, cx, cy, s, dir, t, walk = 0, push = 0) {
   const bob = Math.sin(walk * Math.PI) * s * 0.05, lean = push * s * 0.05, dx = [0, 1, 0, -1][dir] * lean, dy = [-1, 0, 1, 0][dir] * lean;
+  const key = dir === 0 ? "up" : dir === 2 ? "down" : "side", RS = realSheet("crate", key, CRATE_SPRITES[key]);
+  if (RS.ok) { // real 3D-rendered courier; the drawn vest-and-cap figure below is only the loading fallback
+    g.save(); g.translate(cx + dx, cy + dy);
+    realShadow(g, 0, s * 0.34, s * 0.34, 0.3);
+    const an = walk > 0 ? "walk" : "idle", fr = frameOf(RS.meta, an, an === "walk" ? walk : 0, 4, true);
+    drawReal(g, RS, fr, 0, s * 0.36 - bob, s * 0.92, { face: dir === 3 ? -1 : 1 });
+    g.restore(); return;
+  }
   g.save(); g.translate(cx + dx, cy + dy - bob);
   ellipse(g, 0, s * 0.34, s * 0.3, s * 0.1, "rgba(0,0,0,.28)", null, 0);
   const sw = Math.sin(walk * Math.PI * 2) * s * 0.07;
