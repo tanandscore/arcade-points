@@ -11,12 +11,12 @@ export const WAVES = [
   { name: "Crossfire", raiders: 6, brutes: 0 },
   { name: "Heavy Hands", raiders: 5, brutes: 2 },
   { name: "Ash Storm", raiders: 8, brutes: 3 },
-  { name: "The Ash Warden", raiders: 6, brutes: 0, boss: true },
+  { name: "The Ash Warden", raiders: 3, brutes: 0, boss: true },
 ];
 const KINDS = {
-  raider: { key: "sg_cult", h: 1.85, hp: 45, speed: 4.2, r: 0.55, score: 100, dmg: 9, fire: [1.3, 2.4], range: [12, 20] },
-  brute: { key: "v_mald", h: 2.15, hp: 230, speed: 5.4, r: 0.8, score: 260, dmg: 22, melee: 1.9, cd: 1.1 },
-  boss: { key: "v_mald", h: 3.1, hp: 1500, speed: 3.6, r: 1.25, score: 2500, dmg: 28, melee: 3.2, cd: 1.6, boss: true },
+  raider: { key: "sg_cult", h: 1.85, hp: 45, speed: 4.2, r: 0.55, score: 100, dmg: 7, fire: [1.6, 2.8], range: [12, 20] },
+  brute: { key: "v_mald", h: 2.15, hp: 230, speed: 4.6, r: 0.8, score: 260, dmg: 15, melee: 1.9, cd: 1.1 },
+  boss: { key: "v_mald", h: 3.1, hp: 1500, speed: 3.6, r: 1.25, score: 2500, dmg: 22, melee: 3.2, cd: 1.6, boss: true },
 };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const MAG = 30, RELOAD = 1.5, FIRE_GAP = 0.095, SENS = 0.0024;
@@ -44,7 +44,7 @@ export function createCombat(rig, ctx = {}) {
   const fires = []; for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + 0.9, p = V(Math.cos(a) * (R - 5), 0, Math.sin(a) * (R - 5)); const bowl = mesh(new THREE.CylinderGeometry(0.7, 0.4, 0.6, 10), 0x2a2220, { metal: 0.3 }); bowl.position.copy(p).setY(0.9); scene.add(bowl); const leg = mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.9, 6), 0x1a1614); leg.position.copy(p).setY(0.45); scene.add(leg); fires.push(p.clone().setY(1.25)); }
 
   // ---- the player ----
-  const P = { pos: V(0, 0, 4), vel: V(), yaw: Math.PI, pitch: 0.12, hp: 100, max: 100, mag: MAG, reload: 0, gap: 0, dodge: 0, dodgeCd: 0, iframes: 0, lastHurt: 99, walk: 0, spread: 0 };
+  const P = { pos: V(0, 0, 4), vel: V(), yaw: Math.PI, pitch: 0.12, hp: 120, max: 120, mag: MAG, reload: 0, gap: 0, dodge: 0, dodgeCd: 0, iframes: 0, lastHurt: 99, walk: 0, spread: 0 };
   const F = realFigure("v_duel", 1.82, { autoWalk: true }), hero = F ? F.g : new THREE.Group(); scene.add(hero);
   const rifle = makeRifle(); (F ? F.body : hero).add(rifle); rifle.position.set(-0.12, 1.28, 0.34);
   if (F) { F.arms[0].rotation.x = -1.35; F.arms[1].rotation.x = -1.2; F.arms[1].rotation.z = -0.35; }
@@ -126,7 +126,7 @@ export function createCombat(rig, ctx = {}) {
         if (e.cd <= 0 && !S.over) { e.cd = rnd(K.fire[0], K.fire[1]); const o = V(e.pos.x, 1.35, e.pos.z), tg = V(P.pos.x + P.vel.x * 0.25, 1.1, P.pos.z + P.vel.z * 0.25), dd = tg.sub(o).normalize(); const m = glowMesh(new THREE.SphereGeometry(0.16, 8, 6), 0xff5a2a, 3.5); m.position.copy(o); scene.add(m); bolts.push({ m, v: dd.multiplyScalar(24), t: 3, dmg: K.dmg }); sound.tone(220, 0.1, "sawtooth", 0.05, -80); }
       } else { // melee: rush the player
         if (dist > K.melee * 0.8) { mx = nx; mz = nz; }
-        if (K.boss) { e.slam -= dt; if (e.slam <= 0 && dist < 14) { e.slam = 4.2; e.st = 0.85; } if (e.st > 0) { e.st -= dt; mx = mz = 0; if (e.st > 0) fx.ring(e.pos.clone().setY(0.15), 0xff5a2a, 4, 5.5 * (1 - e.st / 0.85), 0.25, 0.4); if (e.st <= 0) { fx.ring(e.pos.clone().setY(0.2), 0xffb070, 36, 8, 0.5, 0.7); rig.shake = 1.4; sound.play("boom"); if (dist < 6.2) hurtPlayer(K.dmg); for (let k = -1; k <= 1; k++) { const a = e.face + k * 0.3, o = V(e.pos.x, 1.6, e.pos.z), m = glowMesh(new THREE.SphereGeometry(0.22, 8, 6), 0xff7a3a, 3.5); m.position.copy(o); scene.add(m); bolts.push({ m, v: V(Math.sin(a) * 22, 0, Math.cos(a) * 22), t: 3, dmg: 12 }); } } } }
+        if (K.boss) { e.slam -= dt; if (e.slam <= 0 && dist < 14) { e.slam = 5.2; e.st = 0.85; } if (e.st > 0) { e.st -= dt; mx = mz = 0; if (e.st > 0) fx.ring(e.pos.clone().setY(0.15), 0xff5a2a, 4, 5.5 * (1 - e.st / 0.85), 0.25, 0.4); if (e.st <= 0) { fx.ring(e.pos.clone().setY(0.2), 0xffb070, 36, 8, 0.5, 0.7); rig.shake = 1.4; sound.play("boom"); if (dist < 6.2) hurtPlayer(K.dmg); for (let k = -1; k <= 1; k++) { const a = e.face + k * 0.3, o = V(e.pos.x, 1.6, e.pos.z), m = glowMesh(new THREE.SphereGeometry(0.22, 8, 6), 0xff7a3a, 3.5); m.position.copy(o); scene.add(m); bolts.push({ m, v: V(Math.sin(a) * 22, 0, Math.cos(a) * 22), t: 3, dmg: 9 }); } } } }
         if (dist < K.melee && e.cd <= 0 && !S.over && !K.boss) { e.cd = K.cd; hurtPlayer(K.dmg); fx.burst(V(P.pos.x, 1.2, P.pos.z), 0xff6a2a, 8, 3, 0.3, 0.4, 3); }
       }
       const sp = K.speed * (e.st > 0 ? 0 : 1); e.pos.x += mx * sp * dt; e.pos.z += mz * sp * dt;
@@ -154,6 +154,8 @@ export function createCombat(rig, ctx = {}) {
       if (!S.over && alive() === 0 && S.wave >= 0) { if (S.wave >= WAVES.length - 1) { S.msg = "Plaza secured"; S.msgT = 3; end(true); } else { S.between += dt; if (S.between > 3.2) { S.between = 0; startWave(S.wave + 1); } else if (S.between < 0.05) { S.msg = "Wave cleared. Reload and get ready."; S.msgT = 2.6; P.hp = Math.min(P.max, P.hp + 25); P.mag = MAG; P.reload = 0; } } }
     },
     snapshot() { const boss = enemies.find((e) => e.K.boss && !e.dead); return { hp: Math.round(P.hp), max: P.max, mag: P.mag, mags: MAG, reload: P.reload > 0 ? 1 - P.reload / RELOAD : 0, wave: S.wave + 1, waves: WAVES.length, left: alive(), kills: S.kills, score: S.score, msg: S.msgT > 0 ? S.msg : "", hurt: S.hurt, hit: S.hit, boss: boss ? { hp: boss.hp, max: boss.max } : null, dodge: P.dodgeCd, over: S.over, won: S.won, aim: !!mouse.right }; },
+    debug() { return { P, enemies, S }; },
+    qaWave(i) { for (const e of enemies) scene.remove(e.g); enemies.length = 0; S.between = 0; startWave(i); },
     dispose() { S.ended = true; },
   };
 }
