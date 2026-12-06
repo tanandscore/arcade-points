@@ -19,7 +19,7 @@ export default function BrowseView({ games, soon, tier = null, initial = {} }) {
   const [genre, setGenre] = useState(initial.genre || "");
   const [sort, setSort] = useState(SORTS.some(([k]) => k === initial.sort) ? initial.sort : "recommended");
 
-  const inTier = (g) => !tier || g.tier === tier;
+  const inTier = (g) => !tier || (tier === "retro" ? !!g.retro : g.tier === tier);
   const pool = useMemo(() => [...games.filter(inTier), ...soon.filter(inTier)], [games, soon, tier]); // eslint-disable-line react-hooks/exhaustive-deps
   const genres = useMemo(() => GENRES.filter((g) => pool.some((x) => x.genre === g.id)), [pool]);
 

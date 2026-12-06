@@ -24,7 +24,7 @@ export default function GameCard({ game: g, showTier = true, progress = null, no
       </div>
       <div className="mt-2.5 flex items-baseline justify-between gap-3">
         <h3 className="st-card-title">{g.name}</h3>
-        {g.tier === "free" && showTier && !soon && <span className="text-[12.5px] font-bold shrink-0" style={{ color: "#3ee6e0" }}>Free</span>}
+        {g.tier === "free" && showTier && !soon && <span className="text-[12.5px] font-bold shrink-0" style={{ color: g.retro ? "#e0a458" : "#3ee6e0" }}>{g.retro ? "Retro" : "Free"}</span>}
       </div>
       <p className="st-card-sub">{g.style || g.genre}</p>
       {note && <p className="mt-1 text-[12.5px] text-[#a99fd6]">{note}</p>}

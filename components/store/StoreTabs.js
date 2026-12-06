@@ -9,6 +9,7 @@ export default function StoreTabs({ active = "featured", home = "/" }) {
   const tabs = [
     { id: "featured", label: "Featured", href: home },
     { id: "free", label: TIERS.free.name, href: "/games?tier=free", color: TIERS.free.color },
+    { id: "retro", label: "Retro", href: "/games?tier=retro", color: "#e0a458" },
     { id: "power", label: TIERS.power.name, href: "/games?tier=power", color: TIERS.power.color },
     { id: "legend", label: TIERS.legend.name, href: "/games?tier=legend", color: TIERS.legend.color },
     { id: "all", label: "Browse all", href: "/games" },

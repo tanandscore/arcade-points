@@ -94,9 +94,19 @@ function Band({ children, color = "#3ee6e0" }) {
   );
 }
 
+function RetroShelf({ games }) {
+  const live = games.filter((g) => g.retro);
+  if (!live.length) return null;
+  return (
+    <Shelf id="retro" title={<span className="inline-flex items-center gap-2.5"><i className="w-2.5 h-2.5 rounded-full" style={{ background: "#e0a458", boxShadow: "0 0 12px #e0a458" }} aria-hidden />Retro</span>} note="Our first bigger games, now free for everyone." href="/games?tier=retro" hrefLabel="See all" cols={4}>
+      {live.slice(0, 4).map((g) => <GameCard key={g.slug} game={g} showTier={false} priority={false} />)}
+    </Shelf>
+  );
+}
+
 function TierShelf({ tier, games, soon, viewer }) {
   const t = TIERS[tier];
-  const live = games.filter((g) => g.tier === tier);
+  const live = games.filter((g) => g.tier === tier && !(tier === "free" && g.retro));
   const upcoming = soon.filter((g) => g.tier === tier);
   if (!live.length && !upcoming.length) return null;
   const cards = [...live, ...upcoming].slice(0, 4);
@@ -234,6 +244,7 @@ export default function StoreHome({ games, soon, viewer = null, recent = [], cha
 
         <TierShelf tier="legend" games={games} soon={soon} viewer={viewer} />
         <TierShelf tier="free" games={games} soon={soon} viewer={viewer} />
+        <RetroShelf games={games} />
         <TierShelf tier="power" games={games} soon={soon} viewer={viewer} />
 
         {(showPasses || board.length > 0) && (

@@ -11,7 +11,7 @@ import { CheckIcon } from "@/components/store/Icons";
 const SHOWCASE = [
   ["kikoleap", "Kiko Leap", "Free"],
   ["fluffapult", "Fluffapult", "Free"],
-  ["skylinesiege", "Skyline Siege", "Power Pass"],
+  ["skylinesiege", "Skyline Siege", "Retro"],
 ];
 
 function Showcase() {

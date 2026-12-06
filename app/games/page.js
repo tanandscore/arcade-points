@@ -11,17 +11,19 @@ export const metadata = {
   alternates: { canonical: "/games" },
 };
 
-const TIER_IDS = ["free", "power", "legend"];
+const TIER_IDS = ["free", "power", "legend", "retro"];
 
 // The whole catalogue in one place. Public: nobody needs an account to look around.
 export default async function BrowsePage({ searchParams }) {
   const sp = await searchParams;
   const tier = TIER_IDS.includes(sp?.tier) ? sp.tier : null;
   const [v, games, soon] = await Promise.all([getViewer(), getGames(), getComingSoon()]);
-  const t = tier ? TIERS[tier] : null;
-  const heading = t ? (tier === "free" ? "Free games" : `${t.name} games`) : "All games";
+  const t = tier === "retro" ? { name: "Retro", color: "#e0a458" } : tier ? TIERS[tier] : null;
+  const heading = t ? (tier === "free" ? "Free games" : tier === "retro" ? "Retro games" : `${t.name} games`) : "All games";
   const blurb = t
-    ? tier === "free"
+    ? tier === "retro"
+      ? "Our first bigger games, now free for everyone: action, shooters, fighters, RPGs and more. No card, no catch."
+      : tier === "free"
       ? "Play right away. No card, no catch. Each one has levels, stars and a leaderboard."
       : tier === "power"
       ? "Bigger, deeper games with bosses and many levels. Power Pass also includes every Free game."
@@ -52,5 +54,5 @@ export default async function BrowsePage({ searchParams }) {
 const str = (v) => (typeof v === "string" ? v.slice(0, 60) : "");
 // only what a card needs, so the page does not ship every game's long text to the browser
 function lite(g) {
-  return { slug: g.slug, name: g.name, icon: g.icon, genre: g.genre, style: g.style, tier: g.tier, tierName: g.tierName, status: g.status, isNew: g.isNew, added: g.added, order: g.order, accentColor: g.accentColor, tagline: g.tagline, tags: g.tags, capsule: g.capsule, free: g.free, underMaintenance: g.underMaintenance };
+  return { slug: g.slug, name: g.name, icon: g.icon, genre: g.genre, style: g.style, tier: g.tier, retro: g.retro, tierName: g.tierName, status: g.status, isNew: g.isNew, added: g.added, order: g.order, accentColor: g.accentColor, tagline: g.tagline, tags: g.tags, capsule: g.capsule, free: g.free, underMaintenance: g.underMaintenance };
 }
