@@ -46,6 +46,7 @@ export const GAME_COMPONENTS = {
   syndicate: dynamic(() => import("@/syndicate/Syndicate"), { ssr: false, loading: GameLoadingInline }),
   cinderline: dynamic(() => import("@/cinderline/Cinderline"), { ssr: false, loading: GameLoadingInline }),
   nightrun: dynamic(() => import("@/nightrun/Nightrun"), { ssr: false, loading: GameLoadingInline }),
+  ardenfall: dynamic(() => import("@/ardenfall/Ardenfall"), { ssr: false, loading: GameLoadingInline }),
   valoria: dynamic(() => import("@/valoria/Valoria"), { ssr: false, loading: GameLoadingInline }),
   starbreak: dynamic(() => import("@/starbreak/Starbreak"), { ssr: false, loading: GameLoadingInline }),
   skyguard: dynamic(() => import("@/skyguard/Skyguard"), { ssr: false, loading: GameLoadingInline }),

@@ -36,6 +36,8 @@ const PROPS = [
   ["Maple trees pack, lowpoly, game ready, LODs (CC BY 4.0)", "LOLIPOP (sketchfab.com/lolipop_1707)", "The maple forest around the castle in Spellwright"],
 ];
 const GAME_ART = [
+  ["Bat Attack (CC BY 4.0)", "LostBoyz2078 (sketchfab.com)", "Ardenfall: the cave bats"],
+  ["Ancient Beast Lava (CC BY 4.0)", "Vasian-Digital3D (sketchfab.com)", "Ardenfall: the Emberjaw boss"],
   ["Dark Samurai Shadow Warrior (CC BY 4.0)", "Pigcraft (sketchfab.com/s8819296)", "Olympus: the ronin"],
   ["AURENCAST // The Ivory Oathkeeper (CC BY 4.0)", "Atahan3D", "Skyguard: the guardian you play"],
   ["Ash-Grey Cultist - Ritual Mask & Chains (CC BY 4.0)", "Pigcraft", "Skyguard: the street gang; Spellwright: imps and shades"],
