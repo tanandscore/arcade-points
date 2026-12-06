@@ -108,7 +108,7 @@ export class Game {
       if (k === "KeyE") this.interact(); else if (k === "Space") this.doRoll(); else if (k === "KeyJ") this.doAttack(); else if (k === "KeyQ" || k === "Tab" || k === "KeyZ") this.toggleLock(); else if (k === "KeyF") this.fireArrow(); else if (k === "KeyC") { if (this.save.items.chime) { this.songUI = 6; this.songBuf = []; } else this.toast("You need the Chime first"); } else if (k === "KeyH") this.usePotion(); else if (k === "KeyP") this.doSave();
     };
     const ku = (e) => { this.keys[e.code] = false; };
-    const md = (e) => { if (!this.ready || this.mode !== "play" || this.paused) return; this.audio.start(); if (document.pointerLockElement !== dom) { try { dom.requestPointerLock && dom.requestPointerLock(); } catch {} } if (this.dialogue) { this.advanceDialogue(); return; } if (this.songUI) return; if (e.button === 0) this.doAttack(); if (e.button === 1) { e.preventDefault(); this.toggleLock(); } if (e.button === 2) this.keys.Block = true; };
+    const md = (e) => { if (!this.ready || this.mode !== "play" || this.paused) return; this.audio.start(); if (document.pointerLockElement !== dom) { try { dom.requestPointerLock && dom.requestPointerLock(); } catch {} if (!this.dialogue && !this.songUI) return; } if (this.dialogue) { this.advanceDialogue(); return; } if (this.songUI) return; if (e.button === 0) this.doAttack(); if (e.button === 1) { e.preventDefault(); this.toggleLock(); } if (e.button === 2) this.keys.Block = true; };
     const mu = (e) => { if (e.button === 2) this.keys.Block = false; };
     const mm = (e) => { if (this.mode !== "play" || this.paused || document.pointerLockElement !== dom) return; this.camYaw -= e.movementX * 0.0032 * this.sens; this.camPitch = clamp(this.camPitch + e.movementY * 0.0026 * this.sens, -0.5, 1.1); };
     const cm = (e) => e.preventDefault(); const bl = () => { this.keys = {}; };
@@ -174,7 +174,7 @@ export class Game {
   enterDungeon() { this.where = "dungeon"; const d = this.dun; this.P.x = d.exit.x; this.P.z = d.exit.z - 2; this.P.y = 0; this.P.yaw = Math.PI; this.camYaw = Math.PI; this.lock = null; this.audio.music("dungeon"); this.save.q = Math.max(this.save.q, QUEST.DUNGEON); this.toast("Hollow Root Temple"); this.doSave(false); }
   leaveDungeon() { this.where = "world"; const t = this.ow.temple; this.P.x = t.x; this.P.z = t.z - 6; this.P.y = heightAt(t.x, t.z - 6); this.P.yaw = 0; this.camYaw = 0; this.lock = null; this.audio.music("world"); this.doSave(false); }
   // ---- update ------------------------------------------------------------------------------------------------------------
-  moveVec() { const k = this.keys; const ax = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0), az = (k.KeyW ? 1 : 0) - (k.KeyS ? 1 : 0); if (!ax && !az) return [0, 0]; const f = fwd(this.camYaw), r = [f[1], -f[0]]; let x = f[0] * az + r[0] * ax, z = f[1] * az + r[1] * ax; const m = Math.hypot(x, z); return [x / m, z / m]; }
+  moveVec() { const k = this.keys; const ax = (k.KeyD ? 1 : 0) - (k.KeyA ? 1 : 0), az = (k.KeyW ? 1 : 0) - (k.KeyS ? 1 : 0); if (!ax && !az) return [0, 0]; const f = fwd(this.camYaw), r = [-f[1], f[0]]; let x = f[0] * az + r[0] * ax, z = f[1] * az + r[1] * ax; const m = Math.hypot(x, z); return [x / m, z / m]; }
   groundAt(x, z) { return this.where === "world" ? Math.max(heightAt(x, z), WATER_Y - 1.2) : 0; }
   hurtPlayer(dmg, fx, fz, src) {
     const P = this.P, s = this.save; if (P.dead || P.inv > 0) return; const f = fwd(P.yaw); const fromFront = (fx - P.x) * f[0] + (fz - P.z) * f[1] > 0;
@@ -209,9 +209,17 @@ export class Game {
     if (this.lock && (this.lock.dead || Math.hypot(this.lock.x - P.x, this.lock.z - P.z) > 28 || (this.lock.dun ? this.where !== "dungeon" : this.where !== "world" && this.lock.kind !== "boss"))) this.lock = null;
     let [mx, mz] = this.moveVec(); let spd = 0; const runS = 5.6;
     if (P.stun > 0) { mx = mz = 0; P.x += (P.kx || 0) * dt; P.z += (P.kz || 0) * dt; P.kx *= 0.9; P.kz *= 0.9; }
+    if (P.roll >= 0 || P.atk >= 0 || P.stun > 0) { P.vx = (P.vx || 0) * 0.85; P.vz = (P.vz || 0) * 0.85; }
     if (P.roll >= 0) { P.roll += dt / 0.55; P.x += P.rx * 9.5 * dt; P.z += P.rz * 9.5 * dt; spd = 1.3; if (P.roll >= 1) { P.roll = -1; } P.yaw = Math.atan2(P.rx, P.rz); }
     else if (P.atk >= 0) { P.atk += dt / 0.42; const f = fwd(P.yaw); if (P.atk < 0.4) { P.x += f[0] * 1.2 * dt; P.z += f[1] * 1.2 * dt; } if (P.atk > 0.28 && !P.hitDone) { P.hitDone = true; this.swordHit(); } if (P.atk >= 1) { P.atk = -1; P.comboT = 0.5; if (P.queued) this.startAtk(); } }
-    else { const sp = P.block ? runS * 0.45 : runS; if (mx || mz) { P.x += mx * sp * dt; P.z += mz * sp * dt; spd = P.block ? 0.5 : 1; if (!this.lock && !P.block) { const ty = Math.atan2(mx, mz); P.yaw += wrap(ty - P.yaw) * Math.min(1, dt * 14); } } if (this.lock) { const ty = Math.atan2(this.lock.x - P.x, this.lock.z - P.z); P.yaw += wrap(ty - P.yaw) * Math.min(1, dt * 12); } else if (P.block && !(mx || mz)) { } if (!this.lock && P.block) { P.yaw += wrap(this.camYaw - P.yaw) * Math.min(1, dt * 10); } }
+    else {
+      // natural walking: the body speeds up and slows down, turns at a human rate, and the feet follow the real speed
+      const top = P.block ? 2.3 : 4.7; const tvx = mx * top, tvz = mz * top; const acc = (mx || mz) ? 13 : 20; P.vx = P.vx || 0; P.vz = P.vz || 0;
+      const dvx = tvx - P.vx, dvz = tvz - P.vz, dl = Math.hypot(dvx, dvz), step = acc * dt; if (dl > step) { P.vx += dvx / dl * step; P.vz += dvz / dl * step; } else { P.vx = tvx; P.vz = tvz; }
+      const sp2 = Math.hypot(P.vx, P.vz);
+      if (sp2 > 0.05) { let k2 = 1; if (!this.lock && !P.block) { const ty = Math.atan2(P.vx, P.vz), df = wrap(ty - P.yaw); k2 = Math.max(0.35, 1 - Math.abs(df) / 3.2); const mt = 8 * dt; P.yaw += Math.max(-mt, Math.min(mt, df)); } P.x += P.vx * k2 * dt; P.z += P.vz * k2 * dt; spd = (sp2 * k2) / 4.7; }
+      if (this.lock) { const ty = Math.atan2(this.lock.x - P.x, this.lock.z - P.z); P.yaw += wrap(ty - P.yaw) * Math.min(1, dt * 9); } if (!this.lock && P.block) { P.yaw += wrap(this.camYaw - P.yaw) * Math.min(1, dt * 8); }
+    }
     const [nx, nz] = this.walls.push(P.x, P.z, 0.45); P.x = nx; P.z = nz;
     if (this.where === "world") { const lim = R * 1.05; const d = Math.hypot(P.x, P.z); if (d > lim) { P.x *= lim / d; P.z *= lim / d; } if (P.x - this.ow.templeDoor.x0 > -99 && !this.gateOpen && Math.abs(P.x) < 4 && P.z < this.ow.templeDoor.z1 + 0.4 && P.z > this.ow.templeDoor.z0 - 0.4) P.z = this.ow.templeDoor.z1 + 0.5; }
     else { const r = this.dun.rooms; const xl = DUN.x - 12.5, xr = DUN.x + 12.5; P.x = clamp(P.x, xl, xr); P.z = clamp(P.z, r[3].z0 + 0.8, r[0].z1 - 0.8); }
