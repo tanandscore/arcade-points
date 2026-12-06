@@ -3,6 +3,9 @@
 import { TAU, clamp, lerp, shade, rgba } from "../../core/util";
 import { circle, ellipse, fillRR, rr, poly, line, capsule, glow, text, star, heart, lin, rad, shadowBlob, OUT, FONT_DISPLAY, FONT_PIXEL, FONT_BODY } from "../../core/draw";
 import { ENEMY } from "./defs";
+import { realSheet, frameOf, drawReal } from "../../core/realsprite";
+import { SIEGE_SPRITES } from "./spritemeta";
+const SH = (k) => realSheet("siege", k, SIEGE_SPRITES[k]); // real 3D-rendered people; the sticker-style bodies below are only the loading fallback
 
 const SK = "#ffcf9e", SK2 = "#e8a574";
 export const PAL = {
@@ -37,6 +40,9 @@ export function drawHero(g, H, t, weapon) {
   if (H.inv > 0 && !H.dead && Math.floor(t * 22) % 2 === 0) g.globalAlpha = 0.45;
   if (H.rage > 0) glow(g, 0, -30, 54, "#ff3e5e", 0.5 + 0.2 * Math.sin(t * 12));
   const hipY = crouch ? -17 : -26, torsoY = crouch ? -29 : -40, headY = crouch ? -45 : -59, bob = !air && moving ? Math.abs(Math.sin(run * 2)) * 2 : 0;
+  const R = SH("hero").ok;
+  if (R) { const sh = SH("hero"), an = air ? (H.vy < 0 ? "jump" : "fall") : moving ? "run" : "idle", fr = frameOf(sh.meta, an, an === "run" ? run / TAU : t, an === "run" ? 8 : 2.2, true); drawReal(g, sh, fr, 0, 0, 80, { face: 1, sy: crouch ? 0.78 : 1, flash: H.flashHit > 0 ? 0.6 : 0, glow: { color: "rgba(255,226,180,.6)", r: 58, a: 0.55 } }); }
+  else {
   // legs
   const leg = (ph, back) => {
     let fx, fy, kx;
@@ -66,12 +72,13 @@ export function drawHero(g, H, t, weapon) {
   circle(g, hx + 5, hy2 + 1.5, 3.2, "#fff", OUT, 1.5); circle(g, hx + 6.2, hy2 + 1.7, 1.5, "#1a1030");
   g.strokeStyle = OUT; g.lineWidth = 1.8; g.beginPath(); g.moveTo(hx + 1, hy2 + 7); g.quadraticCurveTo(hx + 6, hy2 + 10, hx + 10, hy2 + 6); g.stroke();
   leg(run, false);
+  }
   // arm + gun, rotated to the aim direction
   const ang = H.aimRel || 0, sx = 4, sy = torsoY - 7 + bob;
   g.save(); g.translate(sx, sy); g.rotate(ang);
   const recoil = (H.kick || 0) * -3;
-  capsule(g, 0, 0, 14 + recoil, 0, 8, P.coat, OUT, 2.2);
-  g.save(); g.translate(14 + recoil, 0); drawGun(g, weapon, H.flashT); circle(g, 0, 0, 5, SK, OUT, 2); g.restore();
+  if (!R) capsule(g, 0, 0, 14 + recoil, 0, 8, P.coat, OUT, 2.2);
+  g.save(); g.translate(14 + recoil, 0); drawGun(g, weapon, H.flashT); if (!R) circle(g, 0, 0, 5, SK, OUT, 2); g.restore();
   if (H.flashT > 0) { const L = (GUN_LEN[weapon] || 26) + 14 + recoil; g.save(); g.translate(L, 0); g.globalCompositeOperation = "lighter"; glow(g, 0, 0, 30, "#ffd27a", 0.9); poly(g, [[0, 0], [14, -5], [24, 0], [14, 5]], "#fff3c2", null); g.restore(); }
   g.restore();
   g.restore();
@@ -83,11 +90,14 @@ function trooper(g, e, t, pal, o = {}) {
   g.save(); g.translate(e.x, e.y); g.scale(e.face * scale, scale);
   const hurt = e.flash > 0;
   const ci = (c) => (hurt ? "#ffffff" : c);
+  const key = pal === PAL.grunt ? "grunt" : pal === PAL.brute ? "brute" : pal === PAL.sniper ? "sniper" : "jet", R = SH(key).ok;
+  if (R) { const sh = SH(key), air = !!e.air || (o.jet && e.y < (e.baseY ?? 1e9) - 4), an = moving ? "run" : "idle", fr = frameOf(sh.meta, an, an === "run" ? run / TAU : t, an === "run" ? 8 : 2.2, true); g.save(); g.scale(1 / (e.face * scale), 1 / scale); drawReal(g, sh, fr, 0, 0, 80 * scale * (key === "brute" ? 1.0 : 1), { face: e.face, flash: hurt ? 0.85 : 0, glow: { color: "rgba(255,110,150,.5)", r: 52 * scale, a: 0.45 } }); g.restore(); }
   if (o.jet) {
-    g.save(); g.translate(-13, -38); fillRR(g, -7, -12, 14, 26, 5, "#6f7aa8", OUT, 2); g.restore();
+    if (!R) { g.save(); g.translate(-13, -38); fillRR(g, -7, -12, 14, 26, 5, "#6f7aa8", OUT, 2); g.restore(); }
     const fl = 14 + Math.random() * 10; g.save(); g.globalCompositeOperation = "lighter"; poly(g, [[-18, -22], [-12, -22], [-15, -22 + fl * 1.4]], "#ffb703", null); poly(g, [[-16.5, -22], [-13.5, -22], [-15, -22 + fl]], "#fff6c4", null); g.restore();
   }
   // legs
+  if (!R) {
   for (let i = 0; i < 2; i++) {
     const ph = run + (i ? Math.PI : 0), fx = moving ? Math.sin(ph) * 11 : i ? 5 : -5, fy = moving ? -Math.max(0, Math.cos(ph)) * 6 : 0;
     capsule(g, 0, -24, fx * 0.6, -12, 9, ci(pal.pants), OUT, 2.2); capsule(g, fx * 0.6, -12, fx, fy - 3, 8.5, ci(pal.pants), OUT, 2.2); fillRR(g, fx - 5, fy - 6, 14, 7, 3.5, "#191a3a", OUT, 2);
@@ -101,9 +111,10 @@ function trooper(g, e, t, pal, o = {}) {
   g.save(); g.beginPath(); g.arc(2, -62 + hb, 12.5, 0, TAU); g.clip(); g.fillStyle = ci(pal.armor2); g.fillRect(-12, -62 + hb, 30, 20); g.restore();
   fillRR(g, 3, -66 + hb, 13, 8, 4, hurt ? "#fff" : pal.visor, OUT, 2); g.save(); g.globalCompositeOperation = "lighter"; glow(g, 10, -62 + hb, 16, pal.visor, 0.35); g.restore();
   if (o.hood) { poly(g, [[-12, -62], [-4, -78], [10, -70], [14, -60]], ci(pal.armor2), OUT, 2); }
+  }
   // arm + weapon
   g.save(); g.translate(4, -44); g.rotate(ang);
-  capsule(g, 0, 0, 12, 0, 8, ci(pal.armor), OUT, 2.2);
+  if (!R) capsule(g, 0, 0, 12, 0, 8, ci(pal.armor), OUT, 2.2);
   g.save(); g.translate(12, 0);
   if (o.sniper) { drawGun(g, "shotgun"); g.fillStyle = "#222"; g.fillRect(18, -6, 12, 3); }
   else if (o.club) { capsule(g, 0, 0, 22, -8, 6, "#8f95b8", OUT, 2); }
@@ -239,6 +250,9 @@ export function drawCitizen(g, c, t) {
   g.save(); g.translate(c.x, c.y); const wave = Math.sin(t * 8 + c.ph);
   if (c.saved) { g.globalAlpha = clamp(1 - c.savedT / 1.2, 0, 1); g.translate(c.savedT * 50 * c.dir, 0); }
   const run = c.saved ? t * 16 : 0;
+  const CR = SH("citizen").ok;
+  if (CR) { const sh = SH("citizen"), an = c.saved ? "run" : "idle", fr = frameOf(sh.meta, an, an === "run" ? run / TAU : t, an === "run" ? 8 : 2.2, true); drawReal(g, sh, fr, 0, 0, 70, { face: c.saved ? (c.dir || 1) : 1, glow: { color: "rgba(120,255,180,.55)", r: 48, a: 0.5 } }); }
+  else {
   for (let i = 0; i < 2; i++) { const fx = c.saved ? Math.sin(run + i * Math.PI) * 8 : i ? 4 : -4; capsule(g, i ? 3 : -3, -20, fx, 0, 7, "#3a4a8a", OUT, 2); }
   fillRR(g, -12, -46, 24, 28, 9, "#54d08c", OUT, 2.4); g.fillStyle = "rgba(255,255,255,.3)"; g.fillRect(-9, -44, 5, 22);
   circle(g, 0, -58, 11, SK, OUT, 2.4); g.fillStyle = "#6a3a1a"; g.beginPath(); g.arc(0, -61, 11.5, Math.PI, 0); g.fill(); g.lineWidth = 2; g.strokeStyle = OUT; g.stroke();
@@ -246,6 +260,7 @@ export function drawCitizen(g, c, t) {
   g.strokeStyle = OUT; g.lineWidth = 1.8; g.beginPath(); g.arc(0, -52, 4, 0.2, Math.PI - 0.2); g.stroke();
   capsule(g, 9, -42, 19, -62 - wave * 6, 6, "#54d08c", OUT, 2); circle(g, 19, -64 - wave * 6, 4, SK, OUT, 1.6);
   capsule(g, -9, -42, -19, -56 + wave * 4, 6, "#54d08c", OUT, 2);
+  }
   if (!c.saved) { g.save(); g.translate(0, -88 + Math.sin(t * 4 + c.ph) * 3); poly(g, [[0, 0], [-7, -10], [7, -10]], "#ffe27a", OUT, 2); g.restore(); text(g, "HELP!", 0, -96 + Math.sin(t * 4 + c.ph) * 3 - 10, { size: 11, color: "#fff", align: "center", stroke: OUT, strokeW: 3, weight: 800 }); }
   g.restore();
 }
