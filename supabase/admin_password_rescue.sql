@@ -6,8 +6,9 @@
 -- ============================================================
 do $$
 declare
-  v_email text := 'rupamsarmah.duiet@gmail.com';  -- <<< your account email
-  v_pass  text := 'ChangeMe-2026!';               -- <<< the new password you want (min 8 characters)
+  v_email text := 'YOUR-EMAIL-HERE';     -- <<< your account email
+  v_pass  text := 'YOUR-NEW-PASSWORD';   -- <<< the new password you want (min 8 characters)
+  -- Never commit this file with real values filled in: the repository is public.
   v_id uuid;
 begin
   select id into v_id from auth.users where lower(email) = lower(v_email);
