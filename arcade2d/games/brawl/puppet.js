@@ -3,6 +3,8 @@
 import { clamp, lerp, shade, TAU } from "../../core/util";
 import { capsule, ellipse, circle, OUT } from "../../core/draw";
 import { FLOOR } from "./roster";
+import { realSheet, frameOf, drawReal, realShadow } from "../../core/realsprite";
+import { BRAWL_SPRITES } from "./spritemeta";
 
 const GUARD = { lean: 0.08, hip: 88, hF: [42, 128], hB: [26, 114], fF: [30, 0], fB: [-24, 0] };
 const E = {
@@ -52,6 +54,27 @@ export function poseFor(f, t, state) {
   P.hip = P.hip ?? 88; return P;
 }
 
+
+// ---- real 3D-rendered fighters (public/sprites/brawl/<id>.webp). The puppet below is only a fallback while the images load. ----
+const HEAVY = { straight: 1, hkick: 1, upper: 1, grab: 1, low: 1 };
+function drawFighterReal(g, f, t) {
+  const D = f.def, sh = realSheet("brawl", D.id, BRAWL_SPRITES[D.id]); if (!sh.ok) return false;
+  const m = sh.meta, st = f.st; let anim = "idle", fr, sy = 1, dx = 0, rot = 0;
+  if (st === "atk" && f.mv) {
+    const mv = f.mv, tot = mv.sf + mv.af + mv.rf, k = Math.min(0.999, Math.max(0, f.t / tot)); anim = mv.proj || mv.pose === "shoot" || mv.teleport ? "cast" : HEAVY[mv.pose] ? "pound" : "attack";
+    const a = m.anims[anim]; fr = a.start + Math.min(a.n - 1, Math.floor(k * a.n * 1.35)); dx = Math.sin(k * Math.PI) * (HEAVY[mv.pose] ? 22 : 12); if (f.crouch || mv.crouch) sy = 0.78; if (mv.air) dx *= 0.5;
+  } else if (st === "hit" || st === "launched" || st === "block") { anim = "hurt"; fr = m.anims.hurt.start; if (st === "block") { anim = "idle"; fr = m.anims.idle.start; sy = 0.9; dx = -6; } }
+  else if (st === "down" || st === "ko") { anim = "hurt"; fr = m.anims.hurt.start; }
+  else if (st === "jump" || f.h > 4) { anim = "jump"; fr = m.anims.jump.start; }
+  else if (st === "crouch") { anim = "idle"; fr = frameOf(m, "idle", t, 2.2, true); sy = 0.78; }
+  else if (st === "walk") fr = frameOf(m, "walk", t, 10, true);
+  else if (f.winPose || st === "intro") { fr = frameOf(m, "cast", t, 3, true); }
+  else fr = frameOf(m, "idle", t, 2.2, true);
+  realShadow(g, 0, 2, 46, 0.3);
+  drawReal(g, sh, fr, dx, 0, 205, { face: 1, sy, rot, glow: st === "block" ? { color: "rgba(120,200,255,.5)", r: 80, a: 0.6 } : null });
+  return true;
+}
+
 export function drawFighter(g, f, t, state, preview) {
   const D = f.def, L = D.look, s = D.scale;
   if (f.st === "atk" && f.mv && f.mv.teleport && f.t < f.mv.sf) { g.save(); g.globalAlpha = 0.25; }
@@ -61,6 +84,7 @@ export function drawFighter(g, f, t, state, preview) {
   if (f.flash > 0 && f.flash % 2 === 0) { try { g.filter = "brightness(2.2)"; } catch {} }
   if (f.st === "launched" || f.st === "ko" && f.h > 0) { const k = clamp(f.vh / 12, -1, 1); g.translate(0, -80); g.rotate(-1.15 - k * 0.5 * -1 * 0 + (f.t * 0.12)); g.translate(0, 80); }
   else if (f.st === "down" || f.st === "ko") { g.translate(-30, -16); g.rotate(-Math.PI / 2 + 0.12); g.translate(0, 0); }
+  if (drawFighterReal(g, f, t)) { try { g.filter = "none"; } catch {} g.restore(); return; }
   const p = (f.st === "down" || f.st === "ko") ? { lean: 0, hip: 88, hF: [30, 110], hB: [10, 100], fF: [24, 0], fB: [-20, 0] } : poseFor(f, t, state);
   if (p.rot) { g.translate(0, -p.hip); g.rotate(p.rot); g.translate(0, p.hip); }
   const hipX = f.st === "hit" ? -4 : 0, hipY = p.hip, T = 52, sh = [hipX + Math.sin(p.lean) * T, hipY + Math.cos(p.lean) * T];
