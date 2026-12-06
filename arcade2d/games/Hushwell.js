@@ -9,7 +9,7 @@ const touch = [
   { act: "left", label: "◀", x: 22, y: 420, d: 84 }, { act: "right", label: "▶", x: 124, y: 420, d: 84 }, { act: "down", label: "▼", x: 70, y: 340, d: 64 },
   { act: "jump", label: "JUMP", x: 834, y: 404, d: 104, fs: 18 },
 ];
-const CFG = { mode: "puzzle", relicName: "Spark", relicColor: "#8be9ff", coinName: "Scrap", coinColor: "#e8c46a", exitColor: "#ffe9a6", boxColor: "#8d6b47", kid: { body: "#d94a4a", accent: "#efd2b4", hair: "#2f2420" }, hideColor: "#2d4a36" };
+const CFG = { mode: "puzzle", relicName: "Spark", relicColor: "#8be9ff", coinName: "Scrap", coinColor: "#e8c46a", exitColor: "#ffe9a6", boxColor: "#8d6b47", kid: { real: "kidA", body: "#d94a4a", accent: "#efd2b4", hair: "#2f2420" }, hideColor: "#2d4a36" };
 
 const def = {
   get unlockAll() { return typeof window !== "undefined" && !!window.__QA_UNLOCK; },

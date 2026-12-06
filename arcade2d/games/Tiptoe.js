@@ -9,7 +9,7 @@ const touch = [
   { act: "left", label: "◀", x: 22, y: 420, d: 84 }, { act: "right", label: "▶", x: 124, y: 420, d: 84 }, { act: "down", label: "▼", x: 70, y: 340, d: 64 },
   { act: "jump", label: "JUMP", x: 834, y: 404, d: 104, fs: 18 },
 ];
-const CFG = { mode: "puzzle", relicName: "Button", relicColor: "#ffd23a", coinName: "Crumbs", coinColor: "#e8b46a", exitColor: "#fff1b0", boxColor: "#b07a3a", kid: { body: "#f2c230", accent: "#f3d3b0", hair: "#5a3a22" }, hideColor: "#3a5a32" };
+const CFG = { mode: "puzzle", relicName: "Button", relicColor: "#ffd23a", coinName: "Crumbs", coinColor: "#e8b46a", exitColor: "#fff1b0", boxColor: "#b07a3a", kid: { real: "kidB", body: "#f2c230", accent: "#f3d3b0", hair: "#5a3a22" }, hideColor: "#3a5a32" };
 const def = {
   get unlockAll() { return typeof window !== "undefined" && !!window.__QA_UNLOCK; },
   id: "tiptoe", story: STORIES.tiptoe, title: "Tiptoe", titleSize: 100, genreLabel: "Stealth escape · Free", accent: "#f2c230", music: "puzzle", touch,

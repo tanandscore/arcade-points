@@ -1,6 +1,8 @@
 // The shared "side-view adventure" engine used by the story-style platform games (puzzle escapes, jungle runs, stealth).
 // A level is a list of text rows (see LEGEND). A game only supplies levels + a look (cfg); this file does movement, boxes and
 // switches, patrolling hunters, crushers, chasers, lighting, checkpoints, scoring and drawing.
+import { realSheet, frameOf, drawReal, realShadow } from "./realsprite";
+import { SIDE_SPRITES } from "./sidemeta";
 import { clamp, lerp, sign, damp, TAU, hash2, rng, secondsLabel } from "./util";
 import { TileMap, moveBody, touchingHazard, bodiesOverlap, HERO_DEFAULT, heroControl } from "./platformer";
 import { Particles, Floaters, Camera, Juice } from "./fx";
@@ -432,6 +434,8 @@ export class SideSession {
     g.save(); g.translate(h.x, h.y); g.scale(h.dir, 1); const w = Math.sin(t * (h.st === "chase" ? 14 : 6)) * (h.vx ? 1 : 0);
     // vision cone
     if (h.st !== "search") { const R = (h.st === "chase" ? 7 : 7) * TS; g.save(); g.globalAlpha = h.st === "patrol" ? 0.1 : 0.2; const gr = g.createLinearGradient(0, 0, R, 0); gr.addColorStop(0, h.st === "patrol" ? "#ffe8a0" : "#ff6060"); gr.addColorStop(1, "rgba(255,200,100,0)"); g.fillStyle = gr; g.beginPath(); g.moveTo(10, -h.h * 0.8); g.lineTo(R, -h.h * 0.8 - 80); g.lineTo(R, -h.h * 0.8 + 90); g.closePath(); g.fill(); g.restore(); }
+    const gs = realSheet("side", "guard", SIDE_SPRITES.guard);
+    if (gs.ok) { g.restore(); const anim = h.st === "chase" ? "run" : h.vx ? "walk" : "idle"; drawReal(g, gs, frameOf(gs.meta, anim, t + h.ph, anim === "run" ? 12 : 6, true), h.x, h.y + 1, 92, { face: h.dir, glow: h.st === "chase" ? { color: "rgba(255,60,40,.5)", r: 70, a: 0.5 } : null }); return; }
     capsule(g, -7, -28, -7 + w * 5, -2, 9, "#1a1520", OUT, 2); capsule(g, 7, -28, 7 - w * 5, -2, 9, "#1a1520", OUT, 2);
     ellipse(g, 0, -48, 17, 26, "#27202c", OUT, 3); capsule(g, 8, -56, 26 + w * 3, -34, 8, "#27202c", OUT, 2.5);
     ellipse(g, 6, -74, 12, 12, "#d9cdb4", OUT, 2.5); g.fillStyle = h.st === "chase" ? "#ff4040" : "#222"; g.fillRect(8, -77, 5, 4);
@@ -476,7 +480,17 @@ export class SideSession {
 
 // ------------------------------------------------------------------------------------------------------------------------------------
 // The little hero. style comes from cfg.kid: { body, accent, hair, eye }
+const kidSheet = (cfg) => { const k = (cfg.kid && cfg.kid.real) || "kidA"; return realSheet("side", k, SIDE_SPRITES[k]); };
+function drawKidReal(g, H, t, cfg) {
+  const sh = kidSheet(cfg); if (!sh.ok) return false; const m = sh.meta, air = !H.onGround, moving = H.onGround && Math.abs(H.vx) > 30;
+  const anim = H.roll > 0 || H.hurt ? "hurt" : air ? (H.vy < 0 ? "jump" : "fall") : moving ? "run" : "idle";
+  const fr = frameOf(m, anim, anim === "run" ? H.runT / 3.1 : t, anim === "run" ? 10 : 2.2, true), sq = H.crouch ? 0.74 : 1, h = (H.h + 10) * sq;
+  realShadow(g, H.x, H.y, 14, 0.22);
+  drawReal(g, sh, fr, H.x, H.y + 1, h * 1.25, { face: H.face >= 0 ? 1 : -1, rot: H.roll > 0 ? H.runT * 5 : 0, glow: { color: "rgba(255,236,200,.55)", r: 46, a: 0.45 } });
+  return true;
+}
 export function drawKid(g, H, t, cfg) {
+  if (drawKidReal(g, H, t, cfg)) return;
   const K = cfg.kid || {}, body = K.body || "#d94a4a", accent = K.accent || "#f2d6b8", hair = K.hair || "#3a2a22";
   const moving = H.onGround && Math.abs(H.vx) > 30, sw = moving ? Math.sin(H.runT * 3) : 0, air = !H.onGround;
   const squash = H.crouch ? 0.72 : 1;
