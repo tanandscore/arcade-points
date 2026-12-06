@@ -8,11 +8,24 @@ const flame = (g, x, y, len, t, c1 = "#7fe9ff", c2 = "#ffffff") => {
   glow(g, x - 4, y, 16, c1, 0.4);
 };
 
+
+// Real 3D-rendered ships (from the Starbreak ship models), top-down, nose to the right. sc = logical px per source px.
+const SHIP_IMG = { player: 0.3, drone: 0.26, swooper: 0.27, gunner: 0.3, elite: 0.3, boss1: 0.3, boss2: 0.3, boss3: 0.3, boss4: 0.3 };
+const shipImgs = {};
+function shipImg(k) { let r = shipImgs[k]; if (!r) { r = shipImgs[k] = { ok: false, im: null }; if (typeof Image !== "undefined") { const im = new Image(); im.onload = () => { r.ok = true; }; im.src = `/sprites/starline/${k}.webp`; r.im = im; } } return r; }
+function drawRealShip(g, k, hit = false) {
+  const r = shipImg(k); if (!r.ok) return false; const sc = SHIP_IMG[k], w = r.im.width * sc, h = r.im.height * sc;
+  g.drawImage(r.im, -w / 2, -h / 2, w, h);
+  if (hit) { g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = 0.55; g.drawImage(r.im, -w / 2, -h / 2, w, h); g.restore(); }
+  return true;
+}
+
 export function drawShip(g, x, y, t, st = {}) {
   const { inv = 0, wl = 1, tilt = 0 } = st;
   if (inv > 0 && Math.floor(t * 20) % 2 === 0) g.globalAlpha = 0.45;
   g.save(); g.translate(x, y); g.rotate(tilt * 0.25);
   flame(g, -16, 0, 22 + wl * 2, t);
+  if (drawRealShip(g, "player")) { if (wl >= 4) { glow(g, 6, -10, 8, "#ffd34a", 0.6); glow(g, 6, 10, 8, "#ffd34a", 0.6); } g.restore(); g.globalAlpha = 1; return; }
   poly(g, [[-14, -4], [-24, -18], [-8, -10]], "#2f6fd6", OUT, 2); poly(g, [[-14, 4], [-24, 18], [-8, 10]], "#2f6fd6", OUT, 2);
   poly(g, [[-18, 0], [-6, -11], [14, -6], [26, 0], [14, 6], [-6, 11]], "#e8f2ff", OUT, 2.5);
   poly(g, [[-2, -11], [14, -6], [26, 0], [8, -1]], "#ffffff", null, 0);
@@ -25,6 +38,12 @@ export function drawShip(g, x, y, t, st = {}) {
 export function drawEnemy(g, type, x, y, r, t, st = {}) {
   const hit = st.hit > 0, id = st.id || 0, c = (col) => (hit ? shade(col, 0.55) : col);
   g.save(); g.translate(x, y);
+  const RK = { drone: "drone", swooper: "swooper", gunner: "gunner", elite: "elite", boss1: "boss1", boss2: "boss2", boss3: "boss3", boss4: "boss4" }[type];
+  if (RK) {
+    if (type === "drone") g.rotate(Math.sin(t * 4 + id) * 0.15); else if (type === "swooper") g.rotate((st.vy || 0) / 260); else if (type === "boss2") g.rotate(t * 0.4); else if (type === "boss4") g.rotate(Math.sin(t * 0.6) * 0.04);
+    if (type === "boss4" || type === "boss1" || type === "boss3") glow(g, 0, 0, 70, "#ff5a6e", 0.18);
+    if (drawRealShip(g, RK, hit)) { g.restore(); return; }
+  }
   if (type === "drone") {
     g.rotate(Math.sin(t * 4 + id) * 0.15);
     ellipse(g, 0, 0, 16, 11, c("#e0475a"), OUT, 2.4); ellipse(g, -2, -4, 10, 4, "rgba(255,255,255,.3)", null, 0);
