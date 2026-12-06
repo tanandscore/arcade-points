@@ -1,5 +1,7 @@
 // Lumen Trail — procedural pixel sprites, parallax scenes and the "HD-2D" finish (chunky pixels, then soft glow, depth blur and vignette).
 import { makeCanvas } from "../../core/draw";
+import { realSheet, frameOf } from "../../core/realsprite";
+import { LUMEN_SPRITES } from "./spritemeta";
 import { shade, mix, rgba, TAU, hash2, clamp } from "../../core/util";
 
 export const LW = 480, LH = 270; // the low-resolution canvas the world is drawn on (it is enlarged 2x with hard pixels)
@@ -10,7 +12,19 @@ const E = (g, x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x,
 const OUTL = "#1b1226";
 
 // ---- heroes (32 x 46) -----------------------------------------------------------------------------------------------------------------------
+// A frame of a real model, scaled to fit a small canvas (feet near the bottom, centred). Returns null until the picture has loaded.
+function realCanvas(key, anim, fi, W, Hh, figPx, rot = 0) {
+  const sh = realSheet("lumen", key, LUMEN_SPRITES[key]); if (!sh.ok) return null;
+  const id = `r|${key}|${anim}|${fi}|${W}|${Hh}|${figPx}|${rot}`; let c = CACHE.get(id); if (c) return c;
+  const m = sh.meta, a = m.anims[anim] || m.anims.idle, fr = a.start + (fi % a.n), k = figPx / m.figH, dw = m.cellW * k, dh = m.cellH * k;
+  c = makeCanvas(W, Hh); const g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  if (rot) { g.translate(W / 2, Hh - 4); g.rotate(rot); g.translate(-W / 2, -(Hh - 4)); }
+  g.drawImage(sh.img, fr * m.cellW, 0, m.cellW, m.cellH, W / 2 - dw / 2, Hh - 2 - m.footY * k, dw, dh); CACHE.set(id, c); return c;
+}
+const HERO_REAL = { aldric: "aldric", selene: "selene", mirelle: "mirelle", kestrel: "kestrel" };
 export function heroSprite(H, pose = "idle", f = 0) {
+  const rk = HERO_REAL[H.id];
+  if (rk) { const an = pose === "walk" ? "walk" : pose === "atk" ? (H.id === "selene" || H.id === "mirelle" ? "cast" : "attack") : pose === "ko" ? "hurt" : "idle"; const c = realCanvas(rk, an, f, 40, 48, 50, pose === "ko" ? -Math.PI / 2 + 0.1 : 0); if (c) return c; }
   return cv(`h|${H.id}|${pose}|${f}`, 40, 48, (g) => {
     const wk = pose === "walk" ? (f ? 2 : -2) : 0, bob = pose === "idle" ? f : 0, dead = pose === "ko";
     g.translate(4, 2);
@@ -48,8 +62,10 @@ function weaponDraw(g, H, atk, bob) {
 }
 
 // ---- enemies ----------------------------------------------------------------------------------------------------------------------------------------
+const FOE_REAL = { skeleton: ["skeleton", 1], goblin: ["goblin", 0.8], iceknight: ["iceknight", 1], ghoul: ["ghoul", 0.95], imp: ["imp", 0.78], golemlet: ["golemlet", 1], blackknight: ["blackknight", 1], warden: ["warden", 1], ashen: ["ashen", 1], hollowking: ["hollowking", 1] };
 export function enemySprite(id, def) {
   const big = !!def.big, W = big ? 120 : 56, H = big ? 110 : 52;
+  const rf = FOE_REAL[def.spr || id]; if (rf) { const c = realCanvas(rf[0], "idle", 0, W, H, (H - 2) * rf[1]); if (c) return c; }
   return cv(`e|${id}`, W, H, (g) => {
     const fx = SPR[def.spr || id] || SPR.slime; g.translate(W / 2, H - 2); fx(g);
   });
