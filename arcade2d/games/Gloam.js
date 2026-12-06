@@ -7,6 +7,8 @@ import { makeCanvas, text, fillRR, circle, ellipse, poly, capsule, glow, FONT_DI
 import { sfx as realSfx } from "../core/audio";
 import { clamp, lerp, damp, rng, TAU, shade, rgba, hash2, secondsLabel, sign } from "../core/util";
 import { heroPhysics, newHero, P } from "./gloam/physics";
+import { realSheet, frameOf, drawReal, realShadow } from "../core/realsprite";
+import { GLOAM_SPRITES } from "./gloam/spritemeta";
 import { buildWorld, THEMES, BOSSES, ABILITIES, BOSS_NEEDED, RW, RH, TS, COLS, ROWS } from "./gloam/world";
 
 const NOOP = new Proxy({}, { get: () => () => {} });
@@ -294,6 +296,15 @@ class GloamSession {
     if (H.inv > 0 && !H.dead && Math.floor(H.inv * 16) % 2 === 0) g.globalAlpha = 0.45;
     const moving = H.onGround && Math.abs(H.vx) > 30, sw = moving ? Math.sin(H.anim * 16) : 0, air = !H.onGround, f = H.face >= 0 ? 1 : -1;
     g.save(); g.translate(H.x, H.y); g.scale(f, 1); if (H.dash > 0) g.scale(1.25, 0.85);
+    const RS = realSheet("gloam", "hero", GLOAM_SPRITES.hero);
+    if (RS.ok) { // real 3D-rendered hero; the drawn cloak and gun below are only the loading fallback
+      g.restore(); g.save(); g.translate(H.x, H.y); if (H.dash > 0) g.scale(1.2, 0.88);
+      realShadow(g, 0, 0, 20, 0.3);
+      const an = H.inv > 0.9 ? "hurt" : air ? (H.vy < 0 ? "jump" : "fall") : moving ? "run" : "idle", fr = frameOf(RS.meta, an, an === "run" ? H.anim * 2.4 : H.anim, an === "run" ? 8 : 2.2, true);
+      drawReal(g, RS, fr, 0, 0, 64, { face: f, glow: { color: "rgba(159,252,255,.35)", r: 50, a: 0.5 } });
+      const rc = H.recoil > 0 ? -3 : 0; glow(g, f * (26 + rc), -30, 22, "#ffe9a8", 0.45);
+      g.restore(); g.globalAlpha = 1; return;
+    }
     const bob = moving ? Math.abs(sw) * 2 : Math.sin(H.anim * 3) * 1;
     capsule(g, -5, -14, -5 + (air ? 3 : sw * 7), -2, 7, "#2a3a5a", OUT, 2); capsule(g, 5, -14, 5 + (air ? -3 : -sw * 7), -2, 7, "#2a3a5a", OUT, 2);
     g.translate(0, -bob); const sl = H.wall ? 0 : (air ? (H.vy < 0 ? -6 : 6) : 0);
