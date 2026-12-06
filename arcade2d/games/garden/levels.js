@@ -32,7 +32,7 @@ export const WORLDS = [
       lvl("1-4", "Frost Bite", { seed: 14, dur: 100, first: 12, pool: [["grub", 5, 0], ["capped", 4, 0.1]], gap0: 6.5, gap1: 3.8, cards: ["pip", "dew", "bramble", "chili", "frost"], hint: "Frost Ferns slow the Gang down, which gives every Pod more time to shoot." }),
       lvl("1-5", "Patch Defender", { seed: 15, dur: 105, first: 12, pool: [["grub", 5, 0], ["capped", 4, 0.1]], gap0: 6, gap1: 3.4, flag: 9, cards: ALL, hint: "A big wave is coming at the end. Twin Pods fire two seeds at a time." }),
     ] },
-  { name: "Moonlit Garden", short: "Moon", theme: "forest", music: "spooky", blurb: "Night time: no sunlight, so Dewbloom is your only income. Hoppers leap over your first defender.",
+  { name: "Moonlit Garden", short: "Moon", theme: "night_forest", music: "spooky", blurb: "Night time: no sunlight, so Dewbloom is your only income. Hoppers leap over your first defender.",
     levels: [
       lvl("2-1", "Lights Out", { seed: 21, dur: 90, first: 16, sky: false, start: 150, pool: GC, gap0: 9, gap1: 6, cards: ALL, hint: "No sunlight at night. Plant Dewbloom early." }),
       lvl("2-2", "Hop Along", { seed: 22, dur: 95, first: 14, sky: false, start: 150, pool: [["grub", 4, 0], ["capped", 3, 0], ["hopper", 4, 0.1]], gap0: 7.5, gap1: 4.5, cards: ALL, hint: "Hoppers jump over the first defender they meet. Keep a Pod behind your wall." }),

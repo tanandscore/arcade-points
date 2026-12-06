@@ -300,6 +300,9 @@ export const REAL_BACKDROPS = {
   meadow: { layers: [["far", 0.06], ["mid", 0.2], ["near", 0.38]], below: "#3e5a2a" },
   volcano: { layers: [["far", 0.08], ["mid", 0.22], ["near", 0.4]], below: "#140a0a" },
   cave: { layers: [["far", 0.07], ["mid", 0.2], ["near", 0.38]], below: "#0e0b18" },
+  snow: { layers: [["far", 0.06], ["mid", 0.2], ["near", 0.38]], below: "#dfe8f6" },
+  desert: { layers: [["far", 0.06], ["mid", 0.2], ["near", 0.38]], below: "#d9b27c" },
+  forest: { layers: [["far", 0.06], ["mid", 0.2], ["near", 0.38]], below: "#2c4426" },
   sky: { layers: [["far", 0.05], ["mid", 0.18], ["near", 0.36]], below: "#d6dff0" },
 };
 const realImgs = {};
