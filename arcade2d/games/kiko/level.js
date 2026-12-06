@@ -5,15 +5,15 @@ import { CHUNKS, SPECIAL, BOSS_ARENAS } from "./chunks";
 
 export const TS = 48;
 export const WORLDS = [
-  { name: "Sunny Meadow", short: "Meadow", theme: "meadow", look: "meadow", music: "sunny", boss: "mole", blurb: "Rolling hills, friendly gloops and a grumpy mole king.", names: ["Hello, Hills", "Gloop Valley", "Bounce Lane", "Brick Ridge", "Meadow Rush", "King Mudge"] },
-  { name: "Crystal Caves", short: "Caves", theme: "cave", look: "cave", music: "cave", boss: "spider", blurb: "Glowing crystals, sharp spikes and swooping bats.", names: ["Glowworm Gap", "Spiky Tunnels", "Bat Belfry", "Crystal Climb", "Deep Dark Dash", "Weavett"] },
+  { name: "Sunny Meadow", short: "Meadow", theme: "meadow", look: "meadow", music: "sunny", boss: "mole", blurb: "Rolling hills, Ash Cult scouts and an iron-clad warden.", names: ["Hello, Hills", "Scout Valley", "Bounce Lane", "Brick Ridge", "Meadow Rush", "The Iron Warden"] },
+  { name: "Crystal Caves", short: "Caves", theme: "cave", look: "cave", music: "cave", boss: "spider", blurb: "Glowing crystals, sharp spikes and drifting cave lights.", names: ["Glowworm Gap", "Spiky Tunnels", "Lantern Belfry", "Crystal Climb", "Deep Dark Dash", "Weavett"] },
   { name: "Cloud Kingdom", short: "Clouds", theme: "sky", look: "sky", music: "sky", boss: "storm", blurb: "Hop between cloud islands. Don't look down!", names: ["Cloud Hop", "Windy Walk", "Storm Steps", "Spring Skies", "Sunset Sprint", "Nimbra"] },
-  { name: "Ember Peak", short: "Ember", theme: "volcano", look: "volcano", music: "fire", boss: "golem", blurb: "Lava, fire and the mighty Magma Golem.", names: ["Warm Welcome", "Lava Leap", "Crumbling Crossing", "Crusher Canyon", "Inferno Run", "Ignar"] },
+  { name: "Ember Peak", short: "Ember", theme: "volcano", look: "volcano", music: "fire", boss: "golem", blurb: "Lava, fire and the Ember Warlock.", names: ["Warm Welcome", "Lava Leap", "Crumbling Crossing", "Crusher Canyon", "Inferno Run", "Ignar"] },
 ];
-const BOSS_NAME = { mole: "King Mudge", spider: "Weavett the Weaver", storm: "Queen Nimbra", golem: "Ignar the Magma Golem" };
+const BOSS_NAME = { mole: "Mudge the Iron Warden", spider: "Weavett the Shade Witch", storm: "Queen Nimbra", golem: "Ignar the Ember Warlock" };
 const DESC = [
-  ["Learn to run and jump.", "Gloops love to wander.", "Springs launch you sky-high.", "Smash bricks and grab hearts.", "A long run with a few surprises."],
-  ["Watch your step in the dark.", "Spikes! Jump early.", "Bats hang from the ceiling.", "Shooters guard the path.", "The longest, darkest tunnel."],
+  ["Learn to run and jump.", "Ash Cult scouts patrol the hills.", "Springs launch you sky-high.", "Smash bricks and grab hearts.", "A long run with a few surprises."],
+  ["Watch your step in the dark.", "Spikes! Jump early.", "Cave lights sleep on the ceiling.", "Shooters guard the path.", "The longest, darkest tunnel."],
   ["Islands in the sky.", "Wide gaps. Hold run and glide!", "Storm clouds strike from above.", "Springs, planks and long falls.", "Race the sunset."],
   ["Mind the lava.", "Fire jumps out of the lava.", "Platforms crumble underfoot.", "Crushers wait overhead.", "Everything at once."],
 ];

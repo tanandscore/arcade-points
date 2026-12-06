@@ -294,9 +294,18 @@ function ambientDraw(g, A, t, w, h, camX, camY, seed) {
   g.restore();
 }
 
+// Photographic backdrops rendered from real 3D scenes (real trees, real stone): /backdrops/<theme>/{sky.jpg, far/mid/near.webp}.
+// A theme listed here draws those pictures instead of the painted layers; the painted version stays as the fallback while they load.
+export const REAL_BACKDROPS = {
+  meadow: { layers: [["far", 0.06], ["mid", 0.2], ["near", 0.38]], below: "#3e5a2a" },
+};
+const realImgs = {};
+function realImg(src) { let r = realImgs[src]; if (!r) { r = realImgs[src] = { ok: false, im: null }; if (typeof Image !== "undefined") { const im = new Image(); im.onload = () => { r.ok = true; }; im.src = src; r.im = im; } } return r; }
 export class Backdrop {
   constructor(name = "meadow", seed = 1, override = null) {
     this.name = name; this.seed = seed; this.def = { ...(THEMES[name] || THEMES.meadow), ...(override || {}) };
+    const RB = !override && REAL_BACKDROPS[name];
+    if (RB) this.real = { sky: realImg(`/backdrops/${name}/sky.jpg`), layers: RB.layers.map(([n, px]) => ({ img: realImg(`/backdrops/${name}/${n}.webp`), px })), below: RB.below };
     const r = rng(seed * 131 + 7); this.tiles = [];
     for (const L of this.def.layers) {
       const h = L.kind === "stalactites" ? 520 : 540, c = makeCanvas(TILE_W * S, h * S), g = c.getContext("2d"); g.scale(S, S);
@@ -311,6 +320,7 @@ export class Backdrop {
   // w,h = view size in logical px; camX/camY = camera position in the world
   draw(g, camX, camY, t, w = 960, h = 540, opts = {}) {
     const D = this.def;
+    if (this.real && this.real.sky.ok && this.real.layers.every((l) => l.img.ok)) return this.drawReal(g, camX, camY, t, w, h, opts);
     g.fillStyle = lin(g, 0, 0, 0, h, D.sky.map(([o, c]) => [o, c])); g.fillRect(0, 0, w, h);
     if (D.sun) glow(g, w * D.sun.x, h * D.sun.y, D.sun.r * 3.2, D.sun.c, 0.5), circle(g, w * D.sun.x, h * D.sun.y, D.sun.r, D.sun.c);
     if (D.moon) { glow(g, w * D.moon.x, h * D.moon.y, D.moon.r * 3, "#9fb4ff", 0.35); circle(g, w * D.moon.x, h * D.moon.y, D.moon.r, D.moon.c); g.fillStyle = "rgba(120,130,190,.28)"; for (const [cx, cy, cr] of [[-0.3, -0.2, 0.22], [0.25, 0.1, 0.3], [-0.1, 0.45, 0.16]]) { g.beginPath(); g.arc(w * D.moon.x + cx * D.moon.r, h * D.moon.y + cy * D.moon.r, cr * D.moon.r, 0, TAU); g.fill(); } }
@@ -326,4 +336,14 @@ export class Backdrop {
     ambientDraw(g, D.ambient && D.ambient.kind === "rain" && !D.ambient.n ? { ...D.ambient, n: 90 } : D.ambient, t, w, h, camX, camY, this.seed);
   }
 }
+Backdrop.prototype.drawReal = function (g, camX, camY, t, w, h, opts) {
+  const R = this.real, D = this.def, cy = opts.camYFactor ?? 0.3, sk = R.sky.im, sw = Math.max(w, (h * sk.width) / sk.height);
+  g.drawImage(sk, (w - sw) / 2, 0, sw, h);
+  for (const L of R.layers) {
+    const im = L.img.im, th = 540, tw = (im.width / im.height) * th; const off = -(((camX * L.px) % tw) + tw) % tw, top = h - th - camY * L.px * cy;
+    for (let x = off; x < w; x += tw) g.drawImage(im, x, top, tw + 0.5, th);
+    if (top + th < h) { g.fillStyle = R.below; g.fillRect(0, top + th - 1, w, h - top - th + 2); }
+  }
+  ambientDraw(g, D.ambient && D.ambient.kind === "rain" && !D.ambient.n ? { ...D.ambient, n: 90 } : D.ambient, t, w, h, camX, camY, this.seed);
+};
 export const THEME_NAMES = Object.keys(THEMES);

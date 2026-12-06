@@ -133,7 +133,65 @@ export function solidMask(map, c, r, family) { // bit 1 = solid above, 2 = right
   return (same(c, r - 1) ? 1 : 0) | (same(c + 1, r) ? 2 : 0) | (same(c, r + 1) ? 4 : 0) | (same(c - 1, r) ? 8 : 0);
 }
 
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Real-surface tiles: rendered rock, soil, sand and snow photos (/tiles/*.webp) laid in world space so neighbouring tiles join,
+// with real grass blades along exposed tops and soft shading instead of outlines. Looks not listed here keep the painted tiles.
+const REAL_TILES = {
+  meadow: { body: { ground: "soil", stone: "rock", brick: "cobble", plank: "wood", used: "rock", bonus: "rock" }, top: "grass" },
+  forest: { body: { ground: "soil", stone: "rock", brick: "cobble", plank: "wood", used: "rock", bonus: "rock" }, top: "grass" },
+  cave: { body: { ground: "cave", crystal: "cave", stone: "cave", brick: "cobble", plank: "wood", used: "cave", bonus: "cave" }, lip: "rgba(200,190,255,.25)", tint: "rgba(40,20,70,.45)" },
+  sky: { body: { cloud: "cloudstuff", ground: "cloudstuff", brick: "cobble", plank: "wood", used: "rock", bonus: "rock" }, soft: true },
+  volcano: { body: { ground: "basalt", stone: "basalt", brick: "cobble", plank: "wood", used: "basalt", bonus: "basalt" }, lip: "rgba(255,140,60,.35)", tint: "rgba(30,8,0,.2)" },
+  snow: { body: { ground: "snow", stone: "rock", brick: "cobble", plank: "wood", used: "rock", bonus: "rock" }, lip: "rgba(255,255,255,.5)" },
+  desert: { body: { ground: "sand", stone: "rock", brick: "cobble", plank: "wood", used: "rock", bonus: "rock" }, top: "grass_dry" },
+};
+const TEX_SRC = { wood: "/valoria/tex/Wood_02.jpg" }; const TEX_SCALE = { soil: 0.42, rock: 0.3, cave: 0.26, basalt: 0.45, sand: 0.4, snow: 0.45, cloudstuff: 0.5, cobble: 0.35, wood: 0.35 };
+const texImgs = {};
+function texImg(n) { let r = texImgs[n]; if (!r) { r = texImgs[n] = { ok: false, im: null, pats: new WeakMap() }; if (typeof Image !== "undefined") { const im = new Image(); im.onload = () => { r.ok = true; }; im.src = TEX_SRC[n] || `/tiles/${n}.webp`; r.im = im; } } return r; }
+function texPat(g, n) { const r = texImg(n); if (!r.ok) return null; let p = r.pats.get(g); if (!p) { p = g.createPattern(r.im, "repeat"); if (p && p.setTransform) p.setTransform(new DOMMatrix().scale(TEX_SCALE[n] || 0.4)); r.pats.set(g, p); } return p; }
+export function preloadRealTiles(look) { const RT = REAL_TILES[look]; if (!RT) return; if (RT.top) texImg(RT.top); for (const n of Object.values(RT.body)) texImg(n); }
+function realReady(RT) { if (RT.top && !texImg(RT.top).ok) return false; for (const n of new Set(Object.values(RT.body))) if (!texImg(n).ok) return false; return true; }
+function shadeEdges(g, x, y, ts, mask, RT) {
+  if (!(mask & 2)) { const gr = g.createLinearGradient(x + ts - 10, 0, x + ts, 0); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.38)"); g.fillStyle = gr; g.fillRect(x + ts - 10, y, 10, ts); }
+  if (!(mask & 8)) { const gr = g.createLinearGradient(x, 0, x + 10, 0); gr.addColorStop(0, "rgba(255,255,255,.10)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x, y, 10, ts); }
+  if (!(mask & 4)) { const gr = g.createLinearGradient(0, y + ts - 12, 0, y + ts); gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.45)"); g.fillStyle = gr; g.fillRect(x, y + ts - 12, ts, 12); }
+  if (!(mask & 1) && !RT.top) { g.fillStyle = RT.lip || "rgba(255,255,255,.18)"; g.fillRect(x, y, ts, 3); const gr = g.createLinearGradient(0, y, 0, y + 14); gr.addColorStop(0, "rgba(255,255,255,.12)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(x, y, ts, 14); }
+}
+function drawTilesReal(g, map, cam, look, t, L, RT, c0, c1, r0, r1) {
+  const ts = map.ts, fam = [...map.solidSet].filter((k) => L[k] && L[k][0] !== "bonus" && L[k][0] !== "used" && L[k][0] !== "brick").join(""), tops = [];
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+    const ch = map.cells[r][c]; if (ch === ".") continue; const spec = L[ch]; if (!spec) continue; const kind = spec[0], mat = RT.body[kind];
+    let y = r * ts; if (ch === "?" && map.bump && map.bump[c + "," + r]) y -= map.bump[c + "," + r]; const x = c * ts;
+    if (!mat) { const pal = P[spec[1] || "meadow"]; const solidLike = map.solidSet.has(ch) && kind !== "crate"; const mask = solidLike ? solidMask(map, c, r, fam) : 0; const v = Math.floor(hash2(c, r, 5) * 4); stamp(g, cached(`${look}|${ch}|${kind}|${mask}|${v}`, ts, ts, (gg, w) => PAINT[kind](gg, w, mask, pal, v + 1), 2), x, y, ts, ts); continue; }
+    const pat = texPat(g, mat); g.fillStyle = pat || "#555";
+    if (kind === "plank") { g.fillRect(x, y, ts, 14); const gr = g.createLinearGradient(0, y, 0, y + 14); gr.addColorStop(0, "rgba(255,255,255,.15)"); gr.addColorStop(1, "rgba(0,0,0,.4)"); g.fillStyle = gr; g.fillRect(x, y, ts, 14); continue; }
+    const block = kind === "brick" || kind === "bonus" || kind === "used";
+    if (RT.soft && kind === "cloud") { // clouds: soft rounded puffs, not boxes
+      const mask = solidMask(map, c, r, fam); g.save(); g.beginPath(); const rad = 16; const tl = !(mask & 1) && !(mask & 8) ? rad : 2, tr = !(mask & 1) && !(mask & 2) ? rad : 2, br = !(mask & 4) && !(mask & 2) ? rad : 2, bl = !(mask & 4) && !(mask & 8) ? rad : 2;
+      g.moveTo(x + tl, y); g.arcTo(x + ts, y, x + ts, y + ts, tr); g.arcTo(x + ts, y + ts, x, y + ts, br); g.arcTo(x, y + ts, x, y, bl); g.arcTo(x, y, x + ts, y, tl); g.closePath(); g.fill();
+      g.clip(); const gr = g.createLinearGradient(0, y, 0, y + ts); gr.addColorStop(0, "rgba(255,255,255,.25)"); gr.addColorStop(1, mask & 4 ? "rgba(140,150,190,.0)" : "rgba(140,150,190,.45)"); g.fillStyle = gr; g.fillRect(x, y, ts, ts); g.restore(); continue; }
+    g.fillRect(x, y, ts + 0.6, ts + 0.6);
+    if (RT.tint && !block) { g.fillStyle = RT.tint; g.fillRect(x, y, ts + 0.6, ts + 0.6); }
+    if (block) { // a cut stone block: bevel and a deep seam all round
+      g.fillStyle = "rgba(255,255,255,.16)"; g.fillRect(x, y, ts, 3); g.fillRect(x, y, 3, ts); g.fillStyle = "rgba(0,0,0,.42)"; g.fillRect(x, y + ts - 3, ts, 3); g.fillRect(x + ts - 3, y, 3, ts);
+      if (kind === "bonus") { // a gold-inlaid rune that glows: hit it from below
+        const cx = x + ts / 2, cy = y + ts / 2, k = 0.6 + 0.4 * Math.sin(t * 4 + c); g.save(); g.globalCompositeOperation = "lighter"; const gr = g.createRadialGradient(cx, cy, 0, cx, cy, ts * 0.45); gr.addColorStop(0, `rgba(255,214,120,${0.55 * k})`); gr.addColorStop(1, "rgba(255,180,60,0)"); g.fillStyle = gr; g.fillRect(x, y, ts, ts); g.restore();
+        g.strokeStyle = `rgba(255,${200 + Math.round(40 * k)},120,.95)`; g.lineWidth = 3; g.lineCap = "round"; g.beginPath(); g.arc(cx, cy - 4, 7, Math.PI * 1.05, Math.PI * 2.25); g.lineTo(cx, cy + 5); g.moveTo(cx, cy + 11); g.lineTo(cx, cy + 12); g.stroke();
+      }
+      if (kind === "used") { g.fillStyle = "rgba(20,16,14,.35)"; g.fillRect(x, y, ts, ts); }
+      continue;
+    }
+    const mask = solidMask(map, c, r, fam); shadeEdges(g, x, y, ts, mask, RT);
+    if (RT.top && !(mask & 1)) tops.push([x, y]);
+  }
+  if (RT.top && tops.length) { // grass along every exposed top, drawn last so blades overlap the block above the edge
+    const im = texImg(RT.top).im, sw = 512, sh = 128, k = 0.34, tw = sw * k, th = sh * k;
+    for (const [x, y] of tops) { const sx = ((x % tw) + tw) % tw / k; let dx = x, rem = 48, srcX = sx;
+      while (rem > 0) { const take = Math.min(rem, (sw - srcX) * k); g.drawImage(im, srcX, 0, take / k, sh, dx, y - th + 12, take, th); dx += take; rem -= take; srcX = 0; } }
+  }
+}
 export function drawTiles(g, map, cam, look = "meadow", t = 0) {
+  { const RT = REAL_TILES[look], L0 = LOOKS[look]; if (RT && L0 && realReady(RT)) { const ts = map.ts; return drawTilesReal(g, map, cam, look, t, L0, RT, Math.max(0, Math.floor(cam.x / ts)), Math.min(map.cols - 1, Math.floor((cam.x + cam.w) / ts)), Math.max(0, Math.floor(cam.y / ts)), Math.min(map.rows - 1, Math.floor((cam.y + cam.h) / ts))); } }
   const ts = map.ts, L = LOOKS[look] || LOOKS.meadow, c0 = Math.max(0, Math.floor(cam.x / ts)), c1 = Math.min(map.cols - 1, Math.floor((cam.x + cam.w) / ts)), r0 = Math.max(0, Math.floor(cam.y / ts)), r1 = Math.min(map.rows - 1, Math.floor((cam.y + cam.h) / ts));
   for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
     const ch = map.cells[r][c]; if (ch === ".") continue; const spec = L[ch]; if (!spec) continue;

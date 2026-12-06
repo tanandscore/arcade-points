@@ -3,6 +3,7 @@
 import { clamp, sign, damp } from "../../core/util";
 import { FX } from "../../core/fx";
 import * as BA from "./bossart";
+import { drawBossReal } from "./realart";
 
 const FLOOR = 480; // top of the arena floor (row 10)
 
@@ -31,7 +32,7 @@ class Boss {
 
 // ---------------------------------------------------------------- King Mudge ----------------------------------------------------------------
 class Mudge extends Boss {
-  constructor(e) { super("King Mudge"); this.x = e.x; this.y = e.y; this.w = 70; this.h = 62; this.go("idle", "idle"); }
+  constructor(e) { super("Mudge the Iron Warden"); this.x = e.x; this.y = e.y; this.w = 64; this.h = 78; this.go("idle", "idle"); }
   onHit(S) { this.go("hurt", "dizzy"); }
   update(dt, S) {
     if (this.tick(dt, S)) return;
@@ -55,12 +56,12 @@ class Mudge extends Boss {
     for (let i = 0; i < n; i++) { const rx = S.ax0 + 70 + Math.random() * (S.ax1 - S.ax0 - 140); S.after(0.15 + i * 0.28, () => { S.mark(rx, 0.7); S.after(0.7, () => { S.projs.push({ kind: "rock", x: rx, y: -30, vx: 0, vy: 0, g: 1500, r: 17, life: 4, rot: 0 }); }); }); }
   }
   hitboxes() { return [{ x: this.x - this.w / 2 + 5, y: this.y - this.h, w: this.w - 10, h: this.h, harm: this.state === "idle" || this.state === "windup" || this.state === "charge" }]; }
-  draw(g, S, t) { if (!this.dead) BA.drawMudge(g, { x: this.x, y: this.y, face: this.face, pose: this.pose, walk: this.walk, flash: this.flash }, t); }
+  draw(g, S, t) { if (!this.dead) drawBossReal("mole", g, { x: this.x, y: this.y, face: this.face, pose: this.pose, walk: this.walk, flash: this.flash }, t); }
 }
 
 // ---------------------------------------------------------------- Weavett ----------------------------------------------------------------
 class Weavett extends Boss {
-  constructor(e) { super("Weavett the Weaver"); this.x = e.x; this.homeY = 142; this.y = this.homeY; this.w = 62; this.h = 56; this.shot = 1; this.go("crawl", "crawl"); this.look = 0; }
+  constructor(e) { super("Weavett the Shade Witch"); this.x = e.x; this.homeY = 142; this.y = this.homeY; this.w = 62; this.h = 56; this.shot = 1; this.go("crawl", "crawl"); this.look = 0; }
   onHit(S) { this.go("hurt", "ground"); this.curled = true; this.vy = -300; }
   update(dt, S) {
     if (this.tick(dt, S)) return;
@@ -88,8 +89,8 @@ class Weavett extends Boss {
   hitboxes() { return [{ x: this.x - 30, y: this.y - 28, w: 60, h: 54, harm: true }]; }
   draw(g, S, t) {
     if (this.dead) return;
-    g.save(); g.strokeStyle = "rgba(240,236,255,.75)"; g.lineWidth = 3; g.beginPath(); g.moveTo(this.x, 96); g.lineTo(this.x, this.y - 30); g.stroke(); g.restore();
-    BA.drawWeavett(g, { x: this.x, y: this.y, pose: this.pose, curled: this.curled, look: this.look, flash: this.flash }, t);
+    g.save(); g.globalCompositeOperation = "lighter"; g.strokeStyle = "rgba(180,140,255,.55)"; g.lineWidth = 2; g.beginPath(); g.moveTo(this.x, 96); g.lineTo(this.x, this.y - 30); g.stroke(); g.restore();
+    drawBossReal("spider", g, { x: this.x, y: this.y, pose: this.pose, curled: this.curled, look: this.look, flash: this.flash }, t);
   }
 }
 
@@ -129,12 +130,12 @@ class Nimbra extends Boss {
     S.sfx.alarm();
   }
   hitboxes() { return [{ x: this.x - 36, y: this.y - 30, w: 72, h: 58, harm: true }]; }
-  draw(g, S, t) { if (!this.dead) BA.drawNimbra(g, { x: this.x, y: this.y, pose: this.pose, look: this.look, flash: this.flash }, t); }
+  draw(g, S, t) { if (!this.dead) drawBossReal("storm", g, { x: this.x, y: this.y, pose: this.pose, look: this.look, flash: this.flash }, t); }
 }
 
 // ---------------------------------------------------------------- Ignar ----------------------------------------------------------------
 class Ignar extends Boss {
-  constructor(e) { super("Ignar the Magma Golem"); this.x = e.x; this.y = e.y; this.w = 84; this.h = 110; this.cycle = 0; this.volleyN = 0; this.go("walk", "walk"); }
+  constructor(e) { super("Ignar the Ember Warlock"); this.x = e.x; this.y = e.y; this.w = 84; this.h = 110; this.cycle = 0; this.volleyN = 0; this.go("walk", "walk"); }
   onHit(S) { this.go("hurt", "kneel"); }
   update(dt, S) {
     if (this.tick(dt, S)) return;
@@ -163,7 +164,7 @@ class Ignar extends Boss {
     for (let k = 0; k < pairs; k++) S.after(k * 0.62, () => { for (const s of [-1, 1]) S.projs.push({ kind: "wave", x: this.x + s * 54, y: FLOOR, vx: s * sp, vy: 0, life: 6, r: 0 }); S.sfx.crackStone(); });
   }
   hitboxes() { const k = this.state === "kneel"; return [{ x: this.x - 40, y: this.y - (k ? 84 : 108), w: 80, h: k ? 84 : 108, harm: this.state !== "hurt" && !this.vulnerable }]; }
-  draw(g, S, t) { if (!this.dead) BA.drawIgnar(g, { x: this.x, y: this.y, face: this.face, pose: this.pose, flash: this.flash }, t); }
+  draw(g, S, t) { if (!this.dead) drawBossReal("golem", g, { x: this.x, y: this.y, face: this.face, pose: this.pose, flash: this.flash }, t); }
 }
 
 export function makeBoss(kind, ent) {

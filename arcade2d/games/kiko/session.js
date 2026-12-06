@@ -3,23 +3,24 @@ import { clamp, lerp, sign, damp, TAU, hash2, rng, secondsLabel } from "../../co
 import { moveBody, touchingHazard, bodiesOverlap, HERO_DEFAULT, heroControl } from "../../core/platformer";
 import { Particles, FX, Floaters, Camera, Juice } from "../../core/fx";
 import { Backdrop } from "../../core/backdrop";
-import { drawTiles } from "../../core/tiles";
+import { drawTiles, preloadRealTiles } from "../../core/tiles";
 import { text, fillRR, rr, ellipse, hudChip, hudHearts, bar, star, FONT_DISPLAY, FONT_PIXEL, FONT_BODY, OUT } from "../../core/draw";
 import { sfx as realSfx } from "../../core/audio";
 import * as A from "./art";
 import * as BA from "./bossart";
 import { TS, WORLDS, buildLevel, mapFrom, HINTS } from "./level";
 import { makeBoss } from "./bosses";
+import { drawHeroReal, drawEnemyReal, drawProjReal, preloadReal, drawCoinReal, drawSeedReal, drawHeartReal, drawPowerStarReal, drawSpringReal, drawPlatformReal, drawCheckpointReal, drawGoalReal } from "./realart";
 
 export const P = { ...HERO_DEFAULT, maxRun: 250, jumpV: 760 };
 export const SPRINT = 1.38, GLIDE_FALL = 90, GLIDE_MAX = 1.5, HW = 28, HH = 40;
 // while floating the fall speed is eased down to a gentle drift (shared with the autopilot so both agree)
 export const glideVy = (vy, dt) => (vy > GLIDE_FALL ? Math.max(GLIDE_FALL, vy - 6000 * dt) : vy);
 const ENEMY = {
-  g: { w: 34, h: 28, speed: 56, stomp: true, walker: true, pts: 100 },
-  s: { w: 36, h: 24, speed: 44, stomp: false, walker: true, pts: 200 },
+  g: { w: 30, h: 42, speed: 56, stomp: true, walker: true, pts: 100 },
+  s: { w: 34, h: 40, speed: 44, stomp: false, walker: true, pts: 200 },
   b: { w: 28, h: 26, stomp: true, flyer: true, pts: 150 },
-  h: { w: 30, h: 30, stomp: true, hopper: true, pts: 150 },
+  h: { w: 28, h: 40, stomp: true, hopper: true, pts: 150 },
   t: { w: 30, h: 50, stomp: true, spitter: true, pts: 200 },
   a: { w: 28, h: 22, stomp: true, bat: true, pts: 150 },
   f: { w: 24, h: 28, stomp: false, fire: true, pts: 0 },
@@ -33,7 +34,7 @@ export class KikoSession {
   constructor(lv, ctx = {}, opts = {}) {
     this.lv = lv; this.ctx = ctx; this.quiet = !!opts.quiet; this.bot = opts.bot || null; this.camShift = opts.camShift || 0;
     this.sfx = this.quiet ? NOOP : realSfx;
-    const info = buildLevel(lv); this.info = info; this.map = mapFrom(info); this.map.bump = {};
+    const info = buildLevel(lv); this.info = info; this.map = mapFrom(info); this.map.bump = {}; preloadRealTiles(info.look); preloadReal();
     const map = this.map;
     this.world = WORLDS[lv.wi]; this.isBoss = !!info.boss;
     this.cam = new Camera(960, 540); this.cam.setBounds(0, 0, map.w, map.h);
@@ -456,12 +457,12 @@ export class KikoSession {
     cam.begin(g);
     drawTiles(g, map, cam, this.info.look, t);
     if (this.info.theme === "volcano") A.drawLava(g, map, cam, t);
-    for (const c of this.checkpoints) if (cam.visible(c.x - 40, c.y - 100, 100, 110)) A.drawCheckpoint(g, c.x, c.y, c.on, t);
-    if (this.goal && cam.visible(this.goal.x - 40, this.goal.y - 210, 160, 220)) A.drawGoal(g, this.goal.x, this.goal.y, t, this.goal.open);
-    for (const s of this.springs) if (cam.visible(s.x - 30, s.y - 40, 60, 50)) A.drawSpring(g, s.x, s.y, s.comp, t);
-    for (const p of this.platforms) if (!p.dead || p.st === "fall") { if (cam.visible(p.x, p.y - 20, p.w, 60)) A.drawPlatform(g, { ...p, shake: p.st === "shake" }, t); }
+    for (const c of this.checkpoints) if (cam.visible(c.x - 40, c.y - 100, 100, 110)) drawCheckpointReal(g, c.x, c.y, c.on, t);
+    if (this.goal && cam.visible(this.goal.x - 40, this.goal.y - 210, 160, 220)) drawGoalReal(g, this.goal.x, this.goal.y, t, this.goal.open);
+    for (const s of this.springs) if (cam.visible(s.x - 30, s.y - 40, 60, 50)) drawSpringReal(g, s.x, s.y, s.comp, t);
+    for (const p of this.platforms) if (!p.dead || p.st === "fall") { if (cam.visible(p.x, p.y - 20, p.w, 60)) drawPlatformReal(g, { ...p, shake: p.st === "shake" }, t); }
     for (const it of this.items) if (cam.visible(it.x - 40, it.y - 40, 80, 80)) {
-      if (it.kind === "coin") A.drawCoin(g, it.x, it.y, t, it.ph); else if (it.kind === "seed") A.drawSeed(g, it.x, it.y, t, it.ph); else if (it.kind === "heart") A.drawHeartItem(g, it.x, it.y, t, it.ph); else A.drawPowerStar(g, it.x, it.y, t, it.ph);
+      if (it.kind === "coin") drawCoinReal(g, it.x, it.y, t, it.ph); else if (it.kind === "seed") drawSeedReal(g, it.x, it.y, t, it.ph); else if (it.kind === "heart") drawHeartReal(g, it.x, it.y, t, it.ph); else drawPowerStarReal(g, it.x, it.y, t, it.ph);
     }
     // ground shadow for the hero
     if (!H.dead && H.spawnT > 0.1) { const fl = this.floorAt(H.x, H.y - 4); A.drawShadow(g, H.x, fl, fl - H.y); }
@@ -478,9 +479,12 @@ export class KikoSession {
     const H = this.hero; let alpha = 1;
     if (H.inv > 0 && H.power <= 0 && H.spawnT > 0.05) alpha = Math.floor(t * 18) % 2 ? 0.35 : 1;
     const pop = clamp(H.spawnT / 0.35, 0, 1), s = H.spawnT < 0.35 ? 0.4 + 0.6 * (1 - Math.pow(1 - pop, 3)) : 1;
-    A.drawKiko(g, { x: H.x, y: H.y, face: H.face, t, run: H.run, speed: H.onGround ? Math.abs(H.vx) / 250 : 0.2, air: !H.onGround, vy: H.vy, vx: H.vx, glide: H.gliding, pound: H.pound, blink: H.blink, power: H.power > 0, sx: H.sx * s, sy: H.sy * s, mood: H.stun > 0.05 ? "hurt" : H.pound === 2 ? "ouch" : "happy", alpha });
+    drawHeroReal(g, { x: H.x, y: H.y, face: H.face, t, run: H.run, speed: H.onGround ? Math.abs(H.vx) / 250 : 0.2, air: !H.onGround, vy: H.vy, vx: H.vx, glide: H.gliding, pound: H.pound, blink: H.blink, power: H.power > 0, sx: H.sx * s, sy: H.sy * s, mood: H.stun > 0.05 ? "hurt" : H.pound === 2 ? "ouch" : "happy", alpha });
   }
   drawEnemy(g, e, t) {
+    drawEnemyReal(g, e, t, this);
+    if (e.ch === "w" && (e.st === "warn" || e.st === "strike")) { const f = this.floorAt(e.sx, e.y); if (e.st === "warn") { g.save(); g.globalAlpha = 0.35 + 0.35 * Math.sin(t * 30); ellipse(g, e.sx, f - 2, 24, 5, "#cfe0ff"); g.restore(); } else A.drawBolt(g, e.sx, e.y, f, t, 1, 22); }
+    return;
     switch (e.ch) {
       case "g": A.drawGloop(g, e, t); break; case "s": A.drawSpikeback(g, e, t); break; case "b": A.drawBuzz(g, e, t); break; case "h": A.drawHopper(g, e, t); break; case "t": A.drawSpitter(g, e, t); break;
       case "a": A.drawBat(g, e, t); break; case "f": if (e.vis) A.drawFireling(g, e, t); break; case "k": A.drawCrusher(g, { ...e, y: e.y }, t); break; case "x": BA.drawSpiderling(g, e, t); break;
@@ -493,6 +497,7 @@ export class KikoSession {
     const b = this.boss; b.draw(g, this, t);
   }
   drawProj(g, p, t) {
+    if (drawProjReal(g, p, t)) return;
     switch (p.kind) {
       case "seed": BA.drawSeedShot(g, p.x, p.y, p.r, t); break; case "web": BA.drawWebBall(g, p.x, p.y, p.r, t); break; case "rock": BA.drawRock(g, p.x, p.y, p.r, p.rot); break;
       case "lava": BA.drawLavaBall(g, p.x, p.y, p.r, t); break; case "wave": BA.drawShockwave(g, p.x, p.y, Math.sign(p.vx) || 1, t); break;

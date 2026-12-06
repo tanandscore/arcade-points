@@ -3,12 +3,12 @@
 const ch = (title, intro, outro) => ({ title, intro, outro });
 export const STORIES = {
   kikoleap: {
-    prologue: ["Kiko is a small, round, very bouncy creature. One morning the Star Seeds that keep the four lands bright were stolen, one land at a time."],
+    prologue: ["Kiko is a quick, sharp-eyed duelist from the hill country. One morning the Star Seeds that keep the four lands bright were stolen by the Ash Cult, one land at a time."],
     chapters: [
-      ch("Sunny Meadow", ["The meadow went dull overnight. King Mudge the mole dug up the Meadow Seed and hid it deep in his burrow.", "Run, bounce and stomp to the flag."], "Mudge squeaks and tumbles. The meadow glows green again."),
-      ch("Crystal Caves", ["Under the hills the crystals have gone dark. Weavett the spider is spinning the Cave Seed into her web.", "Watch for spikes, and for bats overhead."], "The webs fall away and the crystals light up one by one."),
-      ch("Cloud Kingdom", ["The sky islands are drifting apart. Nimbra the storm keeps the Cloud Seed locked inside her thunderhead.", "Don't look down. Keep jumping."], "The storm clears. The islands drift back together."),
-      ch("Ember Peak", ["The last seed burns at the top of the mountain, guarded by Ignar the Magma Golem.", "Lava, crumbling stone and one very large golem."], "Ignar cools into a smiling statue. The mountain stops shaking."),
+      ch("Sunny Meadow", ["The meadow went dull overnight. Mudge, the Cult's Iron Warden, carried the Meadow Seed into his stronghold.", "Run, leap and stomp your way to the flag."], "The Warden's armour clangs to the grass. The meadow glows green again."),
+      ch("Crystal Caves", ["Under the hills the crystals have gone dark. Weavett, the Shade Witch, is binding the Cave Seed with dark magic.", "Watch for spikes, and for the drifting lights overhead."], "The dark threads snap and the crystals light up one by one."),
+      ch("Cloud Kingdom", ["The sky islands are drifting apart. Queen Nimbra rides a thunderhead with the Cloud Seed locked inside it.", "Don't look down. Keep jumping."], "The storm clears. The islands drift back together."),
+      ch("Ember Peak", ["The last seed burns at the top of the mountain, guarded by Ignar the Ember Warlock.", "Lava, crumbling stone and a man made of fire."], "Ignar's flames gutter out. The mountain stops shaking."),
     ],
     epilogue: ["All four Star Seeds are back where they belong, and every land is bright again.", "Kiko sits on the hill and watches the sun rise. There are still hidden stars in every level. Go and find them."],
     epilogueTitle: "The Lands Are Bright",

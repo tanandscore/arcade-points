@@ -152,7 +152,7 @@ export function makeSculptHero(scale: number, key = "hero", flip = false) {
   const top = out; // bones live under the first skinned mesh; model space = that mesh's space
   const arm = [[bl.sh, bl.el, "armL"], [br.sh, br.el, "armR"]] as any[], leg = [[bl.th, bl.kn, bl.an, "legL"], [br.th, br.kn, br.an, "legR"]] as any[];
   const FW = 1, home = root.position.clone();
-  const sm0 = skinned[0];
+  const sm0 = root.parent; // the mesh that actually holds the bones (multi-part sculpts: the last one), so body turns are not cancelled
   r.sync = () => {
     const hx = r.hips.rotation.x, ry = r.hips.rotation.y, hdx = r.head.rotation.x, drop = Math.max(0, 0.95 - r.hips.position.y), crouch = drop > 0.08;
     const a = drop > 0.01 ? Math.acos(clampv(1 - drop / 0.9, 0.3, 1)) : 0;

@@ -13,11 +13,11 @@ const touch = [
 
 const def = {
   id: "kikoleap", story: STORIES.kikoleap, title: "Kiko Leap", titleSize: 88, genreLabel: "Platformer · Free", accent: "#3ee6e0", music: "sunny", touch,
-  tagline: "A bouncy platform adventure across four worlds. Stomp, float and smash your way to the flag!",
+  tagline: "A fast platform adventure across four worlds. Leap, glide and stomp your way to the flag!",
   goal: "Reach the flag at the end of every level. Collect the 3 big Star Seeds and beat the par time to earn 3 stars. At the end of each world a boss is waiting!",
   controls: [["← → or A D", "Run"], ["Space or Z", "Jump (hold for higher)"], ["Jump again, hold", "Float in mid-air"], ["↓ or S in the air", "Ground-pound"], ["X, J or Shift", "Hold to sprint"], ["P or Esc", "Pause"]],
   touchControls: [["◀  ▶", "Run left and right"], ["JUMP", "Jump (hold for higher)"], ["JUMP again, hold", "Float in mid-air"], ["RUN", "Tap to switch sprint on or off"], ["▼", "Ground-pound in the air"]],
-  tips: ["Land on enemies' heads to squash them. Spikebacks need a ground-pound!", "Hold sprint before a jump to clear wide gaps.", "Press jump again in mid-air and hold it to float — you can do it once per jump.", "Checkpoint flags refill all your hearts.", "Bosses get dizzy after their big attack. That is your moment to stomp!"],
+  tips: ["Land on enemies' heads to squash them. Armoured knights need a ground-pound!", "Hold sprint before a jump to clear wide gaps.", "Press jump again in mid-air and hold it to float — you can do it once per jump.", "Checkpoint flags refill all your hearts.", "Bosses get dizzy after their big attack. That is your moment to stomp!"],
   worlds: worldDefs(),
   makeSession: (level, ctx) => new KikoSession(level, ctx),
   createIdle(env) {
