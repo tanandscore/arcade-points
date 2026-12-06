@@ -298,6 +298,9 @@ function ambientDraw(g, A, t, w, h, camX, camY, seed) {
 // A theme listed here draws those pictures instead of the painted layers; the painted version stays as the fallback while they load.
 export const REAL_BACKDROPS = {
   meadow: { layers: [["far", 0.06], ["mid", 0.2], ["near", 0.38]], below: "#3e5a2a" },
+  volcano: { layers: [["far", 0.08], ["mid", 0.22], ["near", 0.4]], below: "#140a0a" },
+  cave: { layers: [["far", 0.07], ["mid", 0.2], ["near", 0.38]], below: "#0e0b18" },
+  sky: { layers: [["far", 0.05], ["mid", 0.18], ["near", 0.36]], below: "#d6dff0" },
 };
 const realImgs = {};
 function realImg(src) { let r = realImgs[src]; if (!r) { r = realImgs[src] = { ok: false, im: null }; if (typeof Image !== "undefined") { const im = new Image(); im.onload = () => { r.ok = true; }; im.src = src; r.im = im; } } return r; }
