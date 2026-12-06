@@ -5,6 +5,7 @@ import { loadHumanAssets, makeSculptHero, makeKnight } from "@/valoria/engine/ri
 import { pose } from "@/valoria/engine/chars";
 import { buildTerrain, buildOverworld, buildDungeon, heightAt, Walls, loadGLB, place, R, DUN, WATER_Y, LAKE, fixUV, dry } from "./world";
 import { Audio } from "./audio";
+import { makePost } from "@/mirewatch/postfx";
 import { QUEST, newSave, SONGS } from "./campaign";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -44,7 +45,7 @@ export class Game {
     this.spawnNpcs(); this.spawnEnemies(); this.spawnChests();
     await step(0.85, "Lighting the torches");
     this.bat = await loadGLB("/ardenfall/bat.glb").catch(() => null); this.boss = null; this.bossGLB = loadGLB("/ardenfall/lavabeast.glb").catch(() => null);
-    await step(0.93, "Waking the Emberjaw"); await this.spawnBoss(); this.applySave(); this.keyHandlers(); this.resize(); this.place(); this.render(0); progress(1, "Ready"); this.ready = true; this.last = performance.now(); this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop);
+    await step(0.93, "Waking the Emberjaw"); await this.spawnBoss(); this.resize(); if (this.q.shadow) { try { this.post = makePost(this.renderer, this.scene, this.camera, { bloom: 0.35, threshold: 0.9, vig: 0.4, grain: 0.02, tint: [1.02, 1.0, 0.97], sat: 1.12, contrast: 1.06 }); this.post.setSize(this.W, this.H); } catch (e) { console.error(e); this.post = null; } } this.applySave(); this.keyHandlers(); this.place(); this.render(0); progress(1, "Ready"); this.ready = true; this.last = performance.now(); this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop);
   }
   // ---- props -----------------------------------------------------------------------------------------------------------------
   makeSword() { const g = new THREE.Group(); const m = new THREE.MeshStandardMaterial({ color: "#dfe6ee", metalness: 0.9, roughness: 0.25 }), gold = new THREE.MeshStandardMaterial({ color: "#c9a24a", metalness: 0.7, roughness: 0.4 }); const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.015, 0.95), m); b.position.z = 0.55; const gd = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.04, 0.05), gold); gd.position.z = 0.07; const gr = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 6), new THREE.MeshStandardMaterial({ color: "#5a3a22" })); gr.rotation.x = Math.PI / 2; g.add(b, gd, gr); g.traverse((o) => (o.castShadow = true)); g.visible = false; return g; }
@@ -116,7 +117,7 @@ export class Game {
     this.cleanup = () => { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); dom.removeEventListener("mousedown", md); window.removeEventListener("mouseup", mu); window.removeEventListener("mousemove", mm); dom.removeEventListener("contextmenu", cm); window.removeEventListener("blur", bl); };
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(this.mount);
   }
-  resize() { const w = this.mount.clientWidth || 960, h = this.mount.clientHeight || 540; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); const pr = Math.min(window.devicePixelRatio || 1, 1.5); this.hud.width = w * pr; this.hud.height = h * pr; this.hpr = pr; this.W = w; this.H = h; }
+  resize() { const w = this.mount.clientWidth || 960, h = this.mount.clientHeight || 540; this.renderer.setSize(w, h, false); this.post && this.post.setSize(w, h); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); const pr = Math.min(window.devicePixelRatio || 1, 1.5); this.hud.width = w * pr; this.hud.height = h * pr; this.hpr = pr; this.W = w; this.H = h; }
   dispose() { cancelAnimationFrame(this.raf); this.cleanup && this.cleanup(); this.ro && this.ro.disconnect(); this.audio && this.audio.stop(); try { document.exitPointerLock && document.exitPointerLock(); } catch {} this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); this.renderer.dispose(); this.renderer.domElement.remove(); this.hud.remove(); }
   begin() { this.mode = "play"; this.audio.start(); this.audio.music(this.where === "dungeon" ? "dungeon" : "world"); this.renderer.domElement.focus(); }
   toast(t) { this.toasts.push({ t, life: 3.2 }); if (this.toasts.length > 4) this.toasts.shift(); }
@@ -346,7 +347,7 @@ export class Game {
     this.raf = requestAnimationFrame(this.loop); const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; if (!this.ready) return;
     try { if (this.mode === "play" && !this.paused) { this.update(dt); this.audio.tense(clamp(this.aggro / 3, 0, 1)); } this.place(); this.render(dt); } catch (e) { this.err = e; console.error("ardenfall", e); }
   }
-  render(dt) { this.renderer.render(this.scene, this.camera); this.drawHud(); }
+  render(dt) { if (this.post) this.post.render(dt, this.flash || 0); else this.renderer.render(this.scene, this.camera); this.drawHud(); }
   // ---- HUD ---------------------------------------------------------------------------------------------------------------------
   objective() { const q = this.save.q, s = this.save; return ({ [QUEST.START]: "Talk to Elder Maren in the village", [QUEST.CABIN]: "Find the Hearthblade in the cabin chest (west of the green)", [QUEST.RETURN1]: "Return to Elder Maren", [QUEST.SHARDS]: `Recover the Chime Shards (${s.shards.filter(Boolean).length}/3): Briar Hollow, Ashen Ford, Greywatch`, [QUEST.RETURN2]: "Bring the shards to Elder Maren", [QUEST.GATE]: "Play the Gate Song (C, then 2 4 1) near the temple in the north", [QUEST.DUNGEON]: this.bossHint(), [QUEST.DONE]: "Chapter One complete. Explore, or find the heart charms" })[q] || ""; }
   bossHint() { const d = this.dun; if (!d.doors[0].open) return "Push both crates onto the plates"; if (!d.doors[1].open) return this.save.items.key ? "Unlock the door with the small key" : "Defeat the knights and find the small key"; if (!d.doors[2].open) return this.save.items.bow ? "Shoot the golden target with the bow (F)" : "Find the Hunter's Bow"; return "Defeat the Emberjaw"; }

@@ -7,6 +7,7 @@ import { pose } from "@/valoria/engine/chars";
 import { fixUV, loadGLB } from "@/ardenfall/world";
 import { buildFen, buildPlace, makeFlies, terrainAt, groundAt, walkable, isLand, landNear, ISLES, WATER, R, WALK_Y, Walls } from "./world";
 import { Audio } from "./audio";
+import { makePost } from "./postfx";
 import { CONTRACTS, newSave } from "./campaign";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -34,7 +35,7 @@ export class Game {
   }
   async init(progress = () => {}) {
     const step = (p, t) => { progress(p, t); return new Promise((r) => setTimeout(r, 0)); };
-    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: this.q.pr <= 1.25, powerPreference: "high-performance" })); r.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.q.pr)); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
+    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: this.q.pr <= 1.25, powerPreference: "high-performance" })); r.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.q.pr)); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.9;
     if (this.q.shadow) { r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; }
     this.mount.appendChild(r.domElement); r.domElement.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;outline:0"; r.domElement.tabIndex = 0;
     this.hud = document.createElement("canvas"); this.hud.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none"; this.mount.appendChild(this.hud); this.hctx = this.hud.getContext("2d");
@@ -54,7 +55,7 @@ export class Game {
     this.spawnNpcs(); this.spawnClues(); this.spawnBlooms();
     await step(0.8, "Raising the bats"); this.bat = await loadGLB("/ardenfall/bat.glb").catch(() => null); this.spawnBats();
     await step(0.88, "Finding the beasts"); await this.spawnBeasts();
-    this.applySave(); this.keyHandlers(); this.resize(); this.place(); this.render(0); progress(1, "Ready"); this.ready = true; this.last = performance.now(); this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop);
+    this.resize(); if (this.q.shadow) { try { this.post = makePost(this.renderer, this.scene, this.camera, { bloom: 0.55, threshold: 0.8, vig: 0.6, grain: 0.035, tint: [0.94, 1.0, 1.02], sat: 0.92, contrast: 1.04 }); this.post.setSize(this.W, this.H); } catch (e) { console.error(e); this.post = null; } } this.applySave(); this.keyHandlers(); this.place(); this.render(0); progress(1, "Ready"); this.ready = true; this.last = performance.now(); this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop);
   }
   makeBlade() { const g = new THREE.Group(); const steel = new THREE.MeshStandardMaterial({ color: "#d9e2ee", metalness: 0.95, roughness: 0.2, emissive: "#000" }); this.bladeMat = steel; const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 1.05), steel); b.position.z = 0.62; const gd = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.035, 0.05), new THREE.MeshStandardMaterial({ color: "#3b2b1c", metalness: 0.5, roughness: 0.5 })); gd.position.z = 0.09; const gr = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.2, 6), new THREE.MeshStandardMaterial({ color: "#241810" })); gr.rotation.x = Math.PI / 2; g.add(b, gd, gr); g.traverse((o) => (o.castShadow = true)); return g; }
   // ---- people, clues, plants ----------------------------------------------------------------------------------------------------
@@ -122,7 +123,7 @@ export class Game {
     this.cleanup = () => { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); dom.removeEventListener("mousedown", md); window.removeEventListener("mouseup", mu); window.removeEventListener("mousemove", mm); dom.removeEventListener("contextmenu", cm); window.removeEventListener("blur", bl); };
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(this.mount);
   }
-  resize() { const w = this.mount.clientWidth || 960, h = this.mount.clientHeight || 540; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); const pr = Math.min(window.devicePixelRatio || 1, 1.5); this.hud.width = w * pr; this.hud.height = h * pr; this.hpr = pr; this.W = w; this.H = h; }
+  resize() { const w = this.mount.clientWidth || 960, h = this.mount.clientHeight || 540; this.renderer.setSize(w, h, false); this.post && this.post.setSize(w, h); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); const pr = Math.min(window.devicePixelRatio || 1, 1.5); this.hud.width = w * pr; this.hud.height = h * pr; this.hpr = pr; this.W = w; this.H = h; }
   dispose() { cancelAnimationFrame(this.raf); this.cleanup && this.cleanup(); this.ro && this.ro.disconnect(); this.audio && this.audio.stop(); try { document.exitPointerLock && document.exitPointerLock(); } catch {} this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); this.renderer.dispose(); this.renderer.domElement.remove(); this.hud.remove(); }
   begin() { this.mode = "play"; this.audio.start(); this.audio.music("fen"); this.renderer.domElement.focus(); }
   toast(t) { this.toasts.push({ t, life: 3.4 }); if (this.toasts.length > 4) this.toasts.shift(); }
@@ -279,7 +280,7 @@ export class Game {
     this.raf = requestAnimationFrame(this.loop); const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; if (!this.ready) return;
     try { if (this.mode === "play" && !this.paused) this.update(dt); this.place(); this.render(dt); } catch (e) { this.err = e; console.error("mirewatch", e); }
   }
-  render(dt) { this.renderer.render(this.scene, this.camera); this.drawHud(); }
+  render(dt) { if (this.post) this.post.render(dt, this.flash); else this.renderer.render(this.scene, this.camera); this.drawHud(); }
   drawHud() {
     const c = this.hctx, W = this.hud.width, H = this.hud.height, pr = this.hpr || 1; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); if (this.mode !== "play") return; c.scale(pr, pr); const w = W / pr, h = H / pr, P = this.P, s = this.save;
     const bar = (x, y, bw, bh, v, col, bg = "rgba(0,0,0,.55)") => { c.fillStyle = bg; c.fillRect(x - 2, y - 2, bw + 4, bh + 4); c.fillStyle = col; c.fillRect(x, y, bw * clamp(v, 0, 1), bh); };
