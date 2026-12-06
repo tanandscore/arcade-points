@@ -304,6 +304,9 @@ export const REAL_BACKDROPS = {
   desert: { layers: [["far", 0.06], ["mid", 0.2], ["near", 0.38]], below: "#d9b27c" },
   forest: { layers: [["far", 0.06], ["mid", 0.2], ["near", 0.38]], below: "#2c4426" },
   sky: { layers: [["far", 0.05], ["mid", 0.18], ["near", 0.36]], below: "#d6dff0" },
+  city_day: { layers: [["far", 0.06], ["mid", 0.2], ["near", 0.38]], below: "#27272b" },
+  city_dusk: { layers: [["far", 0.06], ["mid", 0.2], ["near", 0.38]], below: "#1d1b20" },
+  harbor: { layers: [["far", 0.06], ["mid", 0.2], ["near", 0.38]], below: "#1f2c3d" },
 };
 const realImgs = {};
 function realImg(src) { let r = realImgs[src]; if (!r) { r = realImgs[src] = { ok: false, im: null }; if (typeof Image !== "undefined") { const im = new Image(); im.onload = () => { r.ok = true; }; im.src = src; r.im = im; } } return r; }

@@ -337,7 +337,7 @@ export class FightSession {
     if (this.bd) this.bd.draw(g, cam * 0.9, 0, this.t, 960, 540, { camYFactor: 0.1 }); else { g.fillStyle = "#222"; g.fillRect(0, 0, 960, 540); }
     if (this.rung.tint) { g.fillStyle = this.rung.tint + "22"; g.fillRect(0, 0, 960, 540); }
     // crowd silhouettes
-    this.drawCrowd(g, cam);
+    // (the painted crowd silhouettes were removed: real backdrops carry their own life)
     g.save();
     const sx = this.shakeT > 0 ? (Math.random() - 0.5) * this.shakeM * Math.min(1, this.shakeT * 6) : 0, sy = this.shakeT > 0 ? (Math.random() - 0.5) * this.shakeM * Math.min(1, this.shakeT * 6) : 0;
     g.translate(sx, sy); g.translate(480, FLOOR); g.scale(z, z); g.translate(-480, -FLOOR); g.translate(-cam, 0);
