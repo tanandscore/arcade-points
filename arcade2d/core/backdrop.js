@@ -307,6 +307,11 @@ export const REAL_BACKDROPS = {
   city_day: { layers: [["far", 0.06], ["mid", 0.2], ["near", 0.38]], below: "#27272b" },
   city_dusk: { layers: [["far", 0.06], ["mid", 0.2], ["near", 0.38]], below: "#1d1b20" },
   harbor: { layers: [["far", 0.06], ["mid", 0.2], ["near", 0.38]], below: "#1f2c3d" },
+  // Themes that reuse another real set until their own is rendered: dungeon/sewer -> cave rock, factory -> harbor docks, ruins -> desert stone
+  dungeon: { src: "cave", layers: [["far", 0.07], ["mid", 0.2], ["near", 0.38]], below: "#0e0b18" },
+  sewer: { src: "cave", layers: [["far", 0.07], ["mid", 0.2], ["near", 0.38]], below: "#0e0b18" },
+  factory: { src: "harbor", layers: [["far", 0.06], ["mid", 0.2], ["near", 0.38]], below: "#1f2c3d" },
+  ruins: { src: "desert", layers: [["far", 0.06], ["mid", 0.2], ["near", 0.38]], below: "#d9b27c" },
 };
 const realImgs = {};
 function realImg(src) { let r = realImgs[src]; if (!r) { r = realImgs[src] = { ok: false, im: null }; if (typeof Image !== "undefined") { const im = new Image(); im.onload = () => { r.ok = true; }; im.src = src; r.im = im; } } return r; }
@@ -314,7 +319,7 @@ export class Backdrop {
   constructor(name = "meadow", seed = 1, override = null) {
     this.name = name; this.seed = seed; this.def = { ...(THEMES[name] || THEMES.meadow), ...(override || {}) };
     const RB = !override && REAL_BACKDROPS[name];
-    if (RB) this.real = { sky: realImg(`/backdrops/${name}/sky.jpg`), layers: RB.layers.map(([n, px]) => ({ img: realImg(`/backdrops/${name}/${n}.webp`), px })), below: RB.below };
+    if (RB) { const dir = RB.src || name; this.real = { sky: realImg(`/backdrops/${dir}/sky.jpg`), layers: RB.layers.map(([n, px]) => ({ img: realImg(`/backdrops/${dir}/${n}.webp`), px })), below: RB.below }; }
     const r = rng(seed * 131 + 7); this.tiles = [];
     for (const L of this.def.layers) {
       const h = L.kind === "stalactites" ? 520 : 540, c = makeCanvas(TILE_W * S, h * S), g = c.getContext("2d"); g.scale(S, S);
