@@ -52,7 +52,7 @@ export function buildFen(scene: any) {
 }
 export async function buildPlace(scene: any, walls: Walls, rnd: () => number, progress: (p: number, t: string) => void) {
   const out: any = { huts: [], lamps: [], blooms: [], clues: [] }; const grp = new THREE.Group(); scene.add(grp);
-  const woodMat = new THREE.MeshStandardMaterial({ map: noiseTex(1, [96, 70, 48], 0.9, 3), roughness: 0.95 }), darkWood = new THREE.MeshStandardMaterial({ color: "#2e2218", roughness: 1 });
+  const woodTex = new THREE.TextureLoader().load("/valoria/tex/Wood_02.jpg"); woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping; woodTex.colorSpace = THREE.SRGBColorSpace; woodTex.anisotropy = 4; const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, color: "#9a8570", roughness: 0.92 }), darkWood = new THREE.MeshStandardMaterial({ color: "#2e2218", roughness: 1 });
   // boardwalk planks (instanced) and posts
   { const planks: any[] = [], posts: any[] = []; for (const s of segs) { const dx = s.x1 - s.x0, dz = s.z1 - s.z0, L = Math.hypot(dx, dz), yaw = Math.atan2(dx, dz); for (let d = 0; d < L; d += 0.62) { planks.push([s.x0 + s.ux * d, s.z0 + s.uz * d, yaw]); } for (let d = 0; d < L; d += 6) for (const sd of [-1, 1]) posts.push([s.x0 + s.ux * d - s.uz * sd * (WALK_W - 0.1), s.z0 + s.uz * d + s.ux * sd * (WALK_W - 0.1)]); }
     const pm = new THREE.InstancedMesh(new THREE.BoxGeometry(WALK_W * 2, 0.12, 0.56), woodMat, planks.length), d = new THREE.Object3D(); planks.forEach((q, i) => { d.position.set(q[0], WALK_Y - 0.06, q[1]); d.rotation.set(0, q[2], 0); d.scale.set(1, 1, 1); d.updateMatrix(); pm.setMatrixAt(i, d.matrix); }); pm.castShadow = pm.receiveShadow = true; grp.add(pm);
