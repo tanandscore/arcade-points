@@ -337,7 +337,7 @@ export class Game {
     if (this.swordInHand) this.holdInHand(sw); else { sw.position.set(0.34, 1.0, 0.12); sw.rotation.set(swing, sy, 0); } if (!this.swordInHand && atk < 0) { sw.rotation.set(-0.15 - (this.P.block ? 0.5 : 0), 0.15, 0.1); sw.position.set(0.36, 0.95, 0.15); }
     sh2.position.set(-0.36, 1.05, 0.2 + (this.P.block ? 0.2 : 0)); sh2.rotation.set(0, this.P.block ? 0.1 : 0.5, 0); if (this.P.block) sh2.position.set(-0.12, 1.2, 0.42);
     this.rig.visible = !(this.P.dead && this.P.deadT > 1.8);
-    pose(rg, { t: this.time, speed: this.P.speed, atk: atk >= 0 ? atk : -1, atkType: this.P.comboN === 1 ? 1 : 0, roll: this.P.roll >= 0 ? 1 : 0, parry: this.P.block ? 1 : 0, dead: this.P.dead ? 1 : undefined, stun: this.P.stun > 0 ? 1 : 0 }, 1 / 60);
+    pose(rg, { t: this.stridePhase(this.P.speed, this.time), speed: this.P.speed, atk: atk >= 0 ? atk : -1, atkType: this.P.comboN === 1 ? 1 : 0, roll: this.P.roll >= 0 ? 1 : 0, parry: this.P.block ? 1 : 0, dead: this.P.dead ? 1 : undefined, stun: this.P.stun > 0 ? 1 : 0 }, 1 / 60);
     for (const e of this.fxMeshes || []) this.scene.remove(e);
     if (this.fxPoints) { this.scene.remove(this.fxPoints); this.fxPoints.geometry.dispose(); this.fxPoints = null; }
     const pts = [...this.fx, ...this.pickups.map((p) => ({ x: p.x, y: p.y + 0.7 + Math.sin(p.t * 4) * 0.12, z: p.z, c: p.v === -1 ? "#ff4a6a" : p.v === 5 ? "#4aa3ff" : "#5de37a" }))];
@@ -347,6 +347,7 @@ export class Game {
     this.raf = requestAnimationFrame(this.loop); const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; if (!this.ready) return;
     try { if (this.mode === "play" && !this.paused) { this.update(dt); this.audio.tense(clamp(this.aggro / 3, 0, 1)); } this.place(); this.render(dt); } catch (e) { this.err = e; console.error("ardenfall", e); }
   }
+  stridePhase(sp, time) { const dt = Math.min(0.1, Math.max(0, time - (this._lt ?? time))); this._lt = time; this._ph = (this._ph || 0) + sp * 4.7 * 4.2 * dt; const f = 6 + Math.min(1.3, sp) * 5; return sp < 0.05 ? time : this._ph / f; }
   holdInHand(o) { const hb = this.rig.userData.rig.handR; hb.getWorldScale(this._v || (this._v = new THREE.Vector3())); const k = 1 / (this._v.x || 1); o.scale.setScalar(k); o.position.set(0, -0.05 * k, 0.03 * k); o.rotation.set(-0.35, 0, 0); }
   render(dt) { if (this.post) this.post.render(dt, this.flash || 0); else this.renderer.render(this.scene, this.camera); this.drawHud(); }
   // ---- HUD ---------------------------------------------------------------------------------------------------------------------
