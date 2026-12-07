@@ -168,6 +168,7 @@ export function makeSculptHero(scale: number, key = "hero", flip = false) {
       setW(up, qx(swing * 0.9).multiply(qz(inw)), sm0); setW(fo, qx(swing * 0.9 + flex).multiply(qz(inw * 0.6)), sm0);
     }
   };
+  r.handR = br.wr; r.handL = bl.wr;
   r.sync();
   const rootG = new THREE.Group(); rootG.add(wrap); rootG.userData.rig = r; rootG.userData.offhand = new THREE.Object3D(); r.root = rootG;
   return rootG;

@@ -40,7 +40,7 @@ export class Game {
     await step(0.72, "Meeting the villagers");
     // the hero: the real traveller sculpt, with a sword and shield carried on it
     this.rig = makeSculptHero(1, "trav"); fixUV(this.rig); sc.add(this.rig); this.rig.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-    this.sword = this.makeSword(); this.shield = this.makeShield(); this.rig.add(this.sword, this.shield);
+    this.sword = this.makeSword(); this.shield = this.makeShield(); this.rig.add(this.shield); { const hb = this.rig.userData.rig.handR; if (hb) { hb.add(this.sword); this.swordInHand = true; } else this.rig.add(this.sword); }
     this.P = { x: 2, z: 10, y: heightAt(2, 10), yaw: Math.PI, vy: 0, hp: 6, speed: 0, atk: -1, combo: 0, comboT: 0, queued: false, hitDone: false, block: false, roll: -1, rx: 0, rz: 0, inv: 0, stun: 0, dead: false, shootT: 0, ground: true, parry: 0 };
     this.spawnNpcs(); this.spawnEnemies(); this.spawnChests();
     await step(0.85, "Lighting the torches");
@@ -334,10 +334,10 @@ export class Game {
     // gear on the hero's hand: sword (right) and shield (left), carried by the body rig
     const s = this.save, sw = this.sword, sh2 = this.shield, rg = this.rig.userData.rig; sw.visible = !!s.items.sword; sh2.visible = !!s.items.shield;
     const atk = this.P.atk; let swing = -0.2, sy = 0; if (atk >= 0) { const q = atk, c = this.P.comboN; const a = q < 0.3 ? -(q / 0.3) * 1.2 : -1.2 + ((q - 0.3) / 0.7) * 2.8; swing = c === 1 ? 0 : a; sy = c === 1 ? (q < 0.3 ? 1.4 - q * 3 : -1.4 + (q - 0.3) * 4) : 0; if (c === 2) swing = q < 0.3 ? -2 : -2 + (q - 0.3) * 6; }
-    sw.position.set(0.34, 1.0, 0.12); sw.rotation.set(swing, sy, 0); if (atk < 0) { sw.rotation.set(-0.15 - (this.P.block ? 0.5 : 0), 0.15, 0.1); sw.position.set(0.36, 0.95, 0.15); }
+    if (this.swordInHand) this.holdInHand(sw); else { sw.position.set(0.34, 1.0, 0.12); sw.rotation.set(swing, sy, 0); } if (!this.swordInHand && atk < 0) { sw.rotation.set(-0.15 - (this.P.block ? 0.5 : 0), 0.15, 0.1); sw.position.set(0.36, 0.95, 0.15); }
     sh2.position.set(-0.36, 1.05, 0.2 + (this.P.block ? 0.2 : 0)); sh2.rotation.set(0, this.P.block ? 0.1 : 0.5, 0); if (this.P.block) sh2.position.set(-0.12, 1.2, 0.42);
     this.rig.visible = !(this.P.dead && this.P.deadT > 1.8);
-    pose(rg, { t: this.time, speed: this.P.speed, atk: atk >= 0 && this.P.comboN !== 1 ? -1 : -1, roll: this.P.roll >= 0 ? 1 : 0, parry: this.P.block ? 1 : 0, dead: this.P.dead ? 1 : undefined, stun: this.P.stun > 0 ? 1 : 0 }, 1 / 60);
+    pose(rg, { t: this.time, speed: this.P.speed, atk: atk >= 0 ? atk : -1, atkType: this.P.comboN === 1 ? 1 : 0, roll: this.P.roll >= 0 ? 1 : 0, parry: this.P.block ? 1 : 0, dead: this.P.dead ? 1 : undefined, stun: this.P.stun > 0 ? 1 : 0 }, 1 / 60);
     for (const e of this.fxMeshes || []) this.scene.remove(e);
     if (this.fxPoints) { this.scene.remove(this.fxPoints); this.fxPoints.geometry.dispose(); this.fxPoints = null; }
     const pts = [...this.fx, ...this.pickups.map((p) => ({ x: p.x, y: p.y + 0.7 + Math.sin(p.t * 4) * 0.12, z: p.z, c: p.v === -1 ? "#ff4a6a" : p.v === 5 ? "#4aa3ff" : "#5de37a" }))];
@@ -347,6 +347,7 @@ export class Game {
     this.raf = requestAnimationFrame(this.loop); const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; if (!this.ready) return;
     try { if (this.mode === "play" && !this.paused) { this.update(dt); this.audio.tense(clamp(this.aggro / 3, 0, 1)); } this.place(); this.render(dt); } catch (e) { this.err = e; console.error("ardenfall", e); }
   }
+  holdInHand(o) { const hb = this.rig.userData.rig.handR; hb.getWorldScale(this._v || (this._v = new THREE.Vector3())); const k = 1 / (this._v.x || 1); o.scale.setScalar(k); o.position.set(0, -0.05 * k, 0.03 * k); o.rotation.set(-0.35, 0, 0); }
   render(dt) { if (this.post) this.post.render(dt, this.flash || 0); else this.renderer.render(this.scene, this.camera); this.drawHud(); }
   // ---- HUD ---------------------------------------------------------------------------------------------------------------------
   objective() { const q = this.save.q, s = this.save; return ({ [QUEST.START]: "Talk to Elder Maren in the village", [QUEST.CABIN]: "Find the Hearthblade in the cabin chest (west of the green)", [QUEST.RETURN1]: "Return to Elder Maren", [QUEST.SHARDS]: `Recover the Chime Shards (${s.shards.filter(Boolean).length}/3): Briar Hollow, Ashen Ford, Greywatch`, [QUEST.RETURN2]: "Bring the shards to Elder Maren", [QUEST.GATE]: "Play the Gate Song (C, then 2 4 1) near the temple in the north", [QUEST.DUNGEON]: this.bossHint(), [QUEST.DONE]: "Chapter One complete. Explore, or find the heart charms" })[q] || ""; }

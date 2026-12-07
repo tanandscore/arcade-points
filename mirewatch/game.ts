@@ -50,13 +50,14 @@ export class Game {
     await step(0.62, "Lighting the lamps");
     for (const l of this.ow.lamps.slice(0, 3)) { const pl = new THREE.PointLight("#ffbf6a", 14, 22, 1.6); pl.position.set(l.x, l.y, l.z); sc.add(pl); }
     this.rig = makeSculptHero(1, "duel"); fixUV(this.rig); sc.add(this.rig); this.rig.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-    this.blade = this.makeBlade(); this.rig.add(this.blade);
+    this.blade = this.makeBlade(); { const hb = this.rig.userData.rig.handR; if (hb) { hb.add(this.blade); this.bladeInHand = true; } else this.rig.add(this.blade); }
     this.P = { x: 0, z: 12, y: groundAt(0, 12), yaw: Math.PI, vx: 0, vz: 0, hp: 100, max: 100, sta: 100, speed: 0, atk: -1, comboN: 0, comboT: 0, queued: false, hitDone: false, block: false, parry: 0, roll: -1, rx: 0, rz: 0, inv: 0, stun: 0, ward: 0, oilT: 0, burn: 0, dead: false, deadT: 0, kx: 0, kz: 0, flameCd: 0 };
     this.spawnNpcs(); this.spawnClues(); this.spawnBlooms();
     await step(0.8, "Raising the bats"); this.bat = await loadGLB("/ardenfall/bat.glb").catch(() => null); this.spawnBats();
     await step(0.88, "Finding the beasts"); await this.spawnBeasts();
     this.resize(); if (this.q.shadow) { try { this.post = makePost(this.renderer, this.scene, this.camera, { bloom: 0.55, threshold: 0.8, vig: 0.6, grain: 0.035, tint: [0.94, 1.0, 1.02], sat: 0.92, contrast: 1.04 }); this.post.setSize(this.W, this.H); } catch (e) { console.error(e); this.post = null; } } this.applySave(); this.keyHandlers(); this.place(); this.render(0); progress(1, "Ready"); this.ready = true; this.last = performance.now(); this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop);
   }
+  holdInHand(o) { const hb = this.rig.userData.rig.handR; hb.getWorldScale(this._v || (this._v = new THREE.Vector3())); const k = 1 / (this._v.x || 1); o.scale.setScalar(k); o.position.set(0, -0.05 * k, 0.03 * k); o.rotation.set(-0.35, 0, 0); }
   makeBlade() { const g = new THREE.Group(); const steel = new THREE.MeshStandardMaterial({ color: "#d9e2ee", metalness: 0.95, roughness: 0.2, emissive: "#000" }); this.bladeMat = steel; const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 1.05), steel); b.position.z = 0.62; const gd = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.035, 0.05), new THREE.MeshStandardMaterial({ color: "#3b2b1c", metalness: 0.5, roughness: 0.5 })); gd.position.z = 0.09; const gr = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.2, 6), new THREE.MeshStandardMaterial({ color: "#241810" })); gr.rotation.x = Math.PI / 2; g.add(b, gd, gr); g.traverse((o) => (o.castShadow = true)); return g; }
   // ---- people, clues, plants ----------------------------------------------------------------------------------------------------
   spawnNpcs() {
@@ -270,7 +271,7 @@ export class Game {
     this.moon.position.set(P.x - 40, 60, P.z - 30); this.moon.target.position.set(P.x, P.y, P.z); this.moon.target.updateMatrixWorld();
     this.scene.fog.density = this.sense ? 0.009 : 0.013;
     const atk = P.atk; this.blade.visible = true; let sw = -0.25, sy = 0.15; if (atk >= 0) { const q = atk, c = P.comboN; const a = q < 0.3 ? -(q / 0.3) * 1.3 : -1.3 + ((q - 0.3) / 0.7) * 3; sw = c === 2 ? 0 : a; sy = c === 2 ? (q < 0.3 ? 1.4 - q * 3 : -1.4 + (q - 0.3) * 4) : 0.1; }
-    this.blade.position.set(0.34, 1.0, 0.12); this.blade.rotation.set(P.block ? -1.2 : sw, P.block ? 0.4 : sy, 0.1);
+    if (this.bladeInHand) { this.holdInHand(this.blade); } else { this.blade.position.set(0.34, 1.0, 0.12); this.blade.rotation.set(P.block ? -1.2 : sw, P.block ? 0.4 : sy, 0.1); }
     this.rig.visible = !(P.dead && P.deadT > 2);
     pose(this.rig.userData.rig, { t: this.time, speed: P.speed, atk: atk >= 0 ? atk : -1, atkType: P.comboN === 2 ? 1 : 0, roll: P.roll >= 0 ? 1 : 0, parry: P.block ? 1 : 0, dead: P.dead ? 1 : undefined, stun: P.stun > 0 ? 1 : 0 }, 1 / 60);
     for (const e of this.fxMeshes || []) this.scene.remove(e); if (this.fxPoints) { this.scene.remove(this.fxPoints); this.fxPoints.geometry.dispose(); this.fxPoints = null; }
