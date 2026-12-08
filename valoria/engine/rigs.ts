@@ -144,7 +144,7 @@ export function makeSculptHero(scale: number, key = "hero", flip = false) {
       for (let q = 0; q < 4; q++) { si[i * 4 + q] = segs[order[q][1]].b; sw[i * 4 + q] = ws[q] / tot; }
     }
     g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(sw, 4));
-    const mat = n.material.clone(); mat.side = THREE.DoubleSide; if (mat.metalness !== undefined) mat.metalness = Math.min(mat.metalness, 0.35); if (mat.roughness !== undefined) mat.roughness = Math.max(0.65, mat.roughness); if (key !== "hero" && mat.map) { mat.emissiveMap = mat.map; mat.emissive = new THREE.Color(1, 1, 1); mat.emissiveIntensity = 0.55; mat.metalness = 0.15; }
+    const mat = n.material.clone(); for (const k in mat) { const t = mat[k]; if (t && t.isTexture && t.channel > 0) t.channel = 0; } mat.needsUpdate = true; mat.side = THREE.DoubleSide; if (mat.metalness !== undefined) mat.metalness = Math.min(mat.metalness, 0.35); if (mat.roughness !== undefined) mat.roughness = Math.max(0.65, mat.roughness); if (key !== "hero" && mat.map) { mat.emissiveMap = mat.map; mat.emissive = new THREE.Color(1, 1, 1); mat.emissiveIntensity = 0.55; mat.metalness = 0.15; }
     const sm = new THREE.SkinnedMesh(g, mat); sm.castShadow = true; sm.frustumCulled = false; sm.add(root); sm.bind(skel, new THREE.Matrix4()); skinned.push(sm); out.add(sm);
   });
   if (!skinned.length) return null;
