@@ -1,8 +1,7 @@
 // @ts-nocheck
 // ARDENFALL: Chime of the Lost Vale. Third-person lock-on sword adventure: village, overworld, temple dungeon, boss.
 import * as THREE from "three";
-import { loadHumanAssets, makeSculptHero, makeKnight } from "@/valoria/engine/rigs";
-import { pose } from "@/valoria/engine/chars";
+import { makeActor, pose } from "./actor";
 import { buildTerrain, buildOverworld, buildDungeon, heightAt, Walls, loadGLB, place, makeCrate, R, DUN, WATER_Y, LAKE, fixUV, dry } from "./world";
 import { Audio } from "./audio";
 import { creature } from "./fauna";
@@ -33,14 +32,14 @@ export class Game {
     this.hemi = new THREE.HemisphereLight("#cfe8ff", "#5b6a3a", 1.5); sc.add(this.hemi);
     this.sun = new THREE.DirectionalLight("#fff1d0", 3.0); this.sun.position.set(40, 60, 25); sc.add(this.sun, this.sun.target);
     if (this.q.shadow) { const s = this.sun.shadow; this.sun.castShadow = true; s.mapSize.set(2048, 2048); const c = s.camera; c.left = c.bottom = -42; c.right = c.top = 42; c.near = 1; c.far = 180; s.bias = -0.0005; s.normalBias = 0.05; }
-    await step(0.05, "Waking the characters"); await loadHumanAssets("/valoria/");
+    await step(0.05, "Waking the characters"); this.kingGL = await loadGLB("/ardenfall/armoredking.glb").catch(() => null); this.knightGL = await loadGLB("/ardenfall/calibur.glb").catch(() => null); this.npcGL = {}; for (const n of ["overlord", "fantasywarrior", "soulkeeper"]) this.npcGL[n] = await loadGLB("/ardenfall/" + n + ".glb").catch(() => null);
     this.audio = new Audio(); this.walls = new Walls();
     await step(0.15, "Shaping the valley"); buildTerrain(sc);
     this.ow = await buildOverworld(sc, this.walls, this.rnd, progress);
     await step(0.65, "Building the temple"); this.crate = { scene: makeCrate() }; this.dun = buildDungeon(sc, this.walls, this.crate);
     await step(0.72, "Meeting the villagers");
     // the hero: the real traveller sculpt, with a sword and shield carried on it
-    this.rig = makeSculptHero(1, "trav"); fixUV(this.rig); sc.add(this.rig); this.rig.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    this.rig = makeActor(this.kingGL, { height: 1.85, yawOff: Math.PI, measure: "WALK_player_Root", clips: { idle: "FIGHTIDLE_Root", walk: "WALK_player_Root", run: "run_player_Root" } }); this.rig.userData.rig.handR = null; sc.add(this.rig); this.rig.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     this.sword = this.makeSword(); this.shield = this.makeShield(); this.rig.add(this.shield); { const hb = this.rig.userData.rig.handR; if (hb) { hb.add(this.sword); this.swordInHand = true; } else this.rig.add(this.sword); }
     this.P = { x: 2, z: 10, y: heightAt(2, 10), yaw: Math.PI, vy: 0, hp: 6, speed: 0, atk: -1, combo: 0, comboT: 0, queued: false, hitDone: false, block: false, roll: -1, rx: 0, rz: 0, inv: 0, stun: 0, dead: false, shootT: 0, ground: true, parry: 0 };
     this.spawnNpcs(); this.spawnEnemies(); this.spawnChests();
@@ -52,7 +51,7 @@ export class Game {
   makeSword() { const g = new THREE.Group(); const m = new THREE.MeshStandardMaterial({ color: "#dfe6ee", metalness: 0.9, roughness: 0.25 }), gold = new THREE.MeshStandardMaterial({ color: "#c9a24a", metalness: 0.7, roughness: 0.4 }); const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.015, 0.95), m); b.position.z = 0.55; const gd = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.04, 0.05), gold); gd.position.z = 0.07; const gr = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 6), new THREE.MeshStandardMaterial({ color: "#5a3a22" })); gr.rotation.x = Math.PI / 2; g.add(b, gd, gr); g.traverse((o) => (o.castShadow = true)); g.visible = false; return g; }
   makeShield() { const g = new THREE.Group(); const body = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.3, 0.07, 18), new THREE.MeshStandardMaterial({ color: "#2a5aa8", metalness: 0.3, roughness: 0.5 })); body.rotation.z = Math.PI / 2; const rim = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.025, 6, 20), new THREE.MeshStandardMaterial({ color: "#c9a24a", metalness: 0.8, roughness: 0.35 })); rim.rotation.y = Math.PI / 2; const boss = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshStandardMaterial({ color: "#c9a24a", metalness: 0.8, roughness: 0.3 })); boss.position.x = 0.05; g.add(body, rim, boss); g.visible = false; return g; }
   spawnNpcs() {
-    const sc = this.scene, add = (look, name, x, z, yaw, lines) => { const rg = makeSculptHero(look === "noble" ? 0.98 : 1, look); if (!rg) return; rg.position.set(x, heightAt(x, z), z); rg.rotation.y = yaw; sc.add(rg); fixUV(rg); this.npcs.push({ name, look, x, z, y: heightAt(x, z), yaw, rig: rg, lines, t: Math.random() * 6 }); };
+    const sc = this.scene, add = (look, name, x, z, yaw, lines) => { const NP = { noble: ["overlord", 1.9, 0], duel: ["fantasywarrior", 1.8, 0], doctor: ["soulkeeper", 1.7, 0], trav: ["fantasywarrior", 1.7, 0] }[look] || ["overlord", 1.8, 0]; const gl = this.npcGL[NP[0]]; if (!gl) return; const rg = makeActor(gl, { height: NP[1], yawOff: NP[2], still: 0 }); rg.position.set(x, heightAt(x, z), z); rg.rotation.y = yaw; sc.add(rg); fixUV(rg); this.npcs.push({ name, look, x, z, y: heightAt(x, z), yaw, rig: rg, lines, t: Math.random() * 6 }); };
     add("noble", "Elder Maren", 0, -6, 0, "elder"); add("duel", "Tobin the Merchant", 9, 5, -2.2, "merchant"); add("doctor", "Healer Ysolde", -9, 8, 2.2, "healer"); add("trav", "Piper", -26, 30, 0.8, "piper");
   }
   spawnEnemies() {
@@ -63,7 +62,7 @@ export class Game {
     for (const [dx, dz] of [[-6, 4], [6, -4], [0, -9]]) this.addKnight(DUN.x + dx, r0.cz + dz, { dun: 1, home: [DUN.x + dx, r0.cz + dz] });
     for (const [dx, dz] of [[-6, -4], [6, 4]]) this.addKnight(DUN.x + dx, r2.cz + dz, { dun: 2, home: [DUN.x + dx, r2.cz + dz] });
   }
-  addKnight(x, z, o = {}) { if (!o.dun) [x, z] = dry(x, z); const rg = makeKnight("watch", 1.12); if (!rg) return; const y = o.dun ? 0 : heightAt(x, z); rg.position.set(x, y, z); fixUV(rg); this.scene.add(rg); rg.traverse((m) => { if (m.isMesh) m.castShadow = true; }); this.enemies.push({ kind: "knight", x, y, z, yaw: Math.random() * 6, hp: 4, max: 4, rig: rg, st: "idle", t: 0, windup: 0, cd: 1 + Math.random(), r: 0.5, atk: -1, hitDone: false, stun: 0, hurt: 0, dead: false, home: [x, z], camp: o.camp, dun: o.dun || 0, speed: 0 }); }
+  addKnight(x, z, o = {}) { if (!o.dun) [x, z] = dry(x, z); if (!this.knightGL) return; const rg = makeActor(this.knightGL, { height: 2.0, yawOff: 0, measure: "Idle", clips: { idle: "Idle", walk: "Walk", attack: "Attack1", stun: "Stun", death: "Death" } }); const y = o.dun ? 0 : heightAt(x, z); rg.position.set(x, y, z); fixUV(rg); this.scene.add(rg); rg.traverse((m) => { if (m.isMesh) m.castShadow = true; }); this.enemies.push({ kind: "knight", x, y, z, yaw: Math.random() * 6, hp: 4, max: 4, rig: rg, st: "idle", t: 0, windup: 0, cd: 1 + Math.random(), r: 0.5, atk: -1, hitDone: false, stun: 0, hurt: 0, dead: false, home: [x, z], camp: o.camp, dun: o.dun || 0, speed: 0 }); }
   // ---- wildlife: brown bears that guard the forest, and a herd of elk -------------------------------------------------------
   spawnBears() {
     if (!this.bearGL) return;
