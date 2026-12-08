@@ -4,6 +4,7 @@
 //    mesh is skinned to it automatically (nearest-bone weights).
 // Both are driven from the same pose values the old cartoon rig used, so the AI and game code did not change.
 import * as THREE from "three";
+import { fixLoader } from "./fixuv";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { clone as skClone } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -11,7 +12,7 @@ import { clone as skClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 export const humanAssets: any = { knight: null, hero: null, mald: null, noble: null, doctor: null, trav: null, duel: null, maldN: 0, maldMax: 3 };
 
 export async function loadHumanAssets(base: string) {
-  const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder as any);
+  const gl = fixLoader(new GLTFLoader()); gl.setMeshoptDecoder(MeshoptDecoder as any);
   const load = (u: string) => new Promise<any>((res, rej) => gl.load(u, res, undefined, rej));
   const [k, h, md] = await Promise.all([load(base + "knight.glb").catch((e) => { console.warn("knight model", e); return null; }), load(base + "hero.glb").catch((e) => { console.warn("hero model", e); return null; }), load(base + "mald.glb").catch((e) => { console.warn("mald model", e); return null; })]);
   const civ = await Promise.all(["civ_noble", "civ_doctor", "civ_traveller", "civ_duelist"].map((n) => load(base + n + ".glb").catch((e) => { console.warn(n, e); return null; })));

@@ -1,6 +1,7 @@
 // Valoria characters: code-built hooded hero, guard archetypes, instanced crowd, boss GLB loader, galleon.
 import * as THREE from "three";
 import { makeKnight, makeSculptHero, humanAssets } from "./rigs";
+import { fixLoader } from "./fixuv";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
@@ -102,7 +103,7 @@ export class Crowd { n: any; list: any; rigs: any; scene: any; lastT: any; looks
 }
 
 // ---- boss GLBs ------------------------------------------------------------------------------------------------------
-const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+const loader = fixLoader(new GLTFLoader()); loader.setMeshoptDecoder(MeshoptDecoder);
 export function loadBoss(url, height = 3.4) {
   return new Promise((res, rej) => loader.load(url, (g) => {
     const m = g.scene, box = new THREE.Box3().setFromObject(m), sz = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());

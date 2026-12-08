@@ -1,6 +1,7 @@
 // Valoria scenery: real art placed around the night city: a dead-leaf forest ring, plaza-edge trees, outskirts tavern houses, forest-floor ground.
 // Models come from the project owner's art packs (trees_set_a, house with timber frame), shrunk to run in a browser.
 import * as THREE from "three";
+import { fixLoader } from "./fixuv";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { rng } from "./util";
@@ -29,7 +30,7 @@ export function instance(scene: THREE.Scene, root: any, spots: number[][], tint:
 }
 
 export async function loadScenery(game: any, base: string) {
-  const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder as any); const sc: THREE.Scene = game.scene, R = rng(41), W = game.W;
+  const gl = fixLoader(new GLTFLoader()); gl.setMeshoptDecoder(MeshoptDecoder as any); const sc: THREE.Scene = game.scene, R = rng(41), W = game.W;
   const dark = new THREE.Color(0.24, 0.25, 0.3), f = game.q.pr <= 1 ? 0.5 : 1;
   // ---- forest floor: dark leaf litter and moss outside the streets
   const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d")!; g.fillStyle = "#1c1a14"; g.fillRect(0, 0, 256, 256);

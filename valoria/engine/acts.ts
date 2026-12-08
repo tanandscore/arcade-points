@@ -2,6 +2,7 @@
 // for the nine new contracts. Built from the project owner's art: the forest cabin diorama, the ornate round temple, the rocky terrain patch,
 // and carved-stone / green-tile / ornament textures taken from the dwarf kit and the temple.
 import * as THREE from "three";
+import { fixLoader } from "./fixuv";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { Builder, ART } from "./world";
@@ -140,7 +141,7 @@ export function buildActs(g: any) {
 
 // models and trees (async, loaded after the world is up)
 export async function loadActScenery(g: any, base: string) {
-  const gl = new GLTFLoader(); gl.setMeshoptDecoder(MeshoptDecoder as any); const sc: THREE.Scene = g.scene, R = rng(93), f = g.q.pr <= 1 ? 0.5 : 1, dark = new THREE.Color(0.24, 0.25, 0.3);
+  const gl = fixLoader(new GLTFLoader()); gl.setMeshoptDecoder(MeshoptDecoder as any); const sc: THREE.Scene = g.scene, R = rng(93), f = g.q.pr <= 1 ? 0.5 : 1, dark = new THREE.Color(0.24, 0.25, 0.3);
   const jobs: Promise<any>[] = [];
   // cabin diorama (modern props were removed from the file): lift so the cabin floor sits at ground level
   jobs.push(load(gl, base + "hollow_cabin.glb").then((m) => {
