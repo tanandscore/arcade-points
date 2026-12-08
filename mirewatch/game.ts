@@ -54,7 +54,7 @@ export class Game {
     this.P = { x: 0, z: 12, y: groundAt(0, 12), yaw: Math.PI, vx: 0, vz: 0, hp: 100, max: 100, sta: 100, speed: 0, atk: -1, comboN: 0, comboT: 0, queued: false, hitDone: false, block: false, parry: 0, roll: -1, rx: 0, rz: 0, inv: 0, stun: 0, ward: 0, oilT: 0, burn: 0, dead: false, deadT: 0, kx: 0, kz: 0, flameCd: 0 };
     this.spawnNpcs(); await this.swapHealer(); this.spawnClues(); this.spawnBlooms();
     await step(0.8, "Raising the bats"); this.bat = await loadGLB("/ardenfall/bat.glb").catch(() => null); this.spawnBats();
-    await step(0.88, "Finding the beasts"); await this.spawnBeasts();
+    await step(0.88, "Finding the beasts"); await this.spawnBeasts(); await this.spawnGhouls();
     this.resize(); if (this.q.shadow) { try { this.post = makePost(this.renderer, this.scene, this.camera, { bloom: 0.55, threshold: 0.8, vig: 0.6, grain: 0.035, tint: [0.94, 1.0, 1.02], sat: 0.92, contrast: 1.04 }); this.post.setSize(this.W, this.H); } catch (e) { console.error(e); this.post = null; } } this.applySave(); this.keyHandlers(); this.place(); this.render(0); progress(1, "Ready"); this.ready = true; this.last = performance.now(); this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop);
   }
   stridePhase(sp, time) { const dt = Math.min(0.1, Math.max(0, time - (this._lt ?? time))); this._lt = time; this._ph = (this._ph || 0) + sp * 4.7 * 4.2 * dt; const f = 6 + Math.min(1.3, sp) * 5; return sp < 0.05 ? time : this._ph / f; }
@@ -94,9 +94,36 @@ export class Game {
       this.enemies.push({ kind: "beast", key, B, x, y, z, yaw: Math.PI, hp: B.hp, max: B.hp, rig: w, inner, mats, st: "sleep", t: 0, cd: 2, r: 2.1, stun: 0, dead: false, deadT: 0, home: [x, z], wind: 0, atk: "", burn: 0, hurt: 0, phase: 1, vuln: 0, dashX: 0, dashZ: 0, hitDone: false, contract: key === "stalker" ? 1 : 2 });
     }
   }
+  async spawnGhouls() {
+    const gl = await loadGLB("/mirewatch/ghoul.glb").catch(() => null); if (!gl) return;
+    const clip = gl.animations[0] ? THREE.AnimationUtils.subclip(gl.animations[0], "idle", 24, 150, 30) : null;
+    const at = [["fisher", 6, -4], ["fisher", -5, 6], ["gibbet", 5, 4], ["gibbet", -6, -3], ["cairn", 3, 5]];
+    for (const [key, dx, dz] of at) {
+      const I = ISLES[key]; let x = I.x + dx, z = I.z + dz; if (!isLand(x, z)) [x, z] = landNear(x, z); const y = groundAt(x, z);
+      const m = skClone(gl.scene); fixUV(m); m.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(m), sz = bx.getSize(new THREE.Vector3()), k = 1.8 / (sz.y || 1);
+      const inner = new THREE.Group(); inner.add(m); m.scale.setScalar(k); m.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(inner); m.position.set(-(b2.min.x + b2.max.x) / 2, -b2.min.y, -(b2.min.z + b2.max.z) / 2);
+      const w = new THREE.Group(); w.add(inner); w.position.set(x, y, z); this.scene.add(w);
+      const mats = []; m.traverse((o) => { if (o.isMesh || o.isSkinnedMesh) { o.castShadow = true; o.frustumCulled = false; o.material = o.material.clone(); o.material.emissive = new THREE.Color(0, 0, 0); mats.push(o.material); } });
+      const mx = new THREE.AnimationMixer(m); if (clip) mx.clipAction(clip).play(); mx.setTime(Math.random() * 4);
+      this.enemies.push({ kind: "ghoul", x, y, z, yaw: Math.random() * 6, hp: 45, max: 45, rig: w, inner, mats, mixer: mx, st: "wander", t: Math.random() * 6, cd: 1, r: 0.9, stun: 0, dead: false, deadT: 0, home: [x, z], burn: 0, hurt: 0, wind: 0, hitDone: false });
+    }
+  }
+  ghoulAI(e, dt) {
+    const P = this.P; e.t += dt; e.cd -= dt; e.mixer && e.mixer.update(dt * (e.st === "chase" ? 1.6 : 1)); const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz) || 1, toP = Math.atan2(dx, dz);
+    const ok = (x, z) => terrainAt(x, z) > -0.5 && Math.hypot(x - e.home[0], z - e.home[1]) < 34; const mv = (sp) => { const nx = e.x + Math.sin(e.yaw) * sp * dt, nz = e.z + Math.cos(e.yaw) * sp * dt; if (ok(nx, nz)) { e.x = nx; e.z = nz; } else e.yaw += dt * 3; };
+    let lean = 0.05;
+    if (e.stun > 0) { e.stun -= dt; lean = -0.2; }
+    else if (P.dead) { e.st = "wander"; }
+    else if (e.st === "wander") { if (d < 18) { e.st = "chase"; this.audio.sfx("roar"); } else { e.yaw += Math.sin(e.t * 0.5) * dt * 0.6; if (Math.sin(e.t * 0.3) > 0.4) mv(0.7); lean = 0.12; } }
+    else if (e.st === "chase") { e.yaw += clamp(wrap(toP - e.yaw), -2.6 * dt, 2.6 * dt); lean = 0.28; if (d > 34) e.st = "wander"; else if (d > 1.9) mv(3.0); else if (e.cd <= 0) { e.st = "wind"; e.t = 0; e.hitDone = false; } }
+    else if (e.st === "wind") { e.yaw += clamp(wrap(toP - e.yaw), -3 * dt, 3 * dt); lean = -0.25; for (const m of e.mats) m.emissive.setRGB(0.4, 0.03, 0); if (e.t > 0.55) { e.st = "strike"; e.t = 0; for (const m of e.mats) m.emissive.setRGB(0, 0, 0); } }
+    else if (e.st === "strike") { lean = 0.55; if (!e.hitDone && e.t > 0.1) { e.hitDone = true; if (d < 2.6) this.hitPlayerFrom(e, 14, false); } if (e.t > 0.45) { e.st = "chase"; e.cd = 1.5; e.t = 0; } }
+    e.inner.rotation.x = lerp(e.inner.rotation.x, lean, dt * 8); if (e.st !== "wind") for (const m of e.mats) m.emissive.setRGB(e.hurt > 0 ? 0.35 : 0, e.hurt > 0 ? 0.06 : 0, 0);
+    e.y = lerp(e.y, groundAt(e.x, e.z), 0.2); e.rig.position.set(e.x, e.y, e.z); e.rig.rotation.y = e.yaw;
+  }
   // ---- save / state --------------------------------------------------------------------------------------------------------------
   reset() {
-    for (const e of this.enemies) { if (e.kind === "bat") { e.dead = false; e.hp = e.max; e.rig.visible = true; e.x = e.home[0]; e.z = e.home[1]; } else { e.dead = false; e.hp = e.max; e.st = "sleep"; e.x = e.home[0]; e.z = e.home[1]; e.rig.visible = true; e.rig.rotation.set(0, Math.PI, 0); e.inner.rotation.set(0, 0, 0); e.deadT = 0; e.burn = 0; } }
+    for (const e of this.enemies) { if (e.kind === "ghoul") { e.dead = false; e.hp = e.max; e.st = "wander"; e.x = e.home[0]; e.z = e.home[1]; e.rig.visible = true; e.inner.rotation.set(0, 0, 0); e.deadT = 0; } else if (e.kind === "bat") { e.dead = false; e.hp = e.max; e.rig.visible = true; e.x = e.home[0]; e.z = e.home[1]; } else { e.dead = false; e.hp = e.max; e.st = "sleep"; e.x = e.home[0]; e.z = e.home[1]; e.rig.visible = true; e.rig.rotation.set(0, Math.PI, 0); e.inner.rotation.set(0, 0, 0); e.deadT = 0; e.burn = 0; } }
     for (const c of this.clues) { c.found = false; c.g.visible = true; } for (const b of this.blooms) { b.got = false; b.m.visible = b.stem.visible = b.l.visible = true; }
     const P = this.P; Object.assign(P, { dead: false, deadT: 0, atk: -1, roll: -1, inv: 0, stun: 0, ward: 0, oilT: 0, burn: 0, vx: 0, vz: 0, block: false, sta: 100 }); this.dialogue = null; this.foot = []; this.sense = false; this.beastFight = null;
   }
@@ -183,11 +210,12 @@ export class Game {
   hurt(e, dmg, dx, dz, fire = false) {
     if (e.dead) return; if (e.kind === "beast") { if (this.P.oilT <= 0 && !fire) { dmg *= 0.3; if (!this.toldOil) { this.toldOil = 1; this.toast("Your plain steel barely scratches it. A hunter oils the blade first."); } } if (e.vuln > 0) dmg *= 1.5; e.hp -= dmg; if (e.st === "sleep") this.wakeBeast(e); } else e.hp -= dmg;
     e.hurt = 0.2; this.shake = Math.max(this.shake, 0.25); this.audio.sfx("hit"); for (let i = 0; i < 6; i++) this.fx.push({ x: e.x + (Math.random() - 0.5), y: (e.y || 0) + 1 + Math.random(), z: e.z + (Math.random() - 0.5), life: 0.35, c: e.kind === "beast" ? "#a8ff6a" : "#8a1a1a" });
-    if (e.hp <= 0) this.kill(e); else if (e.kind === "bat") { e.stun = 0.3; }
+    if (e.hp <= 0) this.kill(e); else if (e.kind === "bat" || e.kind === "ghoul") { e.stun = 0.35; }
   }
   kill(e) {
     e.dead = true; e.deadT = 0; this.audio.sfx(e.kind === "beast" ? "die" : "coin"); const s = this.save;
-    if (e.kind === "bat") { s.bats++; if (s.bats >= 5 && s.c[0] === 1) { s.c[0] = 3; s.coin += 60; this.toast("Contract complete: Lantern Moths (+60 coin). Read the board."); this.doSave(false); } else if (s.c[0] === 1) this.toast(`Bats: ${s.bats}/5`); }
+    if (e.kind === "ghoul") { s.coin += 12; this.toast("Ghoul slain (+12 coin)"); }
+    else if (e.kind === "bat") { s.bats++; if (s.bats >= 5 && s.c[0] === 1) { s.c[0] = 3; s.coin += 60; this.toast("Contract complete: Lantern Moths (+60 coin). Read the board."); this.doSave(false); } else if (s.c[0] === 1) this.toast(`Bats: ${s.bats}/5`); }
     else { s.dead[e.contract - 1] = 1; s.c[e.contract] = 3; const rew = e.contract === 1 ? 150 : 300; s.coin += rew; this.beastFight = null; this.audio.music("fen"); this.toast(`${e.B.name} is dead (+${rew} coin)`); this.doSave(false); if (e.contract === 2) setTimeout(() => this.onEvent("victory"), 3200); }
   }
   wakeBeast(e) { if (e.st !== "sleep") return; e.st = "stalk"; e.t = 0; e.cd = 1.2; this.beastFight = e; this.audio.music("fight"); this.audio.sfx("roar"); this.shake = 0.9; this.toast(e.B.name); }
@@ -226,10 +254,10 @@ export class Game {
   }
   updateEnemies(dt) {
     const P = this.P; for (const e of this.enemies) {
-      if (e.dead) { e.deadT += dt; if (e.kind === "beast") { e.inner.rotation.z = Math.min(1.4, e.deadT * 1.2); e.rig.position.y -= dt * 0.15; if (e.deadT > 5) e.rig.visible = false; } else { e.rig.position.y -= dt * 3; e.rig.rotation.z += dt * 4; if (e.deadT > 1.5) e.rig.visible = false; } continue; }
+      if (e.dead) { e.deadT += dt; if (e.kind === "beast") { e.inner.rotation.z = Math.min(1.4, e.deadT * 1.2); e.rig.position.y -= dt * 0.15; if (e.deadT > 5) e.rig.visible = false; } else if (e.kind === "ghoul") { e.inner.rotation.x = Math.max(-1.45, -e.deadT * 3); e.rig.position.y -= dt * 0.12; if (e.deadT > 5) e.rig.visible = false; } else { e.rig.position.y -= dt * 3; e.rig.rotation.z += dt * 4; if (e.deadT > 1.5) e.rig.visible = false; } continue; }
       e.hurt = Math.max(0, e.hurt - dt); if (e.burn > 0) { e.burn -= dt; e.hp -= 6 * dt; if (e.hp <= 0) { this.kill(e); continue; } }
-      { const far = Math.hypot(e.x - P.x, e.z - P.z) > 85; if (far && this.beastFight !== e && (e.kind === "bat" || e.st === "sleep" || e.st === "stalk")) { e.rig.visible = false; continue; } if (!e.dead) e.rig.visible = true; }
-      if (e.kind === "bat") this.batAI(e, dt); else this.beastAI(e, dt);
+      { const far = Math.hypot(e.x - P.x, e.z - P.z) > 85; if (far && this.beastFight !== e && (e.kind === "bat" || e.kind === "ghoul" || e.st === "sleep" || e.st === "stalk")) { e.rig.visible = false; continue; } if (!e.dead) e.rig.visible = true; }
+      if (e.kind === "bat") this.batAI(e, dt); else if (e.kind === "ghoul") this.ghoulAI(e, dt); else this.beastAI(e, dt);
     }
   }
   batAI(e, dt) {

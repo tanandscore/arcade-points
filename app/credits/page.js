@@ -36,6 +36,7 @@ const PROPS = [
   ["Maple trees pack, lowpoly, game ready, LODs (CC BY 4.0)", "LOLIPOP (sketchfab.com/lolipop_1707)", "The maple forest around the castle in Spellwright"],
 ];
 const GAME_ART = [
+  ["Ghoul (CC BY 4.0)", "DJMaesen (sketchfab.com/bumstrum)", "Mirewatch: the Ghouls of the fen"],
   ["Plague Doctor - Bone Mask & Warding Cane (CC BY 4.0)", "Pigcraft (sketchfab.com/s8819296)", "Mirewatch: Mother Quill the healer"],
   ["Brown Mud Leaves 01 texture (CC0)", "Rob Tuytel (polyhaven.com)", "Mirewatch: the fen ground"],
   ["Exalted Beast (CC BY 4.0)", "Spinnee (sketchfab.com/Spinnee)", "Mirewatch: the Reed Stalker"],
