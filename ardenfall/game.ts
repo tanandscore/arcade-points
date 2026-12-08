@@ -248,6 +248,7 @@ export class Game {
       if (!here) continue;
       if (e.dead) { e.deadT += dt; if (e.kind === "knight") pose(e.rig.userData.rig, { t: this.time, speed: 0, dead: 1 }, dt); else { e.rig.position.y -= dt * 2; e.rig.rotation.z += dt * 3; } if (e.deadT > 3) e.rig.visible = false; continue; }
       e.hurt = Math.max(0, e.hurt - dt); const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz);
+      if (d > 80 && e.st !== "chase" && e.st !== "windup" && e.st !== "strike") { e.rig.visible = false; continue; }
       if (e.kind === "knight") this.knightAI(e, dt, dx, dz, d); else if (e.kind === "bat") this.batAI(e, dt, dx, dz, d); else if (e.kind === "boss") this.bossAI(e, dt, dx, dz, d);
       if (e.st === "chase" || e.st === "windup" || e.st === "strike") aggro++;
       if (e.kx || e.kz) { e.x += (e.kx || 0) * dt; e.z += (e.kz || 0) * dt; e.kx *= 0.88; e.kz *= 0.88; }

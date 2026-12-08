@@ -222,6 +222,7 @@ export class Game {
     const P = this.P; for (const e of this.enemies) {
       if (e.dead) { e.deadT += dt; if (e.kind === "beast") { e.inner.rotation.z = Math.min(1.4, e.deadT * 1.2); e.rig.position.y -= dt * 0.15; if (e.deadT > 5) e.rig.visible = false; } else { e.rig.position.y -= dt * 3; e.rig.rotation.z += dt * 4; if (e.deadT > 1.5) e.rig.visible = false; } continue; }
       e.hurt = Math.max(0, e.hurt - dt); if (e.burn > 0) { e.burn -= dt; e.hp -= 6 * dt; if (e.hp <= 0) { this.kill(e); continue; } }
+      { const far = Math.hypot(e.x - P.x, e.z - P.z) > 85; if (far && this.beastFight !== e && (e.kind === "bat" || e.st === "sleep" || e.st === "stalk")) { e.rig.visible = false; continue; } if (!e.dead) e.rig.visible = true; }
       if (e.kind === "bat") this.batAI(e, dt); else this.beastAI(e, dt);
     }
   }
