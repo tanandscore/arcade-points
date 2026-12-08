@@ -46,7 +46,8 @@ export function buildFen(scene: any) {
   const g = new THREE.Group(); scene.add(g); const N = 190, S = R * 2.1; const geo = new THREE.PlaneGeometry(S, S, N, N); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position, col = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), h = terrainAt(x, z); p.setY(i, h); const t = Math.max(0, Math.min(1, (h + 0.5) / 2)); const m = noise(x * 0.3, z * 0.3); col[i * 3] = 0.22 + t * 0.16 + m * 0.05; col[i * 3 + 1] = 0.22 + t * 0.2 + m * 0.05; col[i * 3 + 2] = 0.15 + t * 0.07; }
   geo.setAttribute("color", new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
-  const mud = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: noiseTex(70, [120, 118, 90], 0.7), vertexColors: true, roughness: 1, metalness: 0 })); mud.receiveShadow = true; g.add(mud);
+  const mudTex = new THREE.TextureLoader().load("/mirewatch/tex/mud.jpg"); mudTex.wrapS = mudTex.wrapT = THREE.RepeatWrapping; mudTex.repeat.set(55, 55); mudTex.colorSpace = THREE.SRGBColorSpace; mudTex.anisotropy = 8;
+  const mud = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: mudTex, color: "#b4bcab", vertexColors: true, roughness: 1, metalness: 0 })); mud.receiveShadow = true; g.add(mud);
   const wt = noiseTex(30, [60, 90, 88], 0.5, 9); const water = new THREE.Mesh(new THREE.PlaneGeometry(S * 1.6, S * 1.6), new THREE.MeshStandardMaterial({ color: "#2b4a48", map: wt, roughness: 0.18, metalness: 0.55, transparent: true, opacity: 0.9 })); water.rotation.x = -Math.PI / 2; water.position.y = WATER; g.add(water);
   return { mud, water, wt };
 }
