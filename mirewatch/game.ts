@@ -4,7 +4,8 @@ import * as THREE from "three";
 import { clone as skClone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { loadHumanAssets, makeSculptHero } from "@/valoria/engine/rigs";
 import { pose } from "@/valoria/engine/chars";
-import { fixUV, loadGLB } from "@/ardenfall/world";
+import { fixUV, loadGLB } from "./assets";
+import { creature } from "./fauna";
 import { buildFen, buildPlace, makeFlies, terrainAt, groundAt, walkable, isLand, landNear, ISLES, WATER, R, WALK_Y, Walls } from "./world";
 import { Audio } from "./audio";
 import { makePost } from "./postfx";
@@ -53,7 +54,7 @@ export class Game {
     this.blade = this.makeBlade(); { const hb = this.rig.userData.rig.handR; if (hb) { hb.add(this.blade); this.bladeInHand = true; } else this.rig.add(this.blade); }
     this.P = { x: 0, z: 12, y: groundAt(0, 12), yaw: Math.PI, vx: 0, vz: 0, hp: 100, max: 100, sta: 100, speed: 0, atk: -1, comboN: 0, comboT: 0, queued: false, hitDone: false, block: false, parry: 0, roll: -1, rx: 0, rz: 0, inv: 0, stun: 0, ward: 0, oilT: 0, burn: 0, dead: false, deadT: 0, kx: 0, kz: 0, flameCd: 0 };
     this.spawnNpcs(); await this.swapHealer(); this.spawnClues(); this.spawnBlooms();
-    await step(0.8, "Raising the bats"); this.bat = await loadGLB("/ardenfall/bat.glb").catch(() => null); this.spawnBats();
+    await step(0.8, "Waking the marsh spiders"); this.spiderGL = await loadGLB("/mirewatch/spider.glb").catch(() => null); this.spawnSpiders();
     await step(0.88, "Finding the beasts"); await this.spawnBeasts(); await this.spawnGhouls();
     this.resize(); if (this.q.shadow) { try { this.post = makePost(this.renderer, this.scene, this.camera, { bloom: 0.55, threshold: 0.8, vig: 0.6, grain: 0.035, tint: [0.94, 1.0, 1.02], sat: 0.92, contrast: 1.04 }); this.post.setSize(this.W, this.H); } catch (e) { console.error(e); this.post = null; } } this.applySave(); this.keyHandlers(); this.place(); this.render(0); progress(1, "Ready"); this.ready = true; this.last = performance.now(); this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop);
   }
@@ -78,13 +79,13 @@ export class Game {
     const at = [[10, 6], [-12, -5], [14, 18], [-20, 6], [8, -22], [-6, 24], ["reed", 4, 3], ["reed", -4, -2], ["fisher", 3, 4], ["gibbet", 4, -4], ["cairn", -2, 4], ["cart", 4, 0]];
     for (const a of at) { let x, z; if (typeof a[0] === "string") { x = ISLES[a[0]].x + a[1]; z = ISLES[a[0]].z + a[2]; } else { x = a[0]; z = a[1]; } if (!isLand(x, z)) [x, z] = landNear(x, z); const y = groundAt(x, z); const m = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6), new THREE.MeshBasicMaterial({ color: "#7dffd0" })); m.position.set(x, y + 0.55, z); const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.5, 4), new THREE.MeshStandardMaterial({ color: "#2f5a38" })); stem.position.set(x, y + 0.25, z); const l = new THREE.PointLight("#4dffc0", 1.2, 4); l.position.set(x, y + 0.7, z); this.scene.add(m, stem, l); this.blooms.push({ x, z, y, m, stem, l, got: false }); }
   }
-  spawnBats() {
-    const I = ISLES.reed; for (let i = 0; i < 5; i++) this.addBat(I.x + Math.cos(i * 1.3) * 6, I.z + Math.sin(i * 1.3) * 6, groundAt(I.x, I.z) + 3);
-  }
-  addBat(x, z, y) {
-    if (!this.bat) return null; const g = this.bat.scene.clone(true); g.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(g), sz = bx.getSize(new THREE.Vector3()), k = 1.1 / Math.max(sz.x, sz.z, 0.001); const w = new THREE.Group(); g.scale.setScalar(k); w.add(g); w.position.set(x, y, z); this.scene.add(w);
-    const mx = new THREE.AnimationMixer(g); if (this.bat.animations[0]) mx.clipAction(this.bat.animations[0]).play();
-    this.enemies.push({ kind: "bat", x, y, z, yaw: 0, hp: 10, max: 10, rig: w, mixer: mx, st: "orbit", t: Math.random() * 6, cd: 1 + Math.random() * 2, r: 0.6, stun: 0, dead: false, baseY: y, ang: Math.random() * 6, home: [x, z], burn: 0, hurt: 0 });
+  spawnSpiders() {
+    if (!this.spiderGL) return; const I = ISLES.reed;
+    for (let i = 0; i < 7; i++) {
+      const x = I.x + Math.cos(i * 0.9) * (5 + (i % 3) * 2), z = I.z + Math.sin(i * 0.9) * (5 + (i % 3) * 2); const c = creature(this.spiderGL, 0.8, "Wolf Spider Armature|Spider walking"); c.play("Wolf Spider Armature|Spider walking"); const y = groundAt(x, z);
+      c.root.scale.setScalar(1.9); c.root.position.set(x, y, z); this.scene.add(c.root);
+      this.enemies.push({ kind: "spider", x, y, z, yaw: Math.random() * 6, hp: 10, max: 10, rig: c.root, cr: c, st: "wander", t: Math.random() * 6, cd: 1 + Math.random() * 2, r: 0.8, stun: 0, dead: false, deadT: 0, home: [x, z], burn: 0, hurt: 0, wind: 0, hitDone: false, ang: Math.random() * 6 });
+    }
   }
   async spawnBeasts() {
     for (const key of ["stalker", "hound"]) {
@@ -123,7 +124,7 @@ export class Game {
   }
   // ---- save / state --------------------------------------------------------------------------------------------------------------
   reset() {
-    for (const e of this.enemies) { if (e.kind === "ghoul") { e.dead = false; e.hp = e.max; e.st = "wander"; e.x = e.home[0]; e.z = e.home[1]; e.rig.visible = true; e.inner.rotation.set(0, 0, 0); e.deadT = 0; } else if (e.kind === "bat") { e.dead = false; e.hp = e.max; e.rig.visible = true; e.x = e.home[0]; e.z = e.home[1]; } else { e.dead = false; e.hp = e.max; e.st = "sleep"; e.x = e.home[0]; e.z = e.home[1]; e.rig.visible = true; e.rig.rotation.set(0, Math.PI, 0); e.inner.rotation.set(0, 0, 0); e.deadT = 0; e.burn = 0; } }
+    for (const e of this.enemies) { if (e.kind === "ghoul") { e.dead = false; e.hp = e.max; e.st = "wander"; e.x = e.home[0]; e.z = e.home[1]; e.rig.visible = true; e.inner.rotation.set(0, 0, 0); e.deadT = 0; } else if (e.kind === "spider") { e.dead = false; e.hp = e.max; e.st = "wander"; e.stun = 0; e.deadT = 0; e.rig.visible = true; e.rig.rotation.set(0, 0, 0); e.x = e.home[0]; e.z = e.home[1]; } else { e.dead = false; e.hp = e.max; e.st = "sleep"; e.x = e.home[0]; e.z = e.home[1]; e.rig.visible = true; e.rig.rotation.set(0, Math.PI, 0); e.inner.rotation.set(0, 0, 0); e.deadT = 0; e.burn = 0; } }
     for (const c of this.clues) { c.found = false; c.g.visible = true; } for (const b of this.blooms) { b.got = false; b.m.visible = b.stem.visible = b.l.visible = true; }
     const P = this.P; Object.assign(P, { dead: false, deadT: 0, atk: -1, roll: -1, inv: 0, stun: 0, ward: 0, oilT: 0, burn: 0, vx: 0, vz: 0, block: false, sta: 100 }); this.dialogue = null; this.foot = []; this.sense = false; this.beastFight = null;
   }
@@ -132,7 +133,7 @@ export class Game {
     for (const c of this.clues) if (s.clues[c.c].includes(c.i)) { c.found = true; c.g.visible = false; }
     s.taken.forEach((i) => { const b = this.blooms[i]; if (b) { b.got = true; b.m.visible = b.stem.visible = b.l.visible = false; } });
     for (const e of this.enemies) if (e.kind === "beast" && s.dead[e.contract - 1]) { e.dead = true; e.rig.visible = false; }
-    if (s.bats >= 5) for (const e of this.enemies) if (e.kind === "bat") { e.dead = true; e.rig.visible = false; }
+    if (s.bats >= 5) for (const e of this.enemies) if (e.kind === "spider") { e.dead = true; e.rig.visible = false; }
     this.buildTrail();
   }
   doSave(msg = true) { const s = this.save, P = this.P; s.hp = P.hp; s.pos = [P.x, P.z, P.yaw]; this.onSave(s, this.slot); if (msg) this.toast("Game saved"); }
@@ -178,7 +179,7 @@ export class Game {
     else if (n.kind === "board") this.talkBoard(); else if (n.kind === "lab") this.talkLab(); else if (n.kind === "npc") this.talkNpc(n.o);
   }
   talkBoard() {
-    const s = this.save, c = s.c; if (c[0] === 1) return this.say(["CONTRACT: Lantern Moths. Kill 5 night bats at Reedmoor, west of the hamlet.", `(${s.bats}/5 killed)`]);
+    const s = this.save, c = s.c; if (c[0] === 1) return this.say(["CONTRACT: Marsh Spiders. Kill 5 marsh spiders at Reedmoor, west of the hamlet.", `(${s.bats}/5 killed)`]);
     if (c[0] === 3 && c[1] === 0) { c[1] = 1; this.save.hp = this.P.hp; return this.say(["CONTRACT: The Reed Stalker. Reward: 150 coin.", CONTRACTS[1].brief, "Mother Quill can brew you a Beast Oil from three Marshblooms."], () => { this.toast("New contract: The Reed Stalker"); this.doSave(false); }); }
     if (c[1] === 3 && c[2] === 0) { c[2] = 1; return this.say(["CONTRACT: The Three-Mouthed Hound. Reward: 300 coin.", CONTRACTS[2].brief], () => { this.toast("New contract: The Three-Mouthed Hound"); this.doSave(false); }); }
     if (c[2] === 3) return this.say("The board is bare. The fen is quiet. For now."); const i = this.contract(); this.say([`ACTIVE: ${CONTRACTS[i].name}`, c[i] === 1 ? `Find three signs near ${CONTRACTS[i].where}. (${s.clues[i].length}/3)` : `Follow the tracks to ${CONTRACTS[i].where}. Oil your blade first (brew at Mother Quill, press R to apply).`]);
@@ -188,8 +189,8 @@ export class Game {
     s.potions = Math.max(s.potions, 3); P.hp = P.max; this.audio.sfx("drink"); this.say(["Mother Quill tops up your Swallow flasks and binds your wounds.", `Marshblooms: ${s.blooms}/3. Pick glowing blooms around the fen, then bring them here for Beast Oil.`], () => this.doSave(false));
   }
   talkNpc(n) {
-    const s = this.save; if (n.id === "reeve") { if (!s.met) { s.met = 1; return this.say(["Reeve Alder: Hunter. Saltreed is not a place you find by accident, so you have come for work.", "Reeve Alder: Read the board. Start with the bats at Reedmoor. Blades and oils do not matter against moths, but you will want the practice.", "Controls: left click to cut, right click to guard, Space to roll. Press V to see what the fen hides."], () => this.doSave(false)); } return this.say(s.c[2] === 3 ? "Reeve Alder: The fen is yours, hunter. Stay as long as you like." : "Reeve Alder: The board is the work. The rest is your trade."); }
-    if (n.id === "quill") return this.talkLab(); if (n.id === "wick") return this.say(s.c[1] === 0 ? "Old Wick: Lamps burn low when the moths are thick. Do not go near the Drowned Chapel until you are ready." : "Old Wick: A beast hates a wide-open fight. Roll through its attack, then hit it while it is recovering.");
+    const s = this.save; if (n.id === "reeve") { if (!s.met) { s.met = 1; return this.say(["Reeve Alder: Hunter. Saltreed is not a place you find by accident, so you have come for work.", "Reeve Alder: Read the board. Start with the marsh spiders at Reedmoor. Blades and oils matter little against spiders, but you will want the practice.", "Controls: left click to cut, right click to guard, Space to roll. Press V to see what the fen hides."], () => this.doSave(false)); } return this.say(s.c[2] === 3 ? "Reeve Alder: The fen is yours, hunter. Stay as long as you like." : "Reeve Alder: The board is the work. The rest is your trade."); }
+    if (n.id === "quill") return this.talkLab(); if (n.id === "wick") return this.say(s.c[1] === 0 ? "Old Wick: Lamps burn low when the spiders are thick. Do not go near the Drowned Chapel until you are ready." : "Old Wick: A beast hates a wide-open fight. Roll through its attack, then hit it while it is recovering.");
   }
   // ---- actions -------------------------------------------------------------------------------------------------------------------
   doAttack() { const P = this.P; if (P.dead || P.roll >= 0 || P.stun > 0 || P.sta < 8) return; if (P.atk >= 0) { if (P.atk > 0.4) P.queued = true; return; } this.startAtk(); }
@@ -210,12 +211,12 @@ export class Game {
   hurt(e, dmg, dx, dz, fire = false) {
     if (e.dead) return; if (e.kind === "beast") { if (this.P.oilT <= 0 && !fire) { dmg *= 0.3; if (!this.toldOil) { this.toldOil = 1; this.toast("Your plain steel barely scratches it. A hunter oils the blade first."); } } if (e.vuln > 0) dmg *= 1.5; e.hp -= dmg; if (e.st === "sleep") this.wakeBeast(e); } else e.hp -= dmg;
     e.hurt = 0.2; this.shake = Math.max(this.shake, 0.25); this.audio.sfx("hit"); for (let i = 0; i < 6; i++) this.fx.push({ x: e.x + (Math.random() - 0.5), y: (e.y || 0) + 1 + Math.random(), z: e.z + (Math.random() - 0.5), life: 0.35, c: e.kind === "beast" ? "#a8ff6a" : "#8a1a1a" });
-    if (e.hp <= 0) this.kill(e); else if (e.kind === "bat" || e.kind === "ghoul") { e.stun = 0.35; }
+    if (e.hp <= 0) this.kill(e); else if (e.kind === "spider" || e.kind === "ghoul") { e.stun = 0.35; }
   }
   kill(e) {
     e.dead = true; e.deadT = 0; this.audio.sfx(e.kind === "beast" ? "die" : "coin"); const s = this.save;
     if (e.kind === "ghoul") { s.coin += 12; this.toast("Ghoul slain (+12 coin)"); }
-    else if (e.kind === "bat") { s.bats++; if (s.bats >= 5 && s.c[0] === 1) { s.c[0] = 3; s.coin += 60; this.toast("Contract complete: Lantern Moths (+60 coin). Read the board."); this.doSave(false); } else if (s.c[0] === 1) this.toast(`Bats: ${s.bats}/5`); }
+    else if (e.kind === "spider") { s.bats++; if (s.bats >= 5 && s.c[0] === 1) { s.c[0] = 3; s.coin += 60; this.toast("Contract complete: Marsh Spiders (+60 coin). Read the board."); this.doSave(false); } else if (s.c[0] === 1) this.toast(`Spiders: ${s.bats}/5`); }
     else { s.dead[e.contract - 1] = 1; s.c[e.contract] = 3; const rew = e.contract === 1 ? 150 : 300; s.coin += rew; this.beastFight = null; this.audio.music("fen"); this.toast(`${e.B.name} is dead (+${rew} coin)`); this.doSave(false); if (e.contract === 2) setTimeout(() => this.onEvent("victory"), 3200); }
   }
   wakeBeast(e) { if (e.st !== "sleep") return; e.st = "stalk"; e.t = 0; e.cd = 1.2; this.beastFight = e; this.audio.music("fight"); this.audio.sfx("roar"); this.shake = 0.9; this.toast(e.B.name); }
@@ -249,22 +250,26 @@ export class Game {
   onBoards(x, z) { return groundAt(x, z) === WALK_Y; }
   swordHit() {
     const P = this.P, f = fwd(P.yaw), base = P.comboN === 3 ? 30 : 20, reach = P.comboN === 3 ? 3.2 : 2.7; let hit = false;
-    for (const e of this.enemies) { if (e.dead) continue; const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz); if (d > reach + e.r) continue; if (Math.abs(wrap(Math.atan2(dx, dz) - P.yaw)) > 1.1 && !(e.kind === "beast" && d < 5)) continue; if (e.kind === "bat" && Math.abs(e.y - (P.y + 1)) > 2.4) continue; this.hurt(e, base * (P.oilT > 0 && e.kind === "beast" ? 1 : 1), dx, dz); hit = true; }
+    for (const e of this.enemies) { if (e.dead) continue; const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz); if (d > reach + e.r) continue; if (Math.abs(wrap(Math.atan2(dx, dz) - P.yaw)) > 1.1 && !(e.kind === "beast" && d < 5)) continue; this.hurt(e, base * (P.oilT > 0 && e.kind === "beast" ? 1 : 1), dx, dz); hit = true; }
     this.audio.sfx(hit ? "slash" : "swing");
   }
   updateEnemies(dt) {
     const P = this.P; for (const e of this.enemies) {
       if (e.dead) { e.deadT += dt; if (e.kind === "beast") { e.inner.rotation.z = Math.min(1.4, e.deadT * 1.2); e.rig.position.y -= dt * 0.15; if (e.deadT > 5) e.rig.visible = false; } else if (e.kind === "ghoul") { e.inner.rotation.x = Math.max(-1.45, -e.deadT * 3); e.rig.position.y -= dt * 0.12; if (e.deadT > 5) e.rig.visible = false; } else { e.rig.position.y -= dt * 3; e.rig.rotation.z += dt * 4; if (e.deadT > 1.5) e.rig.visible = false; } continue; }
       e.hurt = Math.max(0, e.hurt - dt); if (e.burn > 0) { e.burn -= dt; e.hp -= 6 * dt; if (e.hp <= 0) { this.kill(e); continue; } }
-      { const far = Math.hypot(e.x - P.x, e.z - P.z) > 85; if (far && this.beastFight !== e && (e.kind === "bat" || e.kind === "ghoul" || e.st === "sleep" || e.st === "stalk")) { e.rig.visible = false; continue; } if (!e.dead) e.rig.visible = true; }
-      if (e.kind === "bat") this.batAI(e, dt); else if (e.kind === "ghoul") this.ghoulAI(e, dt); else this.beastAI(e, dt);
+      { const far = Math.hypot(e.x - P.x, e.z - P.z) > 85; if (far && this.beastFight !== e && (e.kind === "spider" || e.kind === "ghoul" || e.st === "sleep" || e.st === "stalk")) { e.rig.visible = false; continue; } if (!e.dead) e.rig.visible = true; }
+      if (e.kind === "spider") this.spiderAI(e, dt); else if (e.kind === "ghoul") this.ghoulAI(e, dt); else this.beastAI(e, dt);
     }
   }
-  batAI(e, dt) {
-    const P = this.P; e.t += dt; e.mixer && e.mixer.update(dt); const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz);
-    if (e.stun > 0) { e.stun -= dt; } else if (d < 22 && !P.dead) { e.ang += dt * 3; const tx = P.x + Math.cos(e.ang) * 3.4, tz = P.z + Math.sin(e.ang) * 3.4; e.cd -= dt; if (e.cd <= 0 && d < 9) { e.st = "dive"; e.cd = 2.4 + Math.random() * 2; e.t = 0; } if (e.st === "dive") { const sp = 9; e.x += dx / (d || 1) * sp * dt; e.z += dz / (d || 1) * sp * dt; e.y = lerp(e.y, P.y + 1.1, dt * 6); if (d < 1.1) { this.hurtPlayer(9, dx / d, dz / d); e.st = "orbit"; e.cd = 2 + Math.random(); } if (e.t > 1.4) e.st = "orbit"; } else { e.x += (tx - e.x) * dt * 2; e.z += (tz - e.z) * dt * 2; e.y = lerp(e.y, e.baseY + Math.sin(e.t * 3) * 0.5, dt * 3); } }
-    else { e.x += Math.cos(e.t * 0.7 + e.ang) * dt * 1.5; e.z += Math.sin(e.t * 0.7 + e.ang) * dt * 1.5; e.y = e.baseY + Math.sin(e.t * 2) * 0.4; }
-    e.yaw = Math.atan2(dx, dz); e.rig.position.set(e.x, e.y, e.z); e.rig.rotation.y = e.yaw + Math.PI;
+  spiderAI(e, dt) {
+    const P = this.P, c = e.cr; e.t += dt; c.mixer.update(dt); e.cd -= dt; const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz) || 1; const face = (a, k) => { e.yaw += wrap(a - e.yaw) * Math.min(1, dt * k); };
+    const step = (sp, ang) => { const nx = e.x + Math.sin(ang) * sp * dt, nz = e.z + Math.cos(ang) * sp * dt; if (walkable(nx, nz)) { e.x = nx; e.z = nz; } };
+    if (e.stun > 0) { e.stun -= dt; e.rig.position.set(e.x, groundAt(e.x, e.z), e.z); e.rig.rotation.set(0, e.yaw + Math.PI, 0); return; }
+    if (e.st === "wander") { if (d < 15 && !P.dead) { e.st = "chase"; this.audio.sfx("alert"); } else { e.ang += Math.sin(e.t * 0.4 + e.home[0]) * dt * 0.8; const hx = e.home[0] - e.x, hz = e.home[1] - e.z; const back = Math.hypot(hx, hz) > 9 ? Math.atan2(hx, hz) : e.ang; face(back, 3); step(1.1, e.yaw); c.play("Wolf Spider Armature|Spider walking", { speed: 0.9 }); } }
+    else if (e.st === "chase") { if (d > 28 || P.dead) e.st = "wander"; else { face(Math.atan2(dx, dz), 8); if (d > 2.0) { step(5.4, e.yaw); c.play("Wolf Spider Armature|Spider running", { speed: 1.3 }); } else if (e.cd <= 0) { e.st = "wind"; e.wind = 0; e.hitDone = false; c.play("Wolf Spider Armature|Spider walking fast", { speed: 0.4 }); } else c.play("Wolf Spider Armature|Spider walking fast", { speed: 1 }); } }
+    else if (e.st === "wind") { e.wind += dt; face(Math.atan2(dx, dz), 6); if (e.wind > 0.5) { e.st = "strike"; e.wind = 0; } }
+    else if (e.st === "strike") { e.wind += dt; step(11, e.yaw); if (!e.hitDone && d < 1.9) { e.hitDone = true; this.hurtPlayer(9, dx / d, dz / d); } if (e.wind > 0.4) { e.st = "chase"; e.cd = 1.6 + Math.random() * 1.2; } }
+    e.y = lerp(e.y, groundAt(e.x, e.z), Math.min(1, dt * 12)); e.rig.position.set(e.x, e.y, e.z); e.rig.rotation.set(e.st === "wind" ? -0.25 : 0, e.yaw + Math.PI, 0);
   }
   beastAI(e, dt) {
     const P = this.P, B = e.B; e.t += dt; const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz) || 1, toP = Math.atan2(dx, dz); e.cd -= dt; e.vuln = Math.max(0, e.vuln - dt);
@@ -323,7 +328,7 @@ export class Game {
     const bar = (x, y, bw, bh, v, col, bg = "rgba(0,0,0,.55)") => { c.fillStyle = bg; c.fillRect(x - 2, y - 2, bw + 4, bh + 4); c.fillStyle = col; c.fillRect(x, y, bw * clamp(v, 0, 1), bh); };
     bar(16, 16, 220, 12, P.hp / P.max, P.hp < 30 ? "#e0342a" : "#b8352b"); bar(16, 34, 160, 7, P.sta / 100, "#d8c14a"); c.font = "13px Georgia,serif"; c.fillStyle = "#d9e6dc"; c.textAlign = "left";
     c.fillText(`Swallow x${s.potions} (H)   Oil x${s.oil} (R)   Blooms ${s.blooms}/3   Coin ${s.coin}`, 16, 62); if (P.oilT > 0) { c.fillStyle = "#ff8a3a"; c.fillText(`Blade oiled ${Math.ceil(P.oilT)}s`, 16, 80); } if (P.ward > 0) { c.fillStyle = "#8ad0ff"; c.fillText("Ward up", 16, P.oilT > 0 ? 98 : 80); }
-    const ci = this.contract(); c.textAlign = "right"; c.fillStyle = "#e8d9a8"; c.font = "bold 14px Georgia,serif"; c.fillText(ci < 0 ? (s.c[2] === 3 ? "All contracts complete" : "Read the board") : CONTRACTS[ci].name, w - 16, 24); c.font = "12px Georgia,serif"; c.fillStyle = "#cfd9cc"; c.fillText(ci < 0 ? "Notice board in the hamlet" : ci === 0 ? `Bats ${s.bats}/5 at Reedmoor` : s.c[ci] === 1 ? `Signs ${s.clues[ci].length}/3 near ${CONTRACTS[ci].where}` : `Hunt it at ${CONTRACTS[ci].where}`, w - 16, 42);
+    const ci = this.contract(); c.textAlign = "right"; c.fillStyle = "#e8d9a8"; c.font = "bold 14px Georgia,serif"; c.fillText(ci < 0 ? (s.c[2] === 3 ? "All contracts complete" : "Read the board") : CONTRACTS[ci].name, w - 16, 24); c.font = "12px Georgia,serif"; c.fillStyle = "#cfd9cc"; c.fillText(ci < 0 ? "Notice board in the hamlet" : ci === 0 ? `Spiders ${s.bats}/5 at Reedmoor` : s.c[ci] === 1 ? `Signs ${s.clues[ci].length}/3 near ${CONTRACTS[ci].where}` : `Hunt it at ${CONTRACTS[ci].where}`, w - 16, 42);
     // beast bar
     if (this.beastFight && !this.beastFight.dead) { const e = this.beastFight, bw = Math.min(420, w - 80); c.textAlign = "center"; c.fillStyle = "#f0e0c0"; c.font = "bold 14px Georgia,serif"; c.fillText(e.B.name, w / 2, h - 56); bar(w / 2 - bw / 2, h - 46, bw, 10, e.hp / e.max, e.vuln > 0 ? "#ffd24a" : "#9a2a2a"); }
     // minimap

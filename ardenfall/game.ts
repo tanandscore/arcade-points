@@ -3,9 +3,10 @@
 import * as THREE from "three";
 import { loadHumanAssets, makeSculptHero, makeKnight } from "@/valoria/engine/rigs";
 import { pose } from "@/valoria/engine/chars";
-import { buildTerrain, buildOverworld, buildDungeon, heightAt, Walls, loadGLB, place, R, DUN, WATER_Y, LAKE, fixUV, dry } from "./world";
+import { buildTerrain, buildOverworld, buildDungeon, heightAt, Walls, loadGLB, place, makeCrate, R, DUN, WATER_Y, LAKE, fixUV, dry } from "./world";
 import { Audio } from "./audio";
-import { makePost } from "@/mirewatch/postfx";
+import { creature } from "./fauna";
+import { makePost } from "./postfx";
 import { QUEST, newSave, SONGS } from "./campaign";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -36,7 +37,7 @@ export class Game {
     this.audio = new Audio(); this.walls = new Walls();
     await step(0.15, "Shaping the valley"); buildTerrain(sc);
     this.ow = await buildOverworld(sc, this.walls, this.rnd, progress);
-    await step(0.65, "Building the temple"); this.crate = await loadGLB("/props/crate_small_a.glb"); this.dun = buildDungeon(sc, this.walls, this.crate);
+    await step(0.65, "Building the temple"); this.crate = { scene: makeCrate() }; this.dun = buildDungeon(sc, this.walls, this.crate);
     await step(0.72, "Meeting the villagers");
     // the hero: the real traveller sculpt, with a sword and shield carried on it
     this.rig = makeSculptHero(1, "trav"); fixUV(this.rig); sc.add(this.rig); this.rig.traverse((o) => { if (o.isMesh) o.castShadow = true; });
@@ -44,7 +45,7 @@ export class Game {
     this.P = { x: 2, z: 10, y: heightAt(2, 10), yaw: Math.PI, vy: 0, hp: 6, speed: 0, atk: -1, combo: 0, comboT: 0, queued: false, hitDone: false, block: false, roll: -1, rx: 0, rz: 0, inv: 0, stun: 0, dead: false, shootT: 0, ground: true, parry: 0 };
     this.spawnNpcs(); this.spawnEnemies(); this.spawnChests();
     await step(0.85, "Lighting the torches");
-    this.bat = await loadGLB("/ardenfall/bat.glb").catch(() => null); this.boss = null; this.bossGLB = loadGLB("/ardenfall/lavabeast.glb").catch(() => null);
+    this.bearGL = await loadGLB("/ardenfall/bear.glb").catch(() => null); this.elkGL = await loadGLB("/ardenfall/elk.glb").catch(() => null); this.spawnBears(); this.spawnHerd(); this.boss = null; this.bossGLB = loadGLB("/ardenfall/lavabeast.glb").catch(() => null);
     await step(0.93, "Waking the Emberjaw"); await this.spawnBoss(); this.resize(); if (this.q.shadow) { try { this.post = makePost(this.renderer, this.scene, this.camera, { bloom: 0.35, threshold: 0.9, vig: 0.4, grain: 0.02, tint: [1.02, 1.0, 0.97], sat: 1.12, contrast: 1.06 }); this.post.setSize(this.W, this.H); } catch (e) { console.error(e); this.post = null; } } this.applySave(); this.keyHandlers(); this.place(); this.render(0); progress(1, "Ready"); this.ready = true; this.last = performance.now(); this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop);
   }
   // ---- props -----------------------------------------------------------------------------------------------------------------
@@ -63,10 +64,32 @@ export class Game {
     for (const [dx, dz] of [[-6, -4], [6, 4]]) this.addKnight(DUN.x + dx, r2.cz + dz, { dun: 2, home: [DUN.x + dx, r2.cz + dz] });
   }
   addKnight(x, z, o = {}) { if (!o.dun) [x, z] = dry(x, z); const rg = makeKnight("watch", 1.12); if (!rg) return; const y = o.dun ? 0 : heightAt(x, z); rg.position.set(x, y, z); fixUV(rg); this.scene.add(rg); rg.traverse((m) => { if (m.isMesh) m.castShadow = true; }); this.enemies.push({ kind: "knight", x, y, z, yaw: Math.random() * 6, hp: 4, max: 4, rig: rg, st: "idle", t: 0, windup: 0, cd: 1 + Math.random(), r: 0.5, atk: -1, hitDone: false, stun: 0, hurt: 0, dead: false, home: [x, z], camp: o.camp, dun: o.dun || 0, speed: 0 }); }
-  addBat(x, z, y, dun = 0) {
-    if (!this.bat) return null; const g = this.bat.scene.clone(true); g.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(g), sz = bx.getSize(new THREE.Vector3()), k = 0.9 / Math.max(sz.x, sz.z, 0.001); const w = new THREE.Group(); g.scale.setScalar(k); g.position.set(0, 0, 0); w.add(g); w.position.set(x, y, z); this.scene.add(w);
-    const mx = new THREE.AnimationMixer(g); if (this.bat.animations[0]) { const a = mx.clipAction(this.bat.animations[0]); a.play(); }
-    const e = { kind: "bat", x, y, z, yaw: 0, hp: 1, max: 1, rig: w, mixer: mx, st: "orbit", t: Math.random() * 6, cd: 1 + Math.random() * 2, r: 0.5, stun: 0, hurt: 0, dead: false, dun, baseY: y, ang: Math.random() * 6 }; this.enemies.push(e); return e;
+  // ---- wildlife: brown bears that guard the forest, and a herd of elk -------------------------------------------------------
+  spawnBears() {
+    if (!this.bearGL) return;
+    for (const [x0, z0] of [[-48, -62], [92, 18], [-24, 104], [22, -66], [-104, -2]]) {
+      const [x, z] = dry(x0, z0); const c = creature(this.bearGL, 1.9, "Stand_Idle_01"); c.play("Stand_Idle_01"); const y = heightAt(x, z); c.root.position.set(x, y, z); this.scene.add(c.root);
+      this.enemies.push({ kind: "bear", x, y, z, yaw: Math.random() * 6, hp: 6, max: 6, rig: c.root, cr: c, st: "idle", t: 0, windup: 0, cd: 1 + Math.random(), r: 1.0, stun: 0, hurt: 0, dead: false, hitDone: false, home: [x, z], dun: 0, speed: 0, kx: 0, kz: 0 });
+    }
+  }
+  spawnHerd() {
+    this.herd = []; if (!this.elkGL) return;
+    for (const [x0, z0] of [[60, -90], [70, -80], [52, -78], [-90, 48], [-100, 40], [30, 60], [40, 70]]) {
+      const [x, z] = dry(x0, z0); const c = creature(this.elkGL, 2.1, "Stand_Breathing_01"); c.play("Stand_Eating_01"); const y = heightAt(x, z); c.root.position.set(x, y, z); this.scene.add(c.root);
+      this.herd.push({ x, y, z, yaw: Math.random() * 6, cr: c, st: "graze", t: Math.random() * 8, home: [x, z], tx: x, tz: z });
+    }
+  }
+  updateHerd(dt) {
+    const P = this.P; for (const h of this.herd || []) {
+      h.cr.root.visible = this.where === "world"; if (this.where !== "world") continue; const dx = P.x - h.x, dz = P.z - h.z, d = Math.hypot(dx, dz);
+      if (d > 85) { h.cr.root.visible = false; continue; } h.t -= dt; h.cr.mixer.update(dt);
+      if (d < 11 && h.st !== "flee") { h.st = "flee"; h.t = 3.2; const a = Math.atan2(-dx, -dz) + (Math.random() - 0.5) * 0.8; h.tx = h.x + Math.sin(a) * 26; h.tz = h.z + Math.cos(a) * 26; }
+      if (h.st === "flee") { const tx = h.tx - h.x, tz = h.tz - h.z, td = Math.hypot(tx, tz) || 1; h.yaw += wrap(Math.atan2(tx, tz) - h.yaw) * Math.min(1, dt * 6); h.x += Math.sin(h.yaw) * 7.5 * dt; h.z += Math.cos(h.yaw) * 7.5 * dt; h.cr.play("Run", { speed: 1 }); if (h.t <= 0 || td < 2) { h.st = "graze"; h.t = 4 + Math.random() * 6; } }
+      else if (h.st === "graze") { h.cr.play(Math.sin(h.home[0] + this.time * 0.13) > 0 ? "Stand_Eating_01" : "Stand_Breathing_01"); if (h.t <= 0) { h.st = "wander"; h.t = 3 + Math.random() * 3; const a = Math.random() * 6.3; h.tx = h.home[0] + Math.cos(a) * 9; h.tz = h.home[1] + Math.sin(a) * 9; } }
+      else { const tx = h.tx - h.x, tz = h.tz - h.z, td = Math.hypot(tx, tz) || 1; h.yaw += wrap(Math.atan2(tx, tz) - h.yaw) * Math.min(1, dt * 3); h.x += Math.sin(h.yaw) * 1.3 * dt; h.z += Math.cos(h.yaw) * 1.3 * dt; h.cr.play("WalkSlow"); if (h.t <= 0 || td < 1.5) { h.st = "graze"; h.t = 5 + Math.random() * 7; } }
+      const [nx, nz] = this.walls.push(h.x, h.z, 0.8); h.x = nx; h.z = nz; if (Math.hypot(h.x - LAKE.x, h.z - LAKE.z) < LAKE.r + 2) { h.x -= Math.sin(h.yaw) * 2; h.z -= Math.cos(h.yaw) * 2; h.st = "graze"; }
+      h.y = lerp(h.y, heightAt(h.x, h.z), Math.min(1, dt * 8)); h.cr.root.position.set(h.x, h.y, h.z); h.cr.root.rotation.y = h.yaw;
+    }
   }
   spawnChests() {
     const o = this.ow, d = this.dun, add = (id, x, z, item, y) => { const g = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 0.75), new THREE.MeshStandardMaterial({ color: "#7a4a22", roughness: 0.8 })), lid = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.22, 0.77), new THREE.MeshStandardMaterial({ color: "#8d5a2a" })), band = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.74, 0.8), new THREE.MeshStandardMaterial({ color: "#c9a24a", metalness: 0.7, roughness: 0.4 })); body.position.y = 0.35; lid.position.y = 0.8; g.add(body, lid, band); g.position.set(x, y, z); g.traverse((m) => (m.castShadow = true)); this.scene.add(g); this.walls.add(x - 0.6, z - 0.45, x + 0.6, z + 0.45, "chest"); this.chests.push({ id, x, z, y, item, open: false, lid, g, dun: id === "key" || id === "bow" }); };
@@ -78,8 +101,8 @@ export class Game {
   // ---- save --------------------------------------------------------------------------------------------------------------
   reset() {
     // back to a clean world, so another save slot (or a new game) can be applied on top
-    for (const e of this.enemies) { if (e.kind === "bat" || e.kind === "boss") { this.scene.remove(e.rig); } else { e.dead = false; e.gone = false; e.hp = e.max; e.st = "idle"; e.stun = 0; e.x = e.home[0]; e.z = e.home[1]; e.rig.visible = true; e.rig.rotation.x = 0; } }
-    this.enemies = this.enemies.filter((e) => e.kind === "knight"); this.boss = null; this.bossLoading = false;
+    for (const e of this.enemies) { if (e.kind === "boss") { this.scene.remove(e.rig); } else { e.dead = false; if (e.cr) { e.cr.play("Stand_Idle_01", { restart: true }); } e.gone = false; e.hp = e.max; e.st = "idle"; e.stun = 0; e.x = e.home[0]; e.z = e.home[1]; e.rig.visible = true; e.rig.rotation.x = 0; } }
+    this.enemies = this.enemies.filter((e) => e.kind === "knight" || e.kind === "bear"); this.boss = null; this.bossLoading = false;
     for (const c of this.chests) { c.open = false; c.lid.rotation.x = 0; c.lid.position.set(0, 0.8, 0); }
     for (const d of this.dun.doors) { d.open = false; d.box.on = true; d.mesh.position.y = 2.5; } this.ow.templeDoor.on = true; this.gateOpen = false; this.dun.target.hit = false; this.dun.target.mesh.material.emissive.set("#5a3a05");
     for (const c of this.dun.crates) { this.scene.remove(c.mesh); c.box.on = false; } this.dun.crates = []; for (const a of this.arrows) this.scene.remove(a.mesh); this.arrows = []; this.pickups = []; this.fx = []; this.lock = null; this.dialogue = null; this.songUI = 0;
@@ -199,7 +222,7 @@ export class Game {
     if (this.hitStop > 0) { this.hitStop -= dt; dt *= 0.1; }
     for (const t of this.toasts) t.life -= dt; this.toasts = this.toasts.filter((t) => t.life > 0); this.shake = Math.max(0, this.shake - dt * 1.5); this.flash = Math.max(0, this.flash - dt);
     if (this.songUI > 0 && this.songUI < 5) this.songUI -= dt; if (P.dead) { P.deadT += dt; if (P.deadT > 2.4) this.respawn(); }
-    if (!P.dead && !this.dialogue && this.songUI < 5) this.updatePlayer(dt); this.updateEnemies(dt); this.updateNpcs(dt); this.updateArrows(dt); this.updatePickups(dt); this.updateWorldBits(dt);
+    if (!P.dead && !this.dialogue && this.songUI < 5) this.updatePlayer(dt); this.updateEnemies(dt); this.updateHerd(dt); this.updateNpcs(dt); this.updateArrows(dt); this.updatePickups(dt); this.updateWorldBits(dt);
     if (this.where === "world" && Math.floor(this.time * 2) % 40 === 0 && Math.abs((this.time * 2) % 1) < dt * 2 && !this.autosaved) { this.autosaved = true; this.doSave(false); } if (Math.floor(this.time) % 25 === 1) this.autosaved = false;
   }
   respawn() { const P = this.P, s = this.save; P.dead = false; P.hp = s.maxHp; P.inv = 2; if (this.where === "dungeon") { const d = this.dun; P.x = d.exit.x; P.z = d.exit.z - 2; if (this.boss && !this.boss.dead) { this.boss.hp = this.boss.max; this.boss.st = "sleep"; } } else { P.x = 2; P.z = 10; P.y = heightAt(2, 10); } this.audio.music(this.where === "dungeon" ? "dungeon" : "world"); this.toast("You wake with your strength restored"); }
@@ -230,7 +253,7 @@ export class Game {
   }
   swordHit() {
     const P = this.P, f = fwd(P.yaw), dmg = P.comboN === 2 ? 2 : 1; const reach = P.comboN === 2 ? 3.1 : 2.6; let hit = false;
-    for (const e of this.enemies) { if (e.dead) continue; if (this.where === "dungeon" ? !e.dun : e.dun) continue; const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz); if (d > reach + (e.kind === "boss" ? 2.5 : 0)) continue; const a = Math.abs(wrap(Math.atan2(dx, dz) - P.yaw)); if (a > 1.05 && !(e.kind === "boss" && d < 5)) continue; if (e.kind === "bat" && Math.abs(e.y - (P.y + 1)) > 2.6) continue; this.hurtEnemy(e, dmg, dx, dz); hit = true; }
+    for (const e of this.enemies) { if (e.dead) continue; if (this.where === "dungeon" ? !e.dun : e.dun) continue; const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz); if (d > reach + (e.kind === "boss" ? 2.5 : 0)) continue; const a = Math.abs(wrap(Math.atan2(dx, dz) - P.yaw)); if (a > 1.05 && !(e.kind === "boss" && d < 5)) continue; this.hurtEnemy(e, dmg, dx, dz); hit = true; }
     if (this.where === "dungeon" && this.dun.target && !this.dun.target.hit) { /* swords do not trigger the golden target; arrows do */ }
     this.audio.sfx(hit ? "slash" : "swing2");
   }
@@ -246,13 +269,13 @@ export class Game {
     for (const e of this.enemies) {
       if (e.gone) continue; const here = this.where === "dungeon" ? e.dun > 0 : !e.dun; e.rig.visible = here && !e.dead || (e.dead && e.deadT < 2.5 && here);
       if (!here) continue;
-      if (e.dead) { e.deadT += dt; if (e.kind === "knight") pose(e.rig.userData.rig, { t: this.time, speed: 0, dead: 1 }, dt); else { e.rig.position.y -= dt * 2; e.rig.rotation.z += dt * 3; } if (e.deadT > 3) e.rig.visible = false; continue; }
+      if (e.dead) { e.deadT += dt; if (e.kind === "knight") pose(e.rig.userData.rig, { t: this.time, speed: 0, dead: 1 }, dt); else if (e.kind === "bear") { if (e.deadT === dt) e.cr.play("Death_Stand_R01", { loop: false, fade: 0.1 }); e.cr.mixer.update(dt); } else { e.rig.position.y -= dt * 2; e.rig.rotation.z += dt * 3; } if (e.deadT > 3) e.rig.visible = false; continue; }
       e.hurt = Math.max(0, e.hurt - dt); const dx = P.x - e.x, dz = P.z - e.z, d = Math.hypot(dx, dz);
       if (d > 80 && e.st !== "chase" && e.st !== "windup" && e.st !== "strike") { e.rig.visible = false; continue; }
-      if (e.kind === "knight") this.knightAI(e, dt, dx, dz, d); else if (e.kind === "bat") this.batAI(e, dt, dx, dz, d); else if (e.kind === "boss") this.bossAI(e, dt, dx, dz, d);
+      if (e.kind === "knight") this.knightAI(e, dt, dx, dz, d); else if (e.kind === "bear") this.bearAI(e, dt, dx, dz, d); else if (e.kind === "boss") this.bossAI(e, dt, dx, dz, d);
       if (e.st === "chase" || e.st === "windup" || e.st === "strike") aggro++;
       if (e.kx || e.kz) { e.x += (e.kx || 0) * dt; e.z += (e.kz || 0) * dt; e.kx *= 0.88; e.kz *= 0.88; }
-      if (e.kind !== "bat") { const [nx, nz] = this.walls.push(e.x, e.z, e.r); e.x = nx; e.z = nz; e.y = lerp(e.y, this.groundAt(e.x, e.z), Math.min(1, dt * 14)); }
+      { const [nx, nz] = this.walls.push(e.x, e.z, e.r); e.x = nx; e.z = nz; e.y = lerp(e.y, this.groundAt(e.x, e.z), Math.min(1, dt * 14)); }
       e.rig.position.set(e.x, e.y, e.z); if (e.kind !== "boss") e.rig.rotation.y = e.yaw;
     }
     this.aggro = aggro;
@@ -268,11 +291,22 @@ export class Game {
     const tm = rig.torso && rig.torso.material; if (tm && tm.emissive) tm.emissive.setRGB(e.st === "windup" ? 0.55 : e.hurt > 0 ? 0.5 : 0, e.hurt > 0 ? 0.4 : 0, 0);
     pose(rig, { t: this.time + e.x, speed, atk: q, atkType: 0 }, dt);
   }
-  batAI(e, dt, dx, dz, d) {
-    const P = this.P; e.t += dt; e.mixer && e.mixer.update(dt); e.stun = Math.max(0, e.stun - dt); e.cd -= dt; if (e.stun > 0) { e.y -= dt * 3; return; }
-    if (e.st === "orbit") { e.ang += dt * 1.6; const tx = P.x + Math.cos(e.ang) * 5, tz = P.z + Math.sin(e.ang) * 5, ty = P.y + 2.6 + Math.sin(e.t * 2) * 0.5; if (d < 18) { e.x += (tx - e.x) * Math.min(1, dt * 2); e.z += (tz - e.z) * Math.min(1, dt * 2); e.y += (ty - e.y) * Math.min(1, dt * 2); if (e.cd <= 0 && d < 12) { e.st = "dive"; e.t = 0; e.hitDone = false; } } }
-    else if (e.st === "dive") { const ty = P.y + 1.1; e.x += (dx / (d || 1)) * 9 * dt; e.z += (dz / (d || 1)) * 9 * dt; e.y += (ty - e.y) * Math.min(1, dt * 5); if (d < 1.3 && !e.hitDone) { e.hitDone = true; this.hurtPlayer(1, e.x, e.z, e); } if (e.t > 1.1) { e.st = "orbit"; e.cd = 2 + Math.random() * 2; } }
-    e.yaw = Math.atan2(dx, dz); e.rig.position.set(e.x, e.y, e.z); e.rig.rotation.y = e.yaw;
+  bearAI(e, dt, dx, dz, d) {
+    const P = this.P, c = e.cr; e.t += dt; e.cd -= dt; e.stun = Math.max(0, e.stun - dt); c.mixer.update(dt);
+    if (e.stun > 0) { c.play("Hit_Stand_F01", { fade: 0.08, speed: 1.6 }); return; }
+    const sees = d < 16 && !P.dead;
+    if (e.st === "idle" || e.st === "return") {
+      if (sees && d < 13) { e.st = "chase"; this.audio.sfx("alert"); c.play("Run"); }
+      else { const hx = e.home[0] - e.x, hz = e.home[1] - e.z, hd = Math.hypot(hx, hz); if (hd > 2) { e.x += (hx / hd) * 2.0 * dt; e.z += (hz / hd) * 2.0 * dt; e.yaw += wrap(Math.atan2(hx, hz) - e.yaw) * Math.min(1, dt * 5); c.play("Walk"); } else { c.play(Math.sin(e.t * 0.2 + e.home[0]) > 0.4 ? "Stand_Idle_02" : "Stand_Idle_01"); } }
+    } else if (e.st === "chase") {
+      if (d > 30 || P.dead) { e.st = "return"; return; }
+      e.yaw += wrap(Math.atan2(dx, dz) - e.yaw) * Math.min(1, dt * 6);
+      if (d > 2.6) { e.x += (dx / d) * 6.2 * dt; e.z += (dz / d) * 6.2 * dt; c.play("Run"); } else if (e.cd <= 0) { e.st = "windup"; e.windup = 0; e.hitDone = false; c.play("StandAngry_Breathing_01", { fade: 0.1 }); } else c.play("Stand_Idle_01");
+    } else if (e.st === "windup") {
+      e.windup += dt; e.yaw += wrap(Math.atan2(dx, dz) - e.yaw) * Math.min(1, dt * 4); if (e.windup > 0.55) { e.st = "strike"; e.windup = 0; c.play("Attack_Run_01_AttackF", { restart: true, loop: false, fade: 0.05, speed: 1.5 }); }
+    } else if (e.st === "strike") {
+      e.windup += dt; if (e.windup > 0.35 && !e.hitDone) { e.hitDone = true; const a = Math.abs(wrap(Math.atan2(dx, dz) - e.yaw)); if (d < 3.4 && a < 1.1) this.hurtPlayer(2, e.x, e.z, e); } if (e.windup > 1.0) { e.st = "chase"; e.cd = 1.2 + Math.random(); }
+    }
   }
   // ---- boss: the Emberjaw -----------------------------------------------------------------------------------------------------
   async spawnBoss() {
@@ -289,7 +323,7 @@ export class Game {
     else if (e.st === "windup") { if (e.t > 0.95) { e.st = "strike"; e.t = 0; } }
     else if (e.st === "strike") { if (e.t > 0.15 && !e.hitDone) { e.hitDone = true; const a = Math.abs(wrap(Math.atan2(dx, dz) - e.yaw)); if (d < 6.2 && a < 1.2) this.hurtPlayer(2, e.x, e.z, e); this.shake = 0.5; this.audio.sfx("slam"); } if (e.t > 0.6) { e.st = "chase"; e.cd = 1.6; } }
     else if (e.st === "slam") { if (e.t > 1.1 && !e.hitDone) { e.hitDone = true; this.shake = 0.9; this.audio.sfx("slam"); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.28; this.fx.push({ x: e.x + Math.cos(a) * 3, y: 0.3, z: e.z + Math.sin(a) * 3, vx: Math.cos(a) * 10, vy: 1.5, vz: Math.sin(a) * 10, life: 0.9, c: "#ff6a1a" }); } if (d < 9 && P.y < 0.6 && P.roll < 0) this.hurtPlayer(2, e.x, e.z, e); } if (e.t > 1.7) { e.st = "chase"; e.cd = 2; } }
-    else if (e.st === "summon") { if (e.t > 0.9 && !e.hitDone) { e.hitDone = true; const live = this.enemies.filter((q) => !q.dead && q.kind === "bat" && q.dun === 3).length; for (let i = live; i < 3; i++) this.addBat(e.x + (i - 1) * 3, e.z + 2, 3.2, 3); this.audio.sfx("roar"); } if (e.t > 1.6) { e.st = "chase"; e.cd = 2.4; } }
+    else if (e.st === "summon") { if (e.t > 0.9 && !e.hitDone) { e.hitDone = true; const live = this.enemies.filter((q) => !q.dead && q.kind === "knight" && q.dun === 3).length; for (let i = live; i < 2; i++) this.addKnight(clamp(e.x + (i * 2 - 1) * 5, DUN.x - 12, DUN.x + 12), e.z + 4, { dun: 3, home: [e.x + (i * 2 - 1) * 5, e.z + 4] }); this.audio.sfx("roar"); } if (e.t > 1.6) { e.st = "chase"; e.cd = 2.4; } }
     e.x = clamp(e.x, DUN.x - 14, DUN.x + 14); e.z = clamp(e.z, this.dun.rooms[3].z0 + 3, this.dun.rooms[3].z1 - 3);
     const tint = e.hurt > 0 ? 1.4 : e.st === "windup" || e.st === "slam" ? 1.25 : 1; e.inner.traverse((m) => { if (m.isMesh && m.material && m.material.emissive) { if (!m.material.userData.base) m.material.userData.base = m.material.emissive.clone(); m.material.emissive.copy(m.material.userData.base); if (tint > 1) m.material.emissive.addScalar(tint - 1); } });
   }

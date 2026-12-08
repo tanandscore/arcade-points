@@ -1,7 +1,7 @@
 // @ts-nocheck
 // Mirewatch: the three contracts and the three save slots.
 export const CONTRACTS = [
-  { id: "bats", name: "Lantern Moths", where: "Reedmoor", brief: "Something is eating the lamp-oil and the lamplighters. Clear the night bats from Reedmoor.", need: 5 },
+  { id: "bats", name: "Marsh Spiders", where: "Reedmoor", brief: "Something is webbing the lamp posts and the lamplighters. Clear the marsh spiders from Reedmoor.", need: 5 },
   { id: "stalker", name: "The Reed Stalker", where: "The Drowned Chapel", brief: "A beast stalks the reed beds and drags fishers under. Find three signs of it, brew Beast Oil, then hunt it.", clues: 3 },
   { id: "hound", name: "The Three-Mouthed Hound", where: "Bone Hollow", brief: "Cattle bones ring Bone Hollow. Read the signs, oil your blade and end it.", clues: 3 },
 ];

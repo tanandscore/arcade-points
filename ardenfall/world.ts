@@ -51,6 +51,22 @@ export function place(scene: any, height: number, x: number, y: number, z: numbe
   g.position.set(x, y, z); g.rotation.y = yaw; return { g, size };
 }
 
+
+// one named piece of a model pack, with its position inside the pack baked in
+export function sub(g: any, name: string) {
+  g.scene.updateMatrixWorld(true); let n: any = null; g.scene.traverse((o: any) => { if (o.name === name && !n) n = o; }); const grp = new THREE.Group(); if (!n) return grp;
+  const c = n.clone(); c.matrixAutoUpdate = false; c.matrix.copy(n.matrixWorld); grp.add(c); return grp;
+}
+// a wooden crate for the temple puzzle, built from the plank photo
+export function makeCrate() {
+  const t = new THREE.TextureLoader().load("/ardenfall/tex/brown_planks_03.jpg"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  const g = new THREE.Group(); const m = new THREE.MeshStandardMaterial({ map: t, color: "#c8a070", roughness: 0.9 }), dk = new THREE.MeshStandardMaterial({ color: "#3a2a1a", roughness: 0.8 });
+  const b = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), m); b.position.y = 0.5; g.add(b);
+  for (const [x, z] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.04, 0.1), dk); p.position.set(x, 0.5, z); g.add(p); }
+  for (const y of [0.04, 0.96]) { const r = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.08, 1.04), dk); r.position.y = y; g.add(r); }
+  return g;
+}
+
 function canvasTex(w: number, draw: (c: CanvasRenderingContext2D, w: number) => void, rep = 1) {
   const cv = document.createElement("canvas"); cv.width = cv.height = w; draw(cv.getContext("2d")!, w); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
@@ -61,8 +77,8 @@ export function makeGrass(rep = 70) {
     for (let i = 0; i < 90; i++) { c.fillStyle = ["#e8d86a", "#f2f2f0", "#d9708c"][i % 3]; c.fillRect(Math.random() * w, Math.random() * w, 2, 2); }
   }, rep);
 }
-const stoneTex = (rep: number) => { const t = new THREE.TextureLoader().load("/valoria/tex/Stone_01.jpg"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; return t; };
-const woodTex = (rep: number) => { const t = new THREE.TextureLoader().load("/valoria/tex/Wood_02.jpg"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const stoneTex = (rep: number) => { const t = new THREE.TextureLoader().load("/ardenfall/tex/castle_brick_07.jpg"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const woodTex = (rep: number) => { const t = new THREE.TextureLoader().load("/ardenfall/tex/brown_planks_03.jpg"); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; return t; };
 
 export function buildTerrain(scene: any) {
   const N = 180, S = R * 2.2; const g = new THREE.PlaneGeometry(S, S, N, N); g.rotateX(-Math.PI / 2);
@@ -77,7 +93,7 @@ export function buildTerrain(scene: any) {
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
   g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
-  const tex = makeGrass(); tex.repeat.set(S / 5, S / 5);
+  const tex = new THREE.TextureLoader().load("/ardenfall/tex/leafy_grass.jpg"); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.repeat.set(S / 6, S / 6);
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, vertexColors: true, roughness: 0.95 })); m.receiveShadow = true; scene.add(m);
   const wa = new THREE.Mesh(new THREE.PlaneGeometry(S, S), new THREE.MeshStandardMaterial({ color: "#2f7fa0", transparent: true, opacity: 0.78, roughness: 0.15, metalness: 0.2 })); wa.rotation.x = -Math.PI / 2; wa.position.y = WATER_Y; scene.add(wa);
   return { terrain: m, water: wa };
@@ -100,20 +116,23 @@ export class Walls {
 export async function buildOverworld(scene: any, walls: Walls, rnd: () => number, progress: (p: number, t: string) => void) {
   const out: any = { camps: [], chests: [], signs: [], trees: 0 }; const grp = new THREE.Group(); scene.add(grp);
   progress(0.3, "Planting the forest");
-  const [maple1, maple2, maple3, house, cabin, sanctum, rocks] = await Promise.all(["maple_large_lod", "maple_medium_lod", "maple_small_lod"].map((n) => loadGLB(`/props/${n}.glb`)).concat([loadGLB("/valoria/house.glb"), loadGLB("/valoria/hollow_cabin.glb"), loadGLB("/valoria/sanctum.glb"), loadGLB("/valoria/outcrop.glb")]));
+  const [oaks, farm, ruins, tavern, stones, barn] = await Promise.all([loadGLB("/ardenfall/oaks.glb"), loadGLB("/ardenfall/thatched.glb"), loadGLB("/ardenfall/ruins.glb"), loadGLB("/ardenfall/bridge.glb"), loadGLB("/ardenfall/rocks_stone.glb"), loadGLB("/ardenfall/barn.glb")]);
+  const maple1 = { scene: sub(oaks, "treelarge") }, maple2 = { scene: sub(oaks, "Treemedium") }, maple3 = { scene: sub(oaks, "Treesmall") }; const house = { scene: farm.scene }, gate = { scene: sub(ruins, "castle_entrance") }, tower = { scene: sub(ruins, "tower_1") }, tower2 = { scene: sub(ruins, "tower_2") }, bridge = { scene: tavern.scene };
   // trees: kept off the village green, the paths and the lake
   const spots: any[][] = [[], [], []]; const keep = (x: number, z: number) => { const d = Math.hypot(x, z); if (d < 34 || Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r + 3) return false; if (Math.abs(x) < 4 && z < 0 && z > -112) return false; if (Math.hypot(x, z + 112) < 26) return false; return heightAt(x, z) > WATER_Y + 0.5; };
   for (let i = 0; i < 520; i++) { const x = (rnd() - 0.5) * R * 2.05, z = (rnd() - 0.5) * R * 2.05; if (!keep(x, z)) continue; const k = rnd() < 0.5 ? 0 : rnd() < 0.6 ? 1 : 2; const s = 0.8 + rnd() * 0.6; spots[k].push({ x, y: heightAt(x, z) - 0.1, z, yaw: rnd() * 6.3, s }); walls.add(x - 0.5 * s, z - 0.5 * s, x + 0.5 * s, z + 0.5 * s, "tree"); out.trees++; }
-  scatter(grp, maple1.scene, 11, spots[0], 9); scatter(grp, maple2.scene, 8.5, spots[1], 7); scatter(grp, maple3.scene, 5.5, spots[2], 5);
+  scatter(grp, maple1.scene, 12, spots[0], 11); scatter(grp, maple2.scene, 9, spots[1], 8); scatter(grp, maple3.scene, 6, spots[2], 6);
   progress(0.4, "Raising Elmwick");
-  const hs = [[-16, -10, 0.5], [15, -12, -0.4], [-18, 12, -2.5], [20, 10, 2.6]]; out.houses = [];
-  for (const [x, z, yaw] of hs) { const { g, size } = place(house.scene, 7.5, x, heightAt(x, z), z, yaw, 11); grp.add(g); const hw = Math.max(size.x, size.z) / 2 * 0.9; walls.add(x - hw, z - hw, x + hw, z + hw, "house"); out.houses.push({ x, z, yaw }); }
-  { const x = -34, z = -22; const { g, size } = place(cabin.scene, 6, x, heightAt(x, z), z, 0.4, 9); grp.add(g); walls.add(x - 4, z - 4, x + 4, z + 4, "cabin"); out.cabin = { x, z }; }
+  const hs = [[-18, -12, 0.5], [18, -14, -0.4], [-20, 14, -2.5]]; out.houses = [];
+  for (const [x, z, yaw] of hs) { const { g, size } = place(house.scene, 7, x, heightAt(x, z), z, yaw, 24); grp.add(g); const hw = Math.max(size.x, size.z) / 2 * 0.7; walls.add(x - hw, z - hw, x + hw, z + hw, "house"); out.houses.push({ x, z, yaw }); }
+  { const x = -34, z = -22; const { g, size } = place(bridge.scene, 3.4, x, heightAt(x, z) - 0.3, z, 0.4, 14); grp.add(g); walls.add(x - 4, z - 1.2, x + 4, z + 1.2, "cabin"); out.cabin = { x, z }; }
   // the temple gate to the north
-  { const x = 0, z = -122; const { g, size } = place(sanctum.scene, 17, x, heightAt(x, -112) - 0.1, z, 0, 40); grp.add(g); out.temple = { x, z: -112 }; walls.add(x - size.x / 2, z - 6, x - 4, z + 6, "temple"); walls.add(x + 4, z - 6, x + size.x / 2, z + 6, "temple"); out.templeDoor = walls.add(x - 4, z + 5, x + 4, z + 7, "templedoor"); }
+  { const x = 0, z = -122; const gz = heightAt(x, -112) - 0.1; const { g, size } = place(gate.scene, 14, x, gz, z, 0, 22); grp.add(g); const t1 = place(tower.scene, 22, x - size.x / 2 - 3, heightAt(x, -112) - 0.1, z, 0, 8); const t2 = place(tower2.scene, 22, x + size.x / 2 + 3, heightAt(x, -112) - 0.1, z, 0, 8); grp.add(t1.g, t2.g);
+    out.temple = { x, z: -112 }; walls.add(x - size.x / 2, z - 6, x - 4, z + 6, "temple"); walls.add(x + 4, z - 6, x + size.x / 2, z + 6, "temple"); out.templeDoor = walls.add(x - 4, z + 5, x + 4, z + 7, "templedoor"); }
   progress(0.55, "Scattering stones");
   const rs: any[] = []; for (let i = 0; i < 70; i++) { const x = (rnd() - 0.5) * R * 2, z = (rnd() - 0.5) * R * 2; if (!keep(x, z) && Math.hypot(x, z) > 40) continue; if (Math.hypot(x, z) < 34) continue; rs.push({ x, y: heightAt(x, z) - 0.15, z, yaw: rnd() * 6.3, s: 0.6 + rnd() * 1.1 }); walls.add(x - 1.2, z - 1.2, x + 1.2, z + 1.2, "rock"); }
-  scatter(grp, rocks.scene, 2.6, rs, 4);
+  { const names = ["Mid_1", "Mid_2", "Big_3", "Mid_3", "Big_4"]; const hs2 = [2.2, 2.0, 3.4, 2.1, 3.0]; names.forEach((nm, k) => scatter(grp, sub(stones, nm), hs2[k], rs.filter((_, i) => i % names.length === k), 4.2)); }
+  for (const [x, z, yaw] of [[30, -28, 0.3], [-32, 26, 2.6]]) { const { g, size } = place(barn.scene, 5.4, x, heightAt(x, z), z, yaw, 11); grp.add(g); const hw = Math.max(size.x, size.z) / 2 * 0.8; walls.add(x - hw, z - hw, x + hw, z + hw, "house"); }
   // three knight camps, each guarding one Chime shard
   out.camps = [["Briar Hollow", 78, -44], ["Ashen Ford", -82, -34], ["Greywatch", 46, 92]].map(([name, x, z], i) => { const [dx, dz] = dry(x, z); return { x: dx, z: dz, name, shard: i }; });
   return out;
