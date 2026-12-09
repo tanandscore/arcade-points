@@ -36,7 +36,9 @@ async function serveUnityParts(request, env, url, def) {
       for (let i = 0; i < def.count; i++) {
         const r = await env.ASSETS.fetch(new Request(`${url.origin}/unity-olympus/parts/${def.part}.bin.${i}`, { headers: { "Accept-Encoding": "identity" } }));
         if (!r.ok || !r.body) throw new Error("missing part " + i);
-        await r.body.pipeTo(writable, { preventClose: true });
+        // The asset layer may add its own gzip on top of our already-gzipped piece; peel that layer off so the file is gzipped exactly once.
+        const extra = (r.headers.get("content-encoding") || "").toLowerCase().includes("gzip");
+        await (extra ? r.body.pipeThrough(new DecompressionStream("gzip")) : r.body).pipeTo(writable, { preventClose: true });
       }
       await writable.close();
     } catch (e) {
