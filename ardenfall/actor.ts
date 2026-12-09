@@ -2,7 +2,7 @@
 // Ardenfall's own people: real animated character models driven by their own animation clips.
 import * as THREE from "three";
 import { clone as skClone } from "three/examples/jsm/utils/SkeletonUtils.js";
-import { pose as procPose } from "@/valoria/engine/chars";
+const procPose = (_r: any, _s: any, _d: number) => {};
 
 const find = (root: any, re: RegExp) => { let b: any = null; root.traverse((o: any) => { if (!b && o.isBone && re.test(o.name)) b = o; }); return b; };
 
