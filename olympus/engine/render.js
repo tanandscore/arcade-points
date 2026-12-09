@@ -131,7 +131,7 @@ export function createRenderer(mount, S, opts = {}) {
     const groups = new Map();
     treeInfo.forEach((t, i) => { const ty = Math.floor(hash2(t.n.ix, t.n.iz, 7) * REAL.items.length) % REAL.items.length; t.ty = ty; const key = ty + "_" + Math.floor(t.n.x / 10) + "_" + Math.floor(t.n.z / 10); let g = groups.get(key); if (!g) { g = { ty, n: 0 }; groups.set(key, g); } t.g = g; treeSlot[i] = g.n++; });
     const tm = realTreeMaterial();
-    for (const g of groups.values()) { const it = REAL.items[g.ty]; const im = new THREE.InstancedMesh(it.geom, tm, g.n); im.castShadow = false; im.receiveShadow = true; im.frustumCulled = false; im.count = g.n; g.im = im; scene.add(im); realIMs.push(im); }
+    for (const g of groups.values()) { const it = REAL.items[g.ty]; const im = new THREE.InstancedMesh(it.geom, it.mat || tm, g.n); im.castShadow = false; im.receiveShadow = true; im.frustumCulled = false; im.count = g.n; g.im = im; scene.add(im); realIMs.push(im); }
   }
   function setTree(i, scaleK) {
     const t = treeInfo[i], x = t.n.x + t.ox, z = t.n.z + t.oz, y = heightAt(x, z), s = t.s * scaleK;
@@ -158,7 +158,7 @@ export function createRenderer(mount, S, opts = {}) {
     // Upgrade 126: split the backdrop forest into 10x10-tile chunks so the camera only draws the chunks it can see
     const bmap = new Map(); spots.forEach((p) => { const ty = Math.floor(p[2] * 997) % REAL.items.length, key = ty + "_" + Math.floor(p[0] / 10) + "_" + Math.floor(p[1] / 10); if (!bmap.has(key)) bmap.set(key, { ty, arr: [] }); bmap.get(key).arr.push(p); });
     const tm2 = realTreeMaterial();
-    [...bmap.values()].forEach(({ ty, arr }) => { const im = new THREE.InstancedMesh(REAL.items[ty].geom, tm2, arr.length); im.castShadow = false; im.receiveShadow = true; im.frustumCulled = true;
+    [...bmap.values()].forEach(({ ty, arr }) => { const im = new THREE.InstancedMesh(REAL.items[ty].geom, REAL.items[ty].mat || tm2, arr.length); im.castShadow = false; im.receiveShadow = true; im.frustumCulled = true;
       arr.forEach((p, k) => { const sc = REAL.items[ty].k * (0.8 + hash2(p[0] | 0, p[1] | 0, 45) * 0.7); tmpQ.setFromEuler(tmpE.set(0, p[2] * 40, 0)); tmpM.compose(tmpV.set(p[0], heightAt(p[0], p[1]) - 0.02, p[1]), tmpQ, tmpS.set(sc, sc, sc)); im.setMatrixAt(k, tmpM); });
       im.instanceMatrix.needsUpdate = true; if (im.computeBoundingSphere) im.computeBoundingSphere(); else im.frustumCulled = false; scene.add(im); });
   }
@@ -171,6 +171,20 @@ export function createRenderer(mount, S, opts = {}) {
     tufts.forEach(([x, z, r], i) => { const y = heightAt(x, z), s = 0.7 + r * 3; tmpQ.setFromEuler(tmpE.set(0, r * 40, 0)); tmpM.compose(tmpV.set(x, y + 0.13 * s, z), tmpQ, tmpS.set(s, s, s)); tuftIM.setMatrixAt(i, tmpM); col.setHSL(0.22 + r * 0.1, 0.4, 0.3 + r * 0.5); tuftIM.setColorAt(i, col);
       if (r < 0.012 && fi < 220) { tmpM.compose(tmpV.set(x + 0.2, y + 0.18, z), tmpQ, tmpS.set(1, 1, 1)); flowIM.setMatrixAt(fi, tmpM); col.setHSL(r * 70 % 1, 0.8, 0.7); flowIM.setColorAt(fi, col); fi++; } });
     flowIM.count = fi; scene.add(tuftIM, flowIM);
+  }
+  // Ancient ruins for the Greek feel: broken columns, a Venus statue, amphorae and now and then a small temple, all on open ground (decoration only)
+  if (hasReal("ruin_column_a")) {
+    const ruinKeys = ["ruin_column_a", "ruin_column_b", "ruin_column_a", "ruin_venus", "ruin_amphora", "ruin_column_b"]; let temples = 0;
+    for (let z = 8; z < N - 8; z += 3) for (let x = 8; x < N - 8; x += 3) {
+      const r = hash2(x, z, 61); if (r > 0.045) continue;
+      if (map.terrain[z * N + x] !== T_GRASS && map.terrain[z * N + x] !== T_DIRT) continue;
+      let busy = false; for (let dz = -2; dz <= 2 && !busy; dz++) for (let dx = -2; dx <= 2; dx++) if (S.occId[(z + dz) * N + x + dx]) { busy = true; break; }
+      if (busy) continue;
+      const key = (r < 0.004 && temples < 2) ? (temples++, "ruin_temple") : ruinKeys[Math.floor(hash2(x, z, 62) * ruinKeys.length)];
+      const m = realInst(key, 0.85 + hash2(x, z, 63) * 0.35); if (!m) continue;
+      const px = x + hash2(x, z, 64), pz = z + hash2(x, z, 65); m.position.set(px, heightAt(px, pz) - 0.02, pz); m.rotation.y = hash2(x, z, 66) * 6.28;
+      m.traverse((o) => { if (o.isMesh) o.castShadow = false; }); scene.add(m);
+    }
   }
 
   // ---- fog of war ---------------------------------------------------------------------------------
