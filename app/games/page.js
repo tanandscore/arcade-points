@@ -22,9 +22,9 @@ export default async function BrowsePage({ searchParams }) {
   const heading = t ? (tier === "free" ? "Free games" : tier === "retro" ? "Retro games" : `${t.name} games`) : "All games";
   const blurb = t
     ? tier === "retro"
-      ? "Our first bigger games, now free for everyone: action, shooters, fighters, RPGs and more. No card, no catch."
+      ? "Every 2D game, free for everyone: action, shooters, fighters, RPGs, puzzles and more. No card, no catch."
       : tier === "free"
-      ? "Play right away. No card, no catch. Each one has levels, stars and a leaderboard."
+      ? "Our free 3D games. Play right away. No card, no catch."
       : tier === "power"
       ? "Bigger, deeper games with bosses and many levels. Power Pass also includes every Free game."
       : "The four flagship 3D games. Legend Pass also includes every Power Pass and Free game. Laptop or desktop."
