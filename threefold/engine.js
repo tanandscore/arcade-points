@@ -6,8 +6,8 @@ import { loadReal, realFigure } from "@/threeplay/realChars";
 import { addMapleForest } from "@/threeplay/props";
 
 // Real sculpted heroes and foes (Warden = Maldraven, Wisp = the crystal-staff sorceress, Archer = the spectral assassin; foes are cultists and duelists).
-export const loadThreefoldChars = () => loadReal(["v_mald", "sg_witch", "v_hero", "sg_cult", "v_duel"]);
-const HERO_ART = { warden: "v_mald", wisp: "sg_witch", archer: "v_hero" };
+export const loadThreefoldChars = () => loadReal(["tf_mald", "tf_witch", "tf_hero", "tf_cult", "tf_duel"]);
+const HERO_ART = { warden: "tf_mald", wisp: "tf_witch", archer: "tf_hero" };
 // side-on game: figures face +X and the code swings limbs about Z (positive = forward). The real proxies swing about X (negative = forward).
 function sideFigure(key, height, hipY, walk = false) {
   const F = realFigure(key, height, { arms: true, autoWalk: walk }); if (!F) return null;
@@ -108,7 +108,7 @@ export function createThreefold(rig, ctx) {
     g.position.set(x, y, 0); scene.add(g); const c = { kind: "crate", x, y, w: 1, h: 1, vx: 0, vy: 0, mesh: g, conj, held: false, ground: false }; crates.push(c); return c;
   }
   function makeFoe(shooter, x, y) {
-    const S = sideFigure(shooter ? "v_duel" : "sg_cult", 1.75, 0.6, true);
+    const S = sideFigure(shooter ? "tf_duel" : "tf_cult", 1.75, 0.6, true);
     if (S) { const g = S.g; g.position.set(x, y, 0); scene.add(g); foes.push({ kind: shooter ? "shooter" : "walker", x, y, w: 0.8, h: 1.2, vx: shooter ? 0 : -1.5, vy: 0, hp: shooter ? 36 : 30, max: shooter ? 36 : 30, mesh: g, dir: -1, cd: rnd(1, 2), hit: 0, dead: false, ground: false, real: S });
       return foes[foes.length - 1]; }
     const g = new THREE.Group(), col = shooter ? 0x4a5a8a : 0x8a3a2a, b = mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.8, 8), col, { rough: 0.6 }); b.position.y = 0.1; g.add(b);

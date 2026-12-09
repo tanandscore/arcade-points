@@ -145,7 +145,7 @@ const REAL_TILES = {
   snow: { body: { ground: "snow", stone: "rock", brick: "cobble", plank: "wood", used: "rock", bonus: "rock" }, lip: "rgba(255,255,255,.5)" },
   desert: { body: { ground: "sand", stone: "rock", brick: "cobble", plank: "wood", used: "rock", bonus: "rock" }, top: "grass_dry" },
 };
-const TEX_SRC = { wood: "/valoria/tex/Wood_02.jpg" }; const TEX_SCALE = { soil: 0.42, rock: 0.3, cave: 0.26, basalt: 0.45, sand: 0.4, snow: 0.45, cloudstuff: 0.5, cobble: 0.35, wood: 0.35 };
+const TEX_SRC = { wood: "/arcade2d/tex/kiko_wood.jpg" }; const TEX_SCALE = { soil: 0.42, rock: 0.3, cave: 0.26, basalt: 0.45, sand: 0.4, snow: 0.45, cloudstuff: 0.5, cobble: 0.35, wood: 0.35 };
 const texImgs = {};
 function texImg(n) { let r = texImgs[n]; if (!r) { r = texImgs[n] = { ok: false, im: null, pats: new WeakMap() }; if (typeof Image !== "undefined") { const im = new Image(); im.onload = () => { r.ok = true; }; im.src = TEX_SRC[n] || `/tiles/${n}.webp`; r.im = im; } } return r; }
 function texPat(g, n) { const r = texImg(n); if (!r.ok) return null; let p = r.pats.get(g); if (!p) { p = g.createPattern(r.im, "repeat"); if (p && p.setTransform) p.setTransform(new DOMMatrix().scale(TEX_SCALE[n] || 0.4)); r.pats.set(g, p); } return p; }

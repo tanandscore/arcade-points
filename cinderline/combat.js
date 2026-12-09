@@ -1,6 +1,6 @@
 "use client";
 // Cinderline: the playable battle. A third-person squad shooter in a night plaza, five waves of Ash Cult raiders, brutes and a boss.
-// People are real sculpted models (shared with Skyguard and Spellwright); the plaza and buildings are the real city library.
+// People are Cinderline's own animated models (rogue hero, hazmat raiders, orc brutes and warlord); the plaza and buildings are the real city library.
 import { THREE, clearScene, mesh, glowMesh, sprite, rnd, clamp, lerp } from "@/threeplay/core";
 import { realFigure } from "@/threeplay/realChars";
 import { buildPlaza } from "@/skyguard/city";
@@ -14,9 +14,9 @@ export const WAVES = [
   { name: "The Ash Warden", raiders: 3, brutes: 0, boss: true },
 ];
 const KINDS = {
-  raider: { key: "sg_cult", h: 1.85, hp: 45, speed: 4.2, r: 0.55, score: 100, dmg: 7, fire: [1.6, 2.8], range: [12, 20] },
-  brute: { key: "v_mald", h: 2.15, hp: 230, speed: 4.6, r: 0.8, score: 260, dmg: 15, melee: 1.9, cd: 1.1 },
-  boss: { key: "v_mald", h: 3.1, hp: 1500, speed: 3.6, r: 1.25, score: 2500, dmg: 22, melee: 3.2, cd: 1.6, boss: true },
+  raider: { key: "ci_raider", h: 1.85, hp: 45, speed: 4.2, r: 0.55, score: 100, dmg: 7, fire: [1.6, 2.8], range: [12, 20] },
+  brute: { key: "ci_brute", h: 2.15, hp: 230, speed: 4.6, r: 0.8, score: 260, dmg: 15, melee: 1.9, cd: 1.1 },
+  boss: { key: "ci_boss", h: 3.1, hp: 1500, speed: 3.6, r: 1.25, score: 2500, dmg: 22, melee: 3.2, cd: 1.6, boss: true },
 };
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const MAG = 30, RELOAD = 1.5, FIRE_GAP = 0.095, SENS = 0.0024;
@@ -45,14 +45,14 @@ export function createCombat(rig, ctx = {}) {
 
   // ---- the player ----
   const P = { pos: V(0, 0, 4), vel: V(), yaw: Math.PI, pitch: 0.12, hp: 120, max: 120, mag: MAG, reload: 0, gap: 0, dodge: 0, dodgeCd: 0, iframes: 0, lastHurt: 99, walk: 0, spread: 0 };
-  const F = realFigure("v_duel", 1.82, { autoWalk: true }), hero = F ? F.g : new THREE.Group(); scene.add(hero);
+  const F = realFigure("ci_hero", 1.82, { noSwing: true }), hero = F ? F.g : new THREE.Group(); scene.add(hero);
   const rifle = makeRifle(); (F ? F.body : hero).add(rifle); rifle.position.set(-0.12, 1.28, 0.34);
   if (F) { F.arms[0].rotation.x = -1.35; F.arms[1].rotation.x = -1.2; F.arms[1].rotation.z = -0.35; }
   const S = { wave: -1, kills: 0, score: 0, shots: 0, hits: 0, heads: 0, state: "play", msg: "", msgT: 0, between: 2.2, hurt: 0, hit: 0, time: 0, over: false, won: false, ended: false };
   const enemies = [], bolts = [], beams = [], tmpD = V(), tmpR = V(), cam = V();
 
   function addEnemy(kind, ang) {
-    const K = KINDS[kind], f = realFigure(K.key, K.h, { autoWalk: true }), g = f ? f.g : new THREE.Group();
+    const K = KINDS[kind], f = realFigure(K.key, K.h), g = f ? f.g : new THREE.Group();
     if (!f) { const b = mesh(new THREE.CapsuleGeometry(0.4, K.h - 0.8, 4, 8), 0x3a3238); b.position.y = K.h / 2; g.add(b); }
     if (K.boss && f) f.g.traverse((n) => { if (n.isMesh && n.material) { n.material = n.material.clone(); n.material.emissive = new THREE.Color(0x802010); n.material.emissiveIntensity = 0.55; } });
     const glow = sprite(kind === "boss" ? 0xff5a2a : 0xff8a3a, kind === "boss" ? 4.2 : 1.7, 0.7); glow.position.y = K.h * 0.62; (f ? f.body : g).add(glow);

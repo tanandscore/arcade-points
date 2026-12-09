@@ -54,7 +54,7 @@ export function drawEnemyReal(g, e, t, sess) {
 // a carved granite block with iron teeth (real stone photo texture)
 let stonePat = null, stoneImg = null;
 function stone(g) {
-  if (!stoneImg && typeof Image !== "undefined") { stoneImg = new Image(); stoneImg.src = "/valoria/tex/Stone_01.jpg"; }
+  if (!stoneImg && typeof Image !== "undefined") { stoneImg = new Image(); stoneImg.src = "/arcade2d/tex/kiko_stone.jpg"; }
   if (!stonePat && stoneImg && stoneImg.complete && stoneImg.naturalWidth) { stonePat = g.createPattern(stoneImg, "repeat"); if (stonePat && stonePat.setTransform) stonePat.setTransform(new DOMMatrix().scale(0.12)); }
   return stonePat;
 }
@@ -117,7 +117,7 @@ function dust(g, x, y, r, a) { const gr = g.createRadialGradient(x, y, 0, x, y, 
 
 // ---------------------------------------------------------------- items and world objects, drawn as metal, wood, cloth and light
 let woodImg = null, woodPat = null;
-function wood(g) { if (!woodImg && typeof Image !== "undefined") { woodImg = new Image(); woodImg.src = "/valoria/tex/Wood_02.jpg"; } if (!woodPat && woodImg && woodImg.complete && woodImg.naturalWidth) { woodPat = g.createPattern(woodImg, "repeat"); if (woodPat && woodPat.setTransform) woodPat.setTransform(new DOMMatrix().rotate(90).scale(0.25)); } return woodPat; }
+function wood(g) { if (!woodImg && typeof Image !== "undefined") { woodImg = new Image(); woodImg.src = "/arcade2d/tex/kiko_wood.jpg"; } if (!woodPat && woodImg && woodImg.complete && woodImg.naturalWidth) { woodPat = g.createPattern(woodImg, "repeat"); if (woodPat && woodPat.setTransform) woodPat.setTransform(new DOMMatrix().rotate(90).scale(0.25)); } return woodPat; }
 export function drawCoinReal(g, x, y, t, ph = 0) { // a spinning gold coin
   const c = Math.cos(t * 5 + ph), w = Math.abs(c) * 9 + 1.6, by = y + Math.sin(t * 3 + ph) * 2;
   g.save(); g.globalCompositeOperation = "lighter"; let gr = g.createRadialGradient(x, by, 0, x, by, 22); gr.addColorStop(0, "rgba(255,200,80,.28)"); gr.addColorStop(1, "rgba(255,200,80,0)"); g.fillStyle = gr; g.fillRect(x - 22, by - 22, 44, 44); g.restore();
