@@ -2,6 +2,40 @@
 // Each is a small group of simple shapes in the town's soft colours; some move (windmill sails, lighthouse beam, bobbing balloon and
 // boats, flickering lanterns). makeProp(type) returns a THREE.Group with userData.update(time, night) when it animates.
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+
+// Real models (Ashtide's own files). The hand-made shapes below are the placeholder that shows until the model has loaded,
+// and stays if loading ever fails, so the game can't break because of art.
+const REAL = {
+  boat: { url: "/ashtide/props/harbour_boat.glb", size: 3.0, yaw: 0 },
+  fountain: { url: "/ashtide/props/plaza_fountain.glb", size: 1.7 },
+  balloon: { url: "/ashtide/props/air_balloon.glb", size: 3.3, intoBalloon: true },
+  lantern: { url: "/ashtide/props/street_lantern.glb", size: 1.7 },
+};
+const realCache = {}; let gl = null;
+function loadReal(url) {
+  if (realCache[url]) return realCache[url];
+  gl = gl || new GLTFLoader();
+  return (realCache[url] = new Promise((res) => gl.load(url, (g) => {
+    const root = g.scene; root.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(root, true), size = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3());
+    root.position.set(-c.x, -b.min.y, -c.z); const holder = new THREE.Group(); holder.add(root);
+    holder.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    res({ holder, size });
+  }, undefined, () => res(null))));
+}
+function swapForReal(g, type, parent) {
+  const spec = REAL[type]; if (!spec) return;
+  loadReal(spec.url).then((m) => {
+    if (!m) return;
+    const inst = m.holder.clone(true), k = spec.size / Math.max(m.size.x, m.size.y, m.size.z, 1e-6);
+    inst.scale.setScalar(k);
+    for (const c of [...g.children]) if (c !== parent && !c.userData.keep) g.remove(c);
+    if (parent) { for (const c of [...parent.children]) parent.remove(c); parent.add(inst); inst.position.y = -0.4; }
+    else g.add(inst);
+    g.userData.sails = null; g.userData.jet = null; g.userData.bell = null;
+  });
+}
 
 const M = {};
 const mat = (hex, o = {}) => { const k = hex + JSON.stringify(o); return M[k] || (M[k] = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.8, metalness: 0, flatShading: true, ...o })); };
@@ -94,6 +128,7 @@ export function makeProp(type, seed = 0) {
     }
     default: g.add(box(0.4, 0.4, 0.4, mat(0xff00ff)));
   }
+  if (REAL[type]) swapForReal(g, type, REAL[type].intoBalloon ? g.userData.balloon : null);
   g.userData.lights = lights; g.userData.seed = seed;
   g.userData.update = (t, night) => {
     const u = g.userData; const ph = seed * 1.7;
