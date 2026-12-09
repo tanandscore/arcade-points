@@ -2,6 +2,7 @@
 // concrete walls with trims, pipes, panels and lamps, tile/asphalt/grate floors, wet puddles,
 // roofed tunnels, crates, containers, trucks and generators, a skyline beyond the walls, rain and a storm.
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { makeReal, fbm2 } from "./surfaces";
 import { makeSkyDome, skyEnvironment, disposeEnvironment, makeGlow, makeBeamMaterial, makeParticles } from "@/lib/cinematic/atmos";
 import { addDetail } from "./detail";
@@ -30,6 +31,28 @@ const siteTex = (letter, color) => canvasTex(512, 512, (g, w, h) => {
 const windowTex = () => canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#06080b"; g.fillRect(0, 0, w, h); const r = rng(9); for (let y = 6; y < h; y += 14) for (let x = 6; x < w; x += 12) { if (r() > 0.78) { g.fillStyle = r() > 0.5 ? "#ffd89a" : "#9ad0ff"; g.fillRect(x, y, 6, 8); } } });
 
 // Night look for Foundry Yard — lifted so soldiers read clearly: more sky and moon light, thinner fog, lighter surfaces.
+// Real models for the cover props (containers and jersey barriers). The old hand-built shapes stay until the model has loaded
+// (and for good if it fails), and the collision boxes never change: only what you see is swapped.
+const propCache = {}; let propLoader = null;
+function loadPropModel(url) {
+  if (propCache[url]) return propCache[url];
+  propLoader = propLoader || new GLTFLoader();
+  return (propCache[url] = new Promise((res) => propLoader.load(url, (gl) => {
+    const root = gl.scene; root.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(root, true), size = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+    root.position.set(-c.x, -bb.min.y, -c.z); const holder = new THREE.Group(); holder.add(root);
+    holder.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    res({ holder, size });
+  }, undefined, () => res(null))));
+}
+function swapReal(g, url, fit) {
+  loadPropModel(url).then((m) => {
+    if (!m) return; const parts = fit(m.size); if (!parts) return;
+    for (const c of [...g.children]) { g.remove(c); }
+    for (const p of parts) { const inst = m.holder.clone(true); inst.scale.set(p.sx, p.sy, p.sz); inst.position.set(p.x || 0, p.y || 0, p.z || 0); inst.rotation.y = p.ry || 0; g.add(inst); }
+  });
+}
+
 export const THEME = {
   sky: { zenith: 0x0a1426, mid: 0x1a2c44, horizon: 0x3c5870, sunDir: [-0.5, 0.5, -0.55], sunColor: 0xaac4e8, sunSize: 0.007, glow: 0.7, cloud: 0.8, cloudColor: 0x4a5870, cloudShade: 0x0c1220, stars: 0.35, wind: 0.006 },
   fog: [0x1a2a38, 0.0042],
@@ -194,6 +217,10 @@ export function buildWorld(scene, renderer, map, opts = {}) {
       const m = contMats[b.color % contMats.length]; addMesh(g, boxGeo(w, h, d, 3.2, rr(), 0), m, 0, cy, 0);
       const along = w > d; for (const s of [-1, 1]) { addMesh(g, new THREE.BoxGeometry(along ? 0.1 : w + 0.04, h * 0.94, along ? d + 0.04 : 0.1), frameMat, along ? s * (w / 2 - 0.05) : 0, cy, along ? 0 : s * (d / 2 - 0.05)); }
       addMesh(g, new THREE.BoxGeometry(w + 0.06, 0.1, d + 0.06), frameMat, 0, b.y1 - 0.05, 0); addMesh(g, new THREE.BoxGeometry(w + 0.06, 0.1, d + 0.06), frameMat, 0, b.y0 + 0.05, 0);
+      { const key = ["a", "b", "c"][b.color % 3], longZ = { a: true, b: true, c: false }[key]; const alongX = w > d;
+        swapReal(g, `/blacksite/props/container_${key}.glb`, (sz) => { const L = Math.max(w, d), Wd = Math.min(w, d), mL = longZ ? sz.z : sz.x, mW = longZ ? sz.x : sz.z; const sL = L / mL, sW = Wd / mW, sy = h / sz.y;
+          const ry = longZ === alongX ? Math.PI / 2 : 0; // model long axis -> box long axis
+          const sx = longZ ? sW : sL, sz2 = longZ ? sL : sW; return [{ sx, sy, sz: sz2, y: b.y0, ry }]; }); }
     } else if (b.kind === "crate") {
       addMesh(g, boxGeo(w, h, d, 1.6, rr(), rr()), crateMat, 0, cy, 0);
       const e = 0.09; for (const sx of [-1, 1]) for (const sz of [-1, 1]) addMesh(g, new THREE.BoxGeometry(e, h + 0.02, e), frameMat, sx * (w / 2 - e / 2), cy, sz * (d / 2 - e / 2));
@@ -207,6 +234,8 @@ export function buildWorld(scene, renderer, map, opts = {}) {
       const bg = new THREE.Group(); if (!along) bg.rotation.y = Math.PI / 2; g.add(bg);
       addMesh(bg, new THREE.BoxGeometry(len, h * 0.55, wd * 1.6), concreteProp, 0, h * 0.275, 0); addMesh(bg, new THREE.BoxGeometry(len, h * 0.5, wd * 0.9), concreteProp, 0, h * 0.8, 0);
       addMesh(bg, new THREE.BoxGeometry(len * 0.98, 0.16, wd * 1.7), stripeMat, 0, h * 0.62, 0, false);
+      swapReal(g, "/blacksite/props/jersey_barrier.glb", (sz) => { const k = h / sz.y, segL = sz.z * k, n = Math.max(1, Math.round(len / segL)), step = len / n; const parts = [];
+        for (let i = 0; i < n; i++) { const off = -len / 2 + step * (i + 0.5); parts.push({ sx: k, sy: k, sz: step / sz.z, x: along ? off : 0, z: along ? 0 : off, y: b.y0, ry: along ? Math.PI / 2 : 0 }); } return parts; });
     } else if (b.kind === "pillar") {
       addMesh(g, boxGeo(w, h, d, 2.5), concreteProp, 0, cy, 0); addMesh(g, new THREE.BoxGeometry(w + 0.1, 1.0, d + 0.1), stripeMat, 0, 0.5, 0, false); addMesh(g, new THREE.BoxGeometry(w + 0.25, 0.3, d + 0.25), concreteProp, 0, h - 0.15, 0);
     } else if (b.kind === "gen") {
