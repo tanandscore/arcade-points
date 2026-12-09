@@ -6,6 +6,11 @@ import { N, UNITS, BUILDINGS, PLAYER_COLORS } from "./defs";
 import { T_GRASS, T_DIRT, T_SAND, T_WATER, T_ROCK } from "./mapgen";
 import { makeUnit, animateUnit, makeNode, makeBuilding, mat, M, teamMat } from "./models";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { groundDetail } from "./textures";
 import { has as hasReal, instance as realInst } from "./realmodels";
@@ -58,8 +63,8 @@ export function createRenderer(mount, S, opts = {}) {
   const el = renderer.domElement; el.style.display = "block"; el.style.width = "100%"; el.style.height = "100%"; el.style.touchAction = "none";
   mount.appendChild(el);
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x9ec6d8);
-  scene.fog = new THREE.Fog(0xa9cfdd, 90, 230);
+  scene.background = new THREE.Color(0xb7cdd6);
+  scene.fog = new THREE.Fog(0xc4cfd0, 70, 215); // warm morning haze
   const camera = new THREE.PerspectiveCamera(34, 1, 1, 500);
 
   const hv = map.height, W1 = N + 1;
@@ -74,11 +79,11 @@ export function createRenderer(mount, S, opts = {}) {
   // ---- lights ------------------------------------------------------------------------------------
   let envTex = null; try { const pm = new THREE.PMREMGenerator(renderer); envTex = pm.fromScene(new RoomEnvironment(), 0.04).texture; } catch {} // soft reflections, used only on metals so bronze and gold shine
   const shineMetals = (obj) => { if (!envTex) return; obj.traverse((o) => { if (!o.isMesh) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && m.metalness > 0.5 && m.envMap !== envTex) { m.envMap = envTex; m.envMapIntensity = 0.9; m.needsUpdate = true; } }); };
-  scene.add(new THREE.HemisphereLight(0xdcecff, 0x7a6a4a, 0.7));
-  const sun = new THREE.DirectionalLight(0xfff0d0, 2.1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  scene.add(new THREE.HemisphereLight(0xcfe0f4, 0x6f5d3d, 0.62));
+  const sun = new THREE.DirectionalLight(0xffd9a4, 2.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   const sc = sun.shadow.camera; sc.left = -34; sc.right = 34; sc.top = 34; sc.bottom = -34; sc.near = 1; sc.far = 140; sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04;
   scene.add(sun, sun.target);
-  const SUN_OFF = new THREE.Vector3(-26, 48, 16);
+  const SUN_OFF = new THREE.Vector3(-34, 38, 16); // lower sun: longer shadows, warmer light
 
   // ---- terrain -----------------------------------------------------------------------------------
   const TC = { [T_GRASS]: new THREE.Color(0x7aa650), [T_DIRT]: new THREE.Color(0xa88a58), [T_SAND]: new THREE.Color(0xd5c493), [T_WATER]: new THREE.Color(0x3e7f94), [T_ROCK]: new THREE.Color(0x8a867c) };
@@ -101,7 +106,25 @@ export function createRenderer(mount, S, opts = {}) {
   const pushV = (x, z) => { const i = z * W1 + x; tp[q * 3] = x; tp[q * 3 + 1] = hv[i]; tp[q * 3 + 2] = z; { const nx = hAtG(x - 1, z) - hAtG(x + 1, z), nz = hAtG(x, z - 1) - hAtG(x, z + 1), l = Math.hypot(nx, 2, nz); tn[q * 3] = nx / l; tn[q * 3 + 1] = 2 / l; tn[q * 3 + 2] = nz / l; } tuv[q * 2] = x / 9; tuv[q * 2 + 1] = z / 9; tc[q * 3] = colGrid[i].r; tc[q * 3 + 1] = colGrid[i].g; tc[q * 3 + 2] = colGrid[i].b; q++; };
   for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) { pushV(x, z); pushV(x, z + 1); pushV(x + 1, z); pushV(x + 1, z); pushV(x, z + 1); pushV(x + 1, z + 1); }
   const tg = new THREE.BufferGeometry(); tg.setAttribute("position", new THREE.BufferAttribute(tp, 3)); tg.setAttribute("color", new THREE.BufferAttribute(tc, 3)); tg.setAttribute("normal", new THREE.BufferAttribute(tn, 3)); tg.setAttribute("uv", new THREE.BufferAttribute(tuv, 2));
-  const terrain = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ vertexColors: true, map: groundDetail(), roughness: 0.95 }));
+  // Real ground textures (Poly Haven, public/olympus/tex): grass, mud, sand and rock blended by the terrain type under each corner.
+  const aW = new Float32Array(tri * 4); {
+    let qq = 0; const wAt = (x, z) => { const w = [0, 0, 0, 0]; for (const [a, b] of [[x - 1, z - 1], [x, z - 1], [x - 1, z], [x, z]]) { const t = tAt(a, b); w[t === T_GRASS ? 0 : t === T_DIRT ? 1 : t === T_SAND || t === T_WATER ? 2 : 3] += 0.25; } const h = hv[z * W1 + x]; if (h > 2.6) { const k = Math.min(1, (h - 2.6) / 1.2); for (let i = 0; i < 3; i++) w[i] *= 1 - k; w[3] += k * (1 - w[3]); } return w; };
+    const put = (x, z) => { const w = wAt(x, z); aW.set(w, qq * 4); qq++; };
+    for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) { put(x, z); put(x, z + 1); put(x + 1, z); put(x + 1, z); put(x, z + 1); put(x + 1, z + 1); }
+  }
+  tg.setAttribute("aW", new THREE.BufferAttribute(aW, 4));
+  const gtl = new THREE.TextureLoader(); const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true;
+  const gtex = (n) => { const t = gtl.load(`/olympus/tex/${n}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const splat = { gG: { value: white }, gD: { value: white }, gS: { value: white }, gR: { value: white } };
+  try { splat.gG.value = gtex("ground_grass"); splat.gD.value = gtex("ground_dirt"); splat.gS.value = gtex("ground_sand"); splat.gR.value = gtex("ground_rock"); } catch {}
+  const terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+  terrainMat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, splat);
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 aW; varying vec4 vW; varying vec2 vT;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvW = aW; vT = position.xz;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform sampler2D gG; uniform sampler2D gD; uniform sampler2D gS; uniform sampler2D gR; varying vec4 vW; varying vec2 vT;")
+      .replace("#include <color_fragment>", "{ vec3 vc = vColor.rgb; float vl = dot(vc, vec3(0.333)); vc = mix(vec3(vl), vc, 0.3 + 0.55 * vW.x); diffuseColor.rgb *= vc * 1.55; }\n{ vec3 tg = texture2D(gG, vT * 0.42).rgb, td = texture2D(gD, vT * 0.4).rgb, ts = texture2D(gS, vT * 0.4).rgb, tr = texture2D(gR, vT * 0.33).rgb; vec3 tex = (tg * vW.x + td * vW.y + ts * vW.z + tr * vW.w) / max(0.001, vW.x + vW.y + vW.z + vW.w); diffuseColor.rgb *= tex * 1.66; }");
+  };
+  const terrain = new THREE.Mesh(tg, terrainMat);
   terrain.receiveShadow = true; scene.add(terrain);
 
   // water (inside and far beyond the walls)
@@ -485,8 +508,19 @@ export function createRenderer(mount, S, opts = {}) {
     return best.object.userData.rec.e;
   }
   function project(x, y, z) { tmpV.set(x, y, z).project(camera); return { x: tmpV.x, y: tmpV.y, behind: tmpV.z > 1 }; }
-  function resize(w, h, shiftPx = 0) { renderer.setSize(w, h, false); camera.aspect = w / h; if (shiftPx > 0) camera.setViewOffset(w, h, 0, shiftPx / 2, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
-  function render() { renderer.render(scene, camera); }
+  function resize(w, h, shiftPx = 0) { renderer.setSize(w, h, false); if (composer) composer.setSize(w, h); camera.aspect = w / h; if (shiftPx > 0) camera.setViewOffset(w, h, 0, shiftPx / 2, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
+  // soft glow + vignette + gentle warm grade (skipped on phones to keep the frame rate)
+  let composer = null;
+  try {
+    if (!/Mobi|Android/i.test(navigator.userAgent) && !opts.noPost) {
+      composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+      const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.28, 0.7, 0.88); composer.addPass(bloom);
+      composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+        fragmentShader: "uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c=texture2D(tDiffuse,vUv); vec2 d=vUv-0.5; float v=smoothstep(0.85,0.2,length(d)*1.15); c.rgb*=mix(0.62,1.0,v); float l=dot(c.rgb,vec3(0.299,0.587,0.114)); c.rgb=mix(vec3(l),c.rgb,1.08); c.rgb*=vec3(1.02,1.0,0.985); gl_FragColor=c; }" }));
+      composer.addPass(new OutputPass());
+    }
+  } catch (e) { composer = null; }
+  function render() { if (composer) composer.render(); else renderer.render(scene, camera); }
   function setHover(id) { hoverId = id || 0; }
   function dispose() { renderer.dispose(); if (el.parentNode) el.parentNode.removeChild(el); }
 

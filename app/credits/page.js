@@ -93,6 +93,7 @@ const GAME_ART = [
   ["Saba V12 '95, low poly (CC BY 4.0)", "DanielZhabotinsky (sketchfab.com/DanielZhabotinsky)", "Skyguard: the getaway car"],
   ["Low Poly Car - De Tomaso P72 2020 (CC BY 4.0)", "roh3d (sketchfab.com/roh3d)", "Cinderline: cars in the plaza"],
   ["Asian Themed Low Poly Night City Buildings (CC BY 4.0)", "99.Miles (sketchfab.com/99.Miles)", "Cinderline: the night city"],
+  ["Aerial Grass Rock, Brown Mud 02, Coast Sand Rocks 02 and Dry Ground Rocks textures (CC0)", "Poly Haven (polyhaven.com)", "Wrath of Olympus: terrain"],
   ["Cobblestone Floor 08 and Rocky Terrain 02 and Aerial Mud 1 textures (CC0)", "Poly Haven (polyhaven.com)", "Cinderline: plaza ground"],
   ["Bark Brown 01 and Rock Wall 08 textures (CC0)", "Poly Haven (polyhaven.com)", "Kiko Leap: wood and stone surfaces"],
   ["Brown Mud Leaves 01 texture (CC0)", "Rob Tuytel (polyhaven.com)", "Mirewatch: the fen ground"],

@@ -21,7 +21,7 @@ export function preloadRealScenery() {
         const geom = o.geometry.clone(); geom.applyMatrix4(o.matrixWorld); geom.computeBoundingBox(); const bb = geom.boundingBox;
         geom.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); // stand on the ground, centred
         const h = Math.max(0.0001, bb.max.y - bb.min.y); geom.deleteAttribute("color");
-        const src = [].concat(o.material)[0]; const mat = new THREE.MeshStandardMaterial({ map: src.map || null, color: 0xffffff, roughness: 0.9, metalness: 0, side: THREE.DoubleSide, alphaTest: 0.5, emissive: 0xffffff, emissiveMap: src.map || null, emissiveIntensity: 0.32 });
+        const src = [].concat(o.material)[0]; const mat = new THREE.MeshStandardMaterial({ map: src.map || null, color: 0xffffff, roughness: 0.9, metalness: 0, side: THREE.DoubleSide, alphaTest: 0.5, emissive: 0xffffff, emissiveMap: src.map || null, emissiveIntensity: 0.62 });
         if (mat.map) mat.map.anisotropy = 4;
         const target = 3.0;
         items.push({ name: o.name, geom, mat, k: target / h, wide: (bb.max.x - bb.min.x) / h });
