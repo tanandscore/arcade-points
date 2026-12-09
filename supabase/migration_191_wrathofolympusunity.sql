@@ -1,0 +1,4 @@
+-- Migration 191: Wrath of Olympus (Unity) added as its own game, next to the browser version. Safe to run again.
+insert into public.games (slug, name, icon, category, accent_color, tagline, component_key, access_type, subscription_plan_id, price_paise, price_display, sort_order, is_active)
+values ('wrathofolympusunity', 'Wrath of Olympus (Unity)', '🏛️', 'Adventure', '#ffd23f', 'Olympus rebuilt in a real game engine: an early look at the harbour town.', 'wrathofolympusunity', 'subscription', 'premium', null, null, 37, true)
+on conflict (slug) do update set name = excluded.name, icon = excluded.icon, category = excluded.category, accent_color = excluded.accent_color, tagline = excluded.tagline, component_key = excluded.component_key, access_type = excluded.access_type, subscription_plan_id = excluded.subscription_plan_id, sort_order = excluded.sort_order, is_active = excluded.is_active;

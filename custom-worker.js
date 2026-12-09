@@ -17,6 +17,35 @@ import { BlacksiteRoom } from "./blacksite/server/room.js";
 // and reached at /mp/blacksite/<CODE> before the request ever gets to the Next.js app.
 export { BlacksiteRoom };
 
+const UNITY_BIG_FILES = {
+  "/unity-olympus/Build/WebBuild.data": { part: "data", count: 3, type: "application/octet-stream" },
+  "/unity-olympus/Build/WebBuild.wasm": { part: "wasm", count: 1, type: "application/wasm" },
+};
+
+async function serveUnityParts(request, env, url, def) {
+  const headers = {
+    "Content-Type": def.type,
+    "Content-Encoding": "gzip",
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "X-Content-Type-Options": "nosniff",
+  };
+  if (request.method === "HEAD") return new Response(null, { headers });
+  const { readable, writable } = new TransformStream();
+  (async () => {
+    try {
+      for (let i = 0; i < def.count; i++) {
+        const r = await env.ASSETS.fetch(new Request(`${url.origin}/unity-olympus/parts/${def.part}.bin.${i}`, { headers: { "Accept-Encoding": "identity" } }));
+        if (!r.ok || !r.body) throw new Error("missing part " + i);
+        await r.body.pipeTo(writable, { preventClose: true });
+      }
+      await writable.close();
+    } catch (e) {
+      try { await writable.abort(e); } catch {}
+    }
+  })();
+  return new Response(readable, { headers });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -26,6 +55,10 @@ export default {
       if (!env.BLACKSITE_ROOMS) return new Response("Multiplayer is not set up on this deployment", { status: 503 });
       return env.BLACKSITE_ROOMS.get(env.BLACKSITE_ROOMS.idFromName("bs:" + code)).fetch(request);
     }
+    // The Unity build of Wrath of Olympus: its two big files are stored as gzip pieces under public/unity-olympus/parts (a single static
+    // file can't be bigger than 25 MB) and are joined here, in order, into one response. The browser unzips it itself.
+    const unity = UNITY_BIG_FILES[url.pathname];
+    if (unity && env.ASSETS) return serveUnityParts(request, env, url, unity);
     return handler.fetch(request, env, ctx);
   },
 

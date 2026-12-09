@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrath of Olympus (Unity)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0906; overflow: hidden; font-family: system-ui, sans-serif; color: #f3e7c9; }
+  #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #0b0906; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; }
+  #loading h1 { font-size: 22px; margin: 0 0 6px; }
+  #loading p { margin: 0 0 16px; color: #b9a97f; font-size: 14px; }
+  #bar { width: min(320px, 70vw); height: 8px; border-radius: 4px; background: #2a2217; overflow: hidden; margin: 0 auto; }
+  #fill { width: 0%; height: 100%; background: #ffd23f; transition: width .2s; }
+  #err { display: none; max-width: 420px; }
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="loading">
+  <div>
+    <h1>Wrath of Olympus</h1>
+    <p id="msg">Loading the harbour. The first visit downloads about 50 MB, and it is kept for next time.</p>
+    <div id="bar"><div id="fill"></div></div>
+    <p id="err"></p>
+  </div>
+</div>
+<script src="Build/WebBuild.loader.js"></script>
+<script>
+  var fill = document.getElementById("fill"), msg = document.getElementById("msg"), err = document.getElementById("err");
+  var mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  if (mobile) {
+    msg.textContent = "This game needs a laptop or desktop with a keyboard and mouse.";
+    document.getElementById("bar").style.display = "none";
+  } else {
+    createUnityInstance(document.getElementById("unity-canvas"), {
+      dataUrl: "Build/WebBuild.data",
+      frameworkUrl: "Build/WebBuild.framework.js",
+      codeUrl: "Build/WebBuild.wasm",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "Tap and Score",
+      productName: "Wrath of Olympus (Unity)",
+      productVersion: "0.1.0",
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)
+    }, function (p) { fill.style.width = Math.round(p * 100) + "%"; if (p >= 0.9) msg.textContent = "Building the island..."; })
+    .then(function () { document.getElementById("loading").style.display = "none"; })
+    .catch(function (e) {
+      msg.textContent = "The game could not start in this browser.";
+      err.style.display = "block"; err.textContent = String(e).slice(0, 200);
+    });
+  }
+</script>
+</body>
+</html>
