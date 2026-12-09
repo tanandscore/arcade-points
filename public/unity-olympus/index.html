@@ -20,7 +20,7 @@
 <div id="loading">
   <div>
     <h1>Wrath of Olympus</h1>
-    <p id="msg">Loading the harbour. The first visit downloads about 50 MB, and it is kept for next time.</p>
+    <p id="msg">Loading the harbour. The first visit downloads about 50 MB.</p>
     <div id="bar"><div id="fill"></div></div>
     <p id="err"></p>
   </div>
@@ -28,21 +28,52 @@
 <script src="Build/WebBuild.loader.js"></script>
 <script>
   var fill = document.getElementById("fill"), msg = document.getElementById("msg"), err = document.getElementById("err");
+
+  // The two big files are stored as small gzip pieces (hosting limit). Fetch them, join them, unzip them here, and hand Unity blob links.
+  var PARTS = { data: 3, wasm: 1 }, TOTAL = 4, done = 0;
+  function gunzipIfNeeded(buf) {
+    var u = new Uint8Array(buf);
+    if (u[0] === 0x1f && u[1] === 0x8b) {
+      var ds = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
+      return new Response(ds).arrayBuffer().then(gunzipIfNeeded);
+    }
+    return Promise.resolve(buf);
+  }
+  function loadFile(name, type) {
+    var jobs = [];
+    for (var i = 0; i < PARTS[name]; i++) {
+      jobs.push(fetch("parts/" + name + ".bin." + i).then(function (r) {
+        if (!r.ok) throw new Error("missing piece " + r.status);
+        return r.arrayBuffer();
+      }).then(function (b) { done++; fill.style.width = Math.round(done / TOTAL * 50) + "%"; return b; }));
+    }
+    return Promise.all(jobs).then(function (bufs) {
+      return new Blob(bufs).arrayBuffer();
+    }).then(function (joined) {
+      // Pieces may arrive already unzipped by the network layer; only the joined whole is unzipped here when still zipped.
+      return gunzipIfNeeded(joined);
+    }).then(function (raw) { return URL.createObjectURL(new Blob([raw], { type: type })); });
+  }
+  function loadAll() {
+    return Promise.all([loadFile("data", "application/octet-stream"), loadFile("wasm", "application/wasm")]).then(function (r) { return { data: r[0], wasm: r[1] }; });
+  }
   var mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
   if (mobile) {
     msg.textContent = "This game needs a laptop or desktop with a keyboard and mouse.";
     document.getElementById("bar").style.display = "none";
   } else {
-    createUnityInstance(document.getElementById("unity-canvas"), {
-      dataUrl: "Build/WebBuild.data",
-      frameworkUrl: "Build/WebBuild.framework.js",
-      codeUrl: "Build/WebBuild.wasm",
-      streamingAssetsUrl: "StreamingAssets",
-      companyName: "Tap and Score",
-      productName: "Wrath of Olympus (Unity)",
-      productVersion: "0.1.0",
-      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)
-    }, function (p) { fill.style.width = Math.round(p * 100) + "%"; if (p >= 0.9) msg.textContent = "Building the island..."; })
+    loadAll().then(function (urls) {
+      return createUnityInstance(document.getElementById("unity-canvas"), {
+        dataUrl: urls.data,
+        frameworkUrl: "Build/WebBuild.framework.js",
+        codeUrl: urls.wasm,
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Tap and Score",
+        productName: "Wrath of Olympus (Unity)",
+        productVersion: "0.1.0",
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)
+      }, function (p) { fill.style.width = (50 + Math.round(p * 50)) + "%"; if (p >= 0.9) msg.textContent = "Building the island..."; });
+    })
     .then(function () { document.getElementById("loading").style.display = "none"; })
     .catch(function (e) {
       msg.textContent = "The game could not start in this browser.";
