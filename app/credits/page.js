@@ -85,6 +85,7 @@ const GAME_ART = [
   ["Low Poly Classical Column (CC BY 4.0)", "chmonya200 (sketchfab.com/chmonya200)", "Wrath of Olympus: ruins"],
   ["Roman Greco Temple Aged (CC BY 4.0)", "mdsz13 (sketchfab.com/shaz13)", "Wrath of Olympus: the small temples"],
   ["Venus of Milo game asset (CC BY 4.0)", "Alfon L.B (sketchfab.com/alchocospartan)", "Wrath of Olympus: the statues"],
+  ["Namaqualand Boulder 02 and Boulder 01 (CC0)", "Greg Zaal, Rico Cilliers (polyhaven.com)", "Wrath of Olympus: boulders"],
   ["Ancient Greek Amphora (CC BY 4.0)", "alexi.smnd (sketchfab.com/alexi.smnd)", "Wrath of Olympus: amphorae"],
   ["Shipping containers (CC BY 4.0)", "Mateusz Woli\u0144ski (sketchfab.com/jeandiz)", "Operation Blacksite: container cover"],
   ["Jersey Barrier (CC BY 4.0)", "emran.bayati (sketchfab.com/emran.bayati)", "Operation Blacksite: concrete barriers"],

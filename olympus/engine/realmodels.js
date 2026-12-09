@@ -17,6 +17,7 @@ const SPEC = {
   perun: { h: 4.2, yaw: 0, dir: "models2" }, ares: { h: 3.4, yaw: 0, dir: "models2" }, swordstaff: { h: 1.5, rx: Math.PI / 2, fit: 1, dir: "models2" },
   ruin_column_a: { h: 1.1, yaw: 0, dir: "props" }, ruin_column_b: { h: 0.9, yaw: 0, dir: "props" }, ruin_temple: { h: 2.4, yaw: 0, dir: "props" },
   ruin_venus: { h: 1.3, yaw: 0, dir: "props" }, ruin_amphora: { h: 0.45, yaw: 0, dir: "props" },
+  boulder_a: { h: 0.55, yaw: 0, dir: "props" }, boulder_b: { h: 0.7, yaw: 0, dir: "props" },
   blade: { h: 1.6, rz: Math.PI / 2, fit: 1 }, aegis: { h: 1.0, fit: 1 }, greatsword: { h: 1.0, rx: Math.PI / 2, fit: 1 },
 };
 

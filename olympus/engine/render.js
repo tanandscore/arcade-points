@@ -195,6 +195,18 @@ export function createRenderer(mount, S, opts = {}) {
       if (r < 0.012 && fi < 220) { tmpM.compose(tmpV.set(x + 0.2, y + 0.18, z), tmpQ, tmpS.set(1, 1, 1)); flowIM.setMatrixAt(fi, tmpM); col.setHSL(r * 70 % 1, 0.8, 0.7); flowIM.setColorAt(fi, col); fi++; } });
     flowIM.count = fi; scene.add(tuftIM, flowIM);
   }
+  // Real boulders (Poly Haven) on rocky ground, hill sides and beaches
+  if (hasReal("boulder_a") && hasReal("boulder_b")) {
+    let nb = 0;
+    for (let z = 4; z < N - 4 && nb < 90; z += 2) for (let x = 4; x < N - 4 && nb < 90; x += 2) {
+      const r = hash2(x, z, 71), tt = map.terrain[z * N + x], hh = hv[z * W1 + x];
+      const want = tt === T_ROCK ? 0.22 : tt === T_SAND ? 0.07 : hh > 1.4 ? 0.1 : 0.012;
+      if (r > want || tt === T_WATER || S.occId[z * N + x]) continue;
+      const m = realInst(r < want * 0.5 ? "boulder_a" : "boulder_b", 0.7 + hash2(x, z, 72) * 1.3); if (!m) continue;
+      const px = x + hash2(x, z, 73), pz = z + hash2(x, z, 74); m.position.set(px, heightAt(px, pz) - 0.06, pz); m.rotation.set((hash2(x, z, 75) - 0.5) * 0.3, hash2(x, z, 76) * 6.28, 0);
+      m.traverse((o) => { if (o.isMesh) o.castShadow = false; }); scene.add(m); nb++;
+    }
+  }
   // Ancient ruins for the Greek feel: broken columns, a Venus statue, amphorae and now and then a small temple, all on open ground (decoration only)
   if (hasReal("ruin_column_a")) {
     const ruinKeys = ["ruin_column_a", "ruin_column_b", "ruin_column_a", "ruin_venus", "ruin_amphora", "ruin_column_b"]; let temples = 0;
