@@ -86,7 +86,7 @@ const GAME_ART = [
   ["Roman Greco Temple Aged (CC BY 4.0)", "mdsz13 (sketchfab.com/shaz13)", "Wrath of Olympus: the small temples"],
   ["Venus of Milo game asset (CC BY 4.0)", "Alfon L.B (sketchfab.com/alchocospartan)", "Wrath of Olympus: the statues"],
   ["Ancient Greek Amphora (CC BY 4.0)", "alexi.smnd (sketchfab.com/alexi.smnd)", "Wrath of Olympus: amphorae"],
-  ["Shipping containers (CC BY 4.0)", "Mateusz Woli\u0144ski (sketchfab.com)", "Operation Blacksite: container cover"],
+  ["Shipping containers (CC BY 4.0)", "Mateusz Woli\u0144ski (sketchfab.com/jeandiz)", "Operation Blacksite: container cover"],
   ["Jersey Barrier (CC BY 4.0)", "emran.bayati (sketchfab.com/emran.bayati)", "Operation Blacksite: concrete barriers"],
   ["Drone Animated (CC BY 4.0)", "PolytricityLtd (sketchfab.com/PolytricityLtd)", "Skyguard: the attack drones"],
   ["Zeppelin Aircraft (CC BY 4.0)", "theauditor (sketchfab.com/theauditor)", "Skyguard: the airship"],
