@@ -37,7 +37,7 @@ export function createCombat(rig, ctx = {}) {
   const sun = new THREE.DirectionalLight(0xaab8ff, mood.sun[1] * 1.7); sun.position.set(...mood.sun[2]); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -60; sc.right = sc.top = 60; sc.far = 300; scene.add(sun);
   if (rig.cine.bloom) rig.cine.bloom.strength = 0.8;
   const R = 26, cover = [["crate", -9, 6, 0.4], ["crate", 11, -4, 1.1], ["car", 3, 13, 0.3], ["car", -13, -8, 1.8], ["crate", 4, -12, 0.2], ["crate", -4, -2, 0.8], ["car", 14, 9, 2.6]];
-  const plaza = buildPlaza(rig, { R, night: true, art: CIN_ART, tex: CIN_TEX, carKey: "ci_car", props: cover });
+  const plaza = buildPlaza(rig, { R, night: true, art: CIN_ART, tex: CIN_TEX, carKey: "ci_car", crateUrl: "/cinderline/props/vending.glb", crateSize: 1.9, props: cover });
   const blockers = plaza.props.map((p) => ({ x: p.pos.x, z: p.pos.z, r: p.kind === "car" ? 2.3 : 1.1 }));
   const push = (pos, r) => { plaza.collide(pos, r); for (const b of blockers) { const dx = pos.x - b.x, dz = pos.z - b.z, d = Math.hypot(dx, dz), lim = b.r + r; if (d < lim && d > 1e-4) { pos.x = b.x + (dx / d) * lim; pos.z = b.z + (dz / d) * lim; } } };
   for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + 0.3, l = glowMesh(new THREE.SphereGeometry(0.35, 8, 6), 0xffb070, 2.5); l.position.set(Math.cos(a) * (R - 1.5), 6.5, Math.sin(a) * (R - 1.5)); scene.add(l); const pl = new THREE.PointLight(0xffa860, 14, 26, 1.6); pl.position.copy(l.position); scene.add(pl); }

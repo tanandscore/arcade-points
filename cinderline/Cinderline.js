@@ -21,7 +21,7 @@ function buildMenuScene(rig) {
   clearScene(rig); const s = rig.scene, m = MOODS.night; if (rig.cine.bloom) rig.cine.bloom.strength = 0.85;
   rig.setSky(m.sky); s.fog = new THREE.FogExp2(m.fog, m.fd * 1.6); s.add(new THREE.HemisphereLight(m.hemi[0], m.hemi[1], m.hemi[2] * 1.15));
   const sun = new THREE.DirectionalLight(m.sun[0], m.sun[1] * 1.1); sun.position.set(...m.sun[2]); s.add(sun);
-  buildPlaza(rig, { R: 26, night: true, art: CIN_ART, tex: CIN_TEX, carKey: "ci_car", props: [["crate", -9, 6, 0.4], ["car", 3, 13, 0.3], ["car", -13, -8, 1.8]] });
+  buildPlaza(rig, { R: 26, night: true, art: CIN_ART, tex: CIN_TEX, carKey: "ci_car", crateUrl: "/cinderline/props/vending.glb", crateSize: 1.9, props: [["crate", -9, 6, 0.4], ["car", 3, 13, 0.3], ["car", -13, -8, 1.8]] });
   const F = realFigure("ci_hero", 1.82), hero = F ? F.g : new THREE.Group(); s.add(hero); hero.position.set(1.6, 0, 0); hero.rotation.y = -2.5;
   if (F) { F.arms[0].rotation.x = -0.25; F.arms[1].rotation.x = -0.15; }
   const foes = []; for (let i = 0; i < 4; i++) { const f = realFigure("ci_raider", 1.85); if (!f) continue; const a = 0.8 + i * 0.5, g = f.g; g.position.set(Math.cos(a) * 12, 0, Math.sin(a) * 12 - 6); g.rotation.y = Math.atan2(-g.position.x, -g.position.z); f.arms[0].rotation.x = -1.2; f.arms[1].rotation.x = -1.0; s.add(g); foes.push(g); }

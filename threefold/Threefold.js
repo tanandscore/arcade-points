@@ -28,7 +28,7 @@ function buildMenuScene(rig) {
   s.add(new THREE.HemisphereLight(0xdfeaff, 0x5a6a50, 1.7)); const sun = new THREE.DirectionalLight(0xfff0d0, 2.6); sun.position.set(-10, 20, 14); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); const sc = sun.shadow.camera; sc.left = sc.bottom = -12; sc.right = sc.top = 12; s.add(sun);
   const gnd = new THREE.Mesh(new THREE.CylinderGeometry(40, 40, 4, 40), new THREE.MeshStandardMaterial({ map: grassTexture("#4f9a3f", 8, 8), roughness: 1 })); gnd.position.y = -2; gnd.receiveShadow = true; s.add(gnd);
   const hs = HEROES.map((d, i) => { const m = makeHero(d); m.position.set((i - 1) * 2.4, 0.95, 0); m.rotation.y = 0.5 - i * 0.5; s.add(m); return m; });
-  { const pts = []; for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, r = 9 + Math.random() * 25; pts.push([Math.cos(a) * r, -Math.abs(Math.sin(a)) * r - 3]); } s.add(addMapleForest(() => 0, { count: 40, points: pts, height: [8, 15], minY: -99, maxY: 99 })); }
+  { const pts = []; for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, r = 9 + Math.random() * 25; pts.push([Math.cos(a) * r, -Math.abs(Math.sin(a)) * r - 3]); } s.add(addMapleForest(() => 0, { files: ["/threefold/props/pine_0.glb", "/threefold/props/pine_1.glb", "/threefold/props/pine_2.glb"], count: 40, points: pts, height: [8, 15], minY: -99, maxY: 99 })); }
   return { update(dt, t) { rig.camera.position.set(Math.sin(t * 0.15) * 4, 2.6, 9); rig.camera.lookAt(0, 1.7, 0); hs.forEach((h, i) => { h.userData.arms[1].rotation.z = Math.sin(t * 1.5 + i) * 0.15 - 0.3; h.position.y = 0.95 + Math.sin(t * 2 + i) * 0.02; }); } };
 }
 

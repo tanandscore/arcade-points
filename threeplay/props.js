@@ -8,7 +8,7 @@ function load(name) {
   if (cache[name]) return cache[name];
   loader = loader || new GLTFLoader();
   cache[name] = new Promise((res) => {
-    loader.load(`/props/${name}.glb`, (g) => {
+    loader.load(name.startsWith("/") ? name : `/props/${name}.glb`, (g) => {
       const root = g.scene; root.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
       const holder = new THREE.Group(); root.position.set(-c.x, -box.min.y, -c.z); holder.add(root);
@@ -32,10 +32,10 @@ export function putProp(group, name, target, { rotY = 0, clear = null, y = 0 } =
 // ---- real maple forest (Upgrade 164) ----------------------------------------------------------------------------------------------------
 // Four maple trees (sapling, small, medium, large; about 2,600 triangles each) drawn as instances, so a few hundred trees cost only a handful of draw calls.
 // Returns a Group straight away; the trees appear in it once the files have loaded. If loading fails the group stays empty.
-export function addMapleForest(hf, { count = 200, rMin = 150, rMax = 520, height = [9, 17], avoid = () => false, minY = 1.2, maxY = 62, points = null } = {}) {
-  const group = new THREE.Group(), kinds = ["sapling", "small", "medium", "large"];
+export function addMapleForest(hf, { files = null, count = 200, rMin = 150, rMax = 520, height = [9, 17], avoid = () => false, minY = 1.2, maxY = 62, points = null } = {}) {
+  const group = new THREE.Group(), kinds = files ? files.map((_, i) => i) : ["sapling", "small", "medium", "large"];
   loader = loader || new GLTFLoader();
-  Promise.all(kinds.map((k) => new Promise((res) => loader.load(`/props/maple_${k}_lod.glb`, (g) => res(g), undefined, () => res(null))))).then((gls) => {
+  Promise.all(kinds.map((k) => new Promise((res) => loader.load(files ? files[k] : `/props/maple_${k}_lod.glb`, (g) => res(g), undefined, () => res(null))))).then((gls) => {
     const parts = []; // one entry per mesh part per variant, with its geometry already placed upright and centred
     gls.forEach((g, v) => {
       if (!g) return; g.scene.updateMatrixWorld(true);

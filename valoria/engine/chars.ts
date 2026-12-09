@@ -60,18 +60,22 @@ export function makeHuman(kind = "hero", look?: string) {
 const TGT = { hy: 0.95, ty: 0, tz: 0, hx: 0, aLx: 0, aLz: 0, aRx: 0, aRz: 0, lLx: 0, lRx: 0, hdx: 0, rx: 0, cl: 0, ry: 0 };
 // pose: st = {t, speed(0..1.3), crouch, climb, air, dive, atk(0..1 or -1), atkType, dead, stun, parry, kick, hide, aim, roll}
 // Valoria's own animated people: the Assassin (hero) and the Caped Knight (guards, officials and townsfolk, tinted per role). Loaded once.
-export const actors: any = { hero: null, knight: null };
+export const actors: any = { hero: null, knight: null, woman: null, miner: null, oldman: null, peasant: null };
 export async function loadActors(base: string) {
   const gl = fixLoader(new GLTFLoader()); gl.setMeshoptDecoder(MeshoptDecoder as any); const load = (u: string) => new Promise<any>((res, rej) => gl.load(u, res, undefined, rej));
   const [h, k] = await Promise.all([load(base + "chars/assassin.glb").catch((e) => { console.warn("assassin", e); return null; }), load(base + "chars/knight.glb").catch((e) => { console.warn("knight", e); return null; })]);
   actors.hero = h; actors.knight = k;
+  for (const n of ["woman", "miner", "oldman", "peasant"]) actors[n] = await load(base + "chars/" + n + ".glb").catch((e) => { console.warn(n, e); return null; });
 }
 const LOOK_TINT: any = { trav: "#c9b090", duel: "#a08060", doctor: "#90a89a", noble: "#d8c8a0", informant: "#c9b090", watch: "#ffffff", marks: "#8fb08f", praet: "#b8c0d8", official: "#c8a8e0" };
 const HERO_CLIPS = { idle: null, walk: "Walking", run: "Running" }, KNIGHT_CLIPS = { idle: "Idle", walk: "Walk", run: "Run" };
 function actorHuman(kind: string, look?: string) {
   const K: any = KINDS[kind] || KINDS.hero;
   if (kind === "hero" && actors.hero) return makeActor(actors.hero, { height: 1.82, yawOff: 0, measure: "Walking", clips: HERO_CLIPS });
-  if ((kind === "informant" || look === "trav" || look === "duel" || look === "doctor") && actors.hero) return makeActor(actors.hero, { height: look === "doctor" ? 1.74 : look === "duel" ? 1.8 : 1.7, yawOff: 0, measure: "Walking", clips: HERO_CLIPS, tint: { trav: "#d8c8a8", duel: "#b8a898", doctor: "#a8c0b0" }[look || "trav"] || "#d8c8a8" });
+  if (kind === "informant" || look === "trav" || look === "duel" || look === "doctor") {
+    const V: any = { trav: ["woman", 1.66, "Armature|walk", "Armature|idle", "Armature|walk"], duel: ["miner", 1.78, "Armature|Walk", "Armature|Iddle01", "Armature|Walk"], doctor: ["oldman", 1.68, "Armature|ArmatureAction", "Armature|ArmatureAction", "Armature|ArmatureAction"], peasant: ["peasant", 1.72, "Walk cycle", null, "Walk cycle"] };
+    const v = V[look && V[look] ? look : "peasant"], gl = actors[v[0]]; if (gl) return makeActor(gl, { height: v[1], yawOff: 0, measure: v[3] || v[2], clips: { idle: v[3], walk: v[2], run: v[4] } });
+  }
   if (actors.knight) { const praet = kind === "praet"; return makeActor(actors.knight, { height: praet ? 2.25 : kind === "informant" || look ? 1.78 : 1.9, yawOff: 0, measure: "Idle", clips: KNIGHT_CLIPS, tint: LOOK_TINT[look || kind] }); }
   return null;
 }

@@ -99,7 +99,7 @@ export function createThreefold(rig, ctx) {
   // background: hills, trees, back wall
   const back = new THREE.Mesh(new THREE.PlaneGeometry(W + 80, 40), new THREE.MeshBasicMaterial({ color: new THREE.Color(T.fog).multiplyScalar(0.72), fog: true })); back.position.set(W / 2, 10, -40); scene.add(back);
   for (let i = 0; i < 9; i++) { const hl = new THREE.Mesh(new THREE.SphereGeometry(rnd(14, 26), 16, 10), new THREE.MeshStandardMaterial({ color: new THREE.Color(T.tree).multiplyScalar(0.6), roughness: 1 })); hl.position.set((i / 8) * (W + 40) - 20, -6, -rnd(26, 34)); hl.scale.y = 0.7; scene.add(hl); }
-  { const pts = []; const treeN = Math.floor(W * 0.9); for (let i = 0; i < treeN; i++) pts.push([rnd(-6, W + 6), -rnd(5, 18)]); scene.add(addMapleForest(() => 2, { count: treeN, points: pts, height: [9, 16], minY: -99, maxY: 99 })); } // real maple trees behind the level
+  { const pts = []; const treeN = Math.floor(W * 0.9); for (let i = 0; i < treeN; i++) pts.push([rnd(-6, W + 6), -rnd(5, 18)]); scene.add(addMapleForest(() => 2, { files: ["/threefold/props/pine_0.glb", "/threefold/props/pine_1.glb", "/threefold/props/pine_2.glb"], count: treeN, points: pts, height: [9, 16], minY: -99, maxY: 99 })); } // real maple trees behind the level
 
   // ---------- bodies ----------
   function makeCrate(x, y, conj) {
