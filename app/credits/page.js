@@ -88,6 +88,7 @@ const GAME_ART = [
   ["Namaqualand Boulder 02 and Boulder 01 (CC0)", "Greg Zaal, Rico Cilliers (polyhaven.com)", "Wrath of Olympus: boulders"],
   ["Modular Fort 01, Modular Wooden Pier, Dutch Ship Medium, Wooden Barrels 01, Wooden Crate 02 (CC0)", "Rico Cilliers, James Ray Cock, Nicolo Zubbini, Jurita Burger (polyhaven.com)", "Wrath of Olympus (Unity): castle, harbour, ships, props"],
   ["Roof 09, Yellow Plaster 02, Roof Planks textures (CC0)", "Rob Tuytel (polyhaven.com)", "Wrath of Olympus (Unity): town houses"],
+  ["Unity game engine and the glTFast model loader (MIT licence)", "Unity Technologies", "Wrath of Olympus (Unity): game engine and model loading"],
   ["Ancient Greek Amphora (CC BY 4.0)", "alexi.smnd (sketchfab.com/alexi.smnd)", "Wrath of Olympus: amphorae"],
   ["Shipping containers (CC BY 4.0)", "Mateusz Woli\u0144ski (sketchfab.com/jeandiz)", "Operation Blacksite: container cover"],
   ["Jersey Barrier (CC BY 4.0)", "emran.bayati (sketchfab.com/emran.bayati)", "Operation Blacksite: concrete barriers"],
