@@ -13,6 +13,7 @@ import { Sound } from "./audio";
 import { Hud } from "./hud";
 import { ParkourAndStealthCore } from "./parkour";
 import { loadHumanAssets, humanAssets } from "./rigs";
+import { loadActors } from "./chars";
 import { loadScenery, addAtmosphere } from "./scenery";
 import { CONTRACTS, GEAR, gearStat, writeSlot, newSave, ACT_LISTS } from "./campaign";
 
@@ -34,7 +35,7 @@ export class Game { heroLight: any; _fxT: any; atmo: any; scenP: any; slipYaw: a
     this.mount.appendChild(r.domElement); r.domElement.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;outline:0"; r.domElement.tabIndex = 0;
     this.hudCanvas = document.createElement("canvas"); this.hudCanvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none"; this.mount.appendChild(this.hudCanvas); this.hctx = this.hudCanvas.getContext("2d");
     const sc = this.scene = new THREE.Scene(); sc.fog = new THREE.FogExp2("#1d1626", 0.0105); sc.background = new THREE.Color("#1d1626");
-    await step(0.05, "Loading characters"); await loadHumanAssets(BASE); humanAssets.maldMax = this.qname === "high" ? 4 : this.qname === "med" ? 2 : 0; humanAssets.maldN = 0;
+    await step(0.05, "Loading characters"); await loadActors(BASE); humanAssets.maldMax = this.qname === "high" ? 4 : this.qname === "med" ? 2 : 0; humanAssets.maldN = 0;
     this.camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 1600);
     this.hemi = new THREE.HemisphereLight("#8b86c8", "#55403a", 1.75); sc.add(this.hemi); const fill = new THREE.DirectionalLight("#e09a78", 0.85); fill.position.set(60, 40, -80); sc.add(fill);
     this.sun = new THREE.DirectionalLight("#d4cdf4", 3.0); this.sun.position.set(-50, 18, 80); sc.add(this.sun); sc.add(this.sun.target);

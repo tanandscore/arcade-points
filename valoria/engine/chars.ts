@@ -1,6 +1,7 @@
 // Valoria characters: code-built hooded hero, guard archetypes, instanced crowd, boss GLB loader, galleon.
 import * as THREE from "three";
 import { makeKnight, makeSculptHero, humanAssets } from "./rigs";
+import { makeActor, pose as actorPose } from "./actor";
 import { fixLoader } from "./fixuv";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -20,6 +21,7 @@ export const KINDS = {
 };
 
 export function makeHuman(kind = "hero", look?: string) {
+  { const A = actorHuman(kind, look); if (A) return A; }
   const K = KINDS[kind] || KINDS.hero, root = new THREE.Group(), s = K.scale;
   if (look && (humanAssets as any)[look]) { const r0 = makeSculptHero(s * (look === "noble" ? 0.98 : 1), look); if (r0) return r0; }
   const real = kind === "hero" ? makeSculptHero(1) : kind === "praet" ? ((humanAssets.maldN < humanAssets.maldMax && (humanAssets.maldN++, true) ? makeSculptHero(s / 1.12, "mald", true) : null) || makeKnight(kind, s)) : kind === "watch" || kind === "praet" || kind === "marks" ? makeKnight(kind, s) : null; if (real) return real;
@@ -57,7 +59,24 @@ export function makeHuman(kind = "hero", look?: string) {
 
 const TGT = { hy: 0.95, ty: 0, tz: 0, hx: 0, aLx: 0, aLz: 0, aRx: 0, aRz: 0, lLx: 0, lRx: 0, hdx: 0, rx: 0, cl: 0, ry: 0 };
 // pose: st = {t, speed(0..1.3), crouch, climb, air, dive, atk(0..1 or -1), atkType, dead, stun, parry, kick, hide, aim, roll}
-export function pose(rig, st, dt) {
+// Valoria's own animated people: the Assassin (hero) and the Caped Knight (guards, officials and townsfolk, tinted per role). Loaded once.
+export const actors: any = { hero: null, knight: null };
+export async function loadActors(base: string) {
+  const gl = fixLoader(new GLTFLoader()); gl.setMeshoptDecoder(MeshoptDecoder as any); const load = (u: string) => new Promise<any>((res, rej) => gl.load(u, res, undefined, rej));
+  const [h, k] = await Promise.all([load(base + "chars/assassin.glb").catch((e) => { console.warn("assassin", e); return null; }), load(base + "chars/knight.glb").catch((e) => { console.warn("knight", e); return null; })]);
+  actors.hero = h; actors.knight = k;
+}
+const LOOK_TINT: any = { trav: "#c9b090", duel: "#a08060", doctor: "#90a89a", noble: "#d8c8a0", informant: "#c9b090", watch: "#ffffff", marks: "#8fb08f", praet: "#b8c0d8", official: "#c8a8e0" };
+const HERO_CLIPS = { idle: null, walk: "Walking", run: "Running" }, KNIGHT_CLIPS = { idle: "Idle", walk: "Walk", run: "Run" };
+function actorHuman(kind: string, look?: string) {
+  const K: any = KINDS[kind] || KINDS.hero;
+  if (kind === "hero" && actors.hero) return makeActor(actors.hero, { height: 1.82, yawOff: 0, measure: "Walking", clips: HERO_CLIPS });
+  if ((kind === "informant" || look === "trav" || look === "duel" || look === "doctor") && actors.hero) return makeActor(actors.hero, { height: look === "doctor" ? 1.74 : look === "duel" ? 1.8 : 1.7, yawOff: 0, measure: "Walking", clips: HERO_CLIPS, tint: { trav: "#d8c8a8", duel: "#b8a898", doctor: "#a8c0b0" }[look || "trav"] || "#d8c8a8" });
+  if (actors.knight) { const praet = kind === "praet"; return makeActor(actors.knight, { height: praet ? 2.25 : kind === "informant" || look ? 1.78 : 1.9, yawOff: 0, measure: "Idle", clips: KNIGHT_CLIPS, tint: LOOK_TINT[look || kind] }); }
+  return null;
+}
+export function pose(rig, st, dt) { if (rig && rig.__actor) return actorPose(rig, st, dt); return procPose(rig, st, dt); }
+function procPose(rig, st, dt) {
   const r = rig, k = 1 - Math.exp(-dt * 16), T: any = {}; const t = st.t; let ph = Math.sin(t * (6 + st.speed * 5)), ph2 = Math.sin(t * (6 + st.speed * 5) + Math.PI);
   const sp = Math.min(1.3, st.speed), amp = sp * 0.9;
   T.hy = 0.95 - (st.crouch ? 0.28 : 0) + Math.abs(ph) * 0.03 * sp; T.hx = st.crouch ? 0.28 : sp > 0.7 ? 0.2 : 0.04; T.hdx = -T.hx * 0.7;

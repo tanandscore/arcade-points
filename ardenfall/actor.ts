@@ -21,7 +21,7 @@ export function makeActor(gl: any, cfg: any) {
   return root;
 }
 function play(a: any, name: string, o: any = {}) {
-  const c = a.clipOf(name); if (!c) return false; const key = name + (o.once ? ":1" : ""); if (a.mode === key && !o.restart) return true; const ac = a.acts[name] || (a.acts[name] = a.mixer.clipAction(c));
+  const c = a.clipOf(name); if (!c) return false; const key = name + (o.once ? ":1" : ""); if (a.mode === key && !o.restart) { if (a.cur) a.cur.timeScale = o.speed || 1; return true; } const ac = a.acts[name] || (a.acts[name] = a.mixer.clipAction(c));
   ac.reset(); ac.enabled = true; ac.setLoop(o.once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); ac.clampWhenFinished = !!o.once; ac.paused = false; ac.timeScale = o.speed || 1; ac.setEffectiveWeight(1);
   if (a.cur && a.cur !== ac) { a.cur.crossFadeTo(ac, o.fade ?? 0.2, false); } ac.play(); a.cur = ac; a.mode = key; return true;
 }

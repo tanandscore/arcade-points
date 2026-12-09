@@ -39,9 +39,10 @@ export const PEOPLE = {
 const gltfs = {};
 // machines: url, size (longest side, metres), turn
 export const MACHINES = {
-  drone: { url: "/starbreak/ships/cb1.glb", size: 3.4, turn: -Math.PI / 2 },
-  airship: { url: "/starbreak/ships/mothership.glb", size: 58, turn: Math.PI / 2 },
-  car: { url: "/games/nightrun/cars/gt3r_lo.glb", size: 4.8, turn: 0, ground: true },
+  drone: { url: "/skyguard/machines/drone.glb", size: 3.4, turn: 0 },
+  airship: { url: "/skyguard/machines/zeppelin.glb", size: 58, turn: 0 },
+  car: { url: "/skyguard/machines/saba.glb", size: 4.8, turn: Math.PI / 2, ground: true },
+  ci_car: { url: "/cinderline/machines/detomaso.glb", size: 4.7, turn: 0, ground: true },
 };
 const machines = {}, loading = {};
 let loader = null;
@@ -63,7 +64,7 @@ export function loadReal(people = [], mach = []) {
     holder.traverse((n) => { if (n.isMesh) n.castShadow = true; }); machines[k] = holder; res(true); }, undefined, () => res(false))); jobs.push(loading[id]); }
   return Promise.all(jobs);
 }
-export const machine = (k) => (machines[k] ? machines[k].clone(true) : null);
+export const machine = (k) => (machines[k] ? skClone(machines[k]) : null);
 export const hasPerson = (k) => !!humanAssets[k] || !!gltfs[k];
 
 // a real person, `height` metres tall, facing +Z. arms[0]/legs[0] are on -X (the figure's right); a negative rotation.x swings a limb forward.

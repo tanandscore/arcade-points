@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { useStage, stageBoxStyle } from "@/games/FullscreenStage";
 import { THREE, createRig, clearScene } from "@/threeplay/core";
 import { loadReal, realFigure } from "@/threeplay/realChars";
-import { buildPlaza, preloadSkyArt } from "@/skyguard/city";
+import { buildPlaza } from "@/skyguard/city";
+import { CIN_ART, CIN_TEX, loadCinderCity } from "./cityart";
 import { MOODS } from "@/skyguard/fly";
 import { createCombat, WAVES } from "./combat";
 
@@ -20,7 +21,7 @@ function buildMenuScene(rig) {
   clearScene(rig); const s = rig.scene, m = MOODS.night; if (rig.cine.bloom) rig.cine.bloom.strength = 0.85;
   rig.setSky(m.sky); s.fog = new THREE.FogExp2(m.fog, m.fd * 1.6); s.add(new THREE.HemisphereLight(m.hemi[0], m.hemi[1], m.hemi[2] * 1.15));
   const sun = new THREE.DirectionalLight(m.sun[0], m.sun[1] * 1.1); sun.position.set(...m.sun[2]); s.add(sun);
-  buildPlaza(rig, { R: 26, night: true, props: [["crate", -9, 6, 0.4], ["car", 3, 13, 0.3], ["car", -13, -8, 1.8]] });
+  buildPlaza(rig, { R: 26, night: true, art: CIN_ART, tex: CIN_TEX, carKey: "ci_car", props: [["crate", -9, 6, 0.4], ["car", 3, 13, 0.3], ["car", -13, -8, 1.8]] });
   const F = realFigure("ci_hero", 1.82), hero = F ? F.g : new THREE.Group(); s.add(hero); hero.position.set(1.6, 0, 0); hero.rotation.y = -2.5;
   if (F) { F.arms[0].rotation.x = -0.25; F.arms[1].rotation.x = -0.15; }
   const foes = []; for (let i = 0; i < 4; i++) { const f = realFigure("ci_raider", 1.85); if (!f) continue; const a = 0.8 + i * 0.5, g = f.g; g.position.set(Math.cos(a) * 12, 0, Math.sin(a) * 12 - 6); g.rotation.y = Math.atan2(-g.position.x, -g.position.z); f.arms[0].rotation.x = -1.2; f.arms[1].rotation.x = -1.0; s.add(g); foes.push(g); }
@@ -59,7 +60,7 @@ export default function Cinderline({ onFinish, accentColor = EMBER }) {
     let rig; try { rig = createRig(mountRef.current, { exposure: 1.1, bloom: [0.7, 0.6, 0.82], far: 1500, shadows: true, grade: { vig: 0.42, grain: 0.014, sat: 1.06, contrast: 1.08 } }); } catch (e) { setFail(true); return; }
     rigRef.current = rig; rig.update = (dt, t) => { if (modeRef.current) modeRef.current.update(dt, t); else if (menuRef.current) menuRef.current.update(dt, t); };
     rig.setLockHandler((on) => { if (!on && screenRef.current === "play" && modeRef.current && !modeRef.current.snapshot().over) { rig.paused = true; setPaused(true); } });
-    rig.start(); Promise.all([preloadSkyArt(), loadReal(["ci_hero", "ci_raider", "ci_brute", "ci_boss"], ["car"])]).then(() => { if (rigRef.current === rig && !modeRef.current) { menuRef.current = buildMenuScene(rig); setReady(true); } });
+    rig.start(); Promise.all([loadCinderCity(), loadReal(["ci_hero", "ci_raider", "ci_brute", "ci_boss"], ["ci_car"])]).then(() => { if (rigRef.current === rig && !modeRef.current) { menuRef.current = buildMenuScene(rig); setReady(true); } });
     const iv = setInterval(() => { if (modeRef.current && !rig.paused) setHud(modeRef.current.snapshot()); }, 70);
     const esc = (e) => { if (e.code === "Escape" && screenRef.current === "play" && !modeRef.current.snapshot().over) { rig.paused = !rig.paused; setPaused(rig.paused); if (!rig.paused) { try { rig.el.requestPointerLock(); } catch {} } } };
     window.addEventListener("keydown", esc);
