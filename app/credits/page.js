@@ -37,6 +37,9 @@ const PROPS = [
 ];
 const GAME_ART = [
   ["Realistic Animated Bear (CC BY 4.0)", "WildMesh 3D (sketchfab.com/WildMesh_3D)", "Ardenfall: the forest bears"],
+  ["Bearded man, low poly animated (CC BY 4.0)", "Agor_ (sketchfab.com)", "Mirewatch: the hunter"],
+  ["Farmer (CC BY 4.0)", "LxNazarov (sketchfab.com)", "Mirewatch: villagers"],
+  ["Low-poly City Buildings (CC BY 4.0)", "smooth998 (sketchfab.com)", "Skyguard: the city"],
   ["Armored King (CC BY 4.0)", "Calviking073 (sketchfab.com)", "Ardenfall: the hero"],
   ["Calibur (CC BY 4.0)", "MooKorea (sketchfab.com)", "Ardenfall: knights and villagers"],
   ["Realistic Animated Elk (CC BY 4.0)", "WildMesh 3D (sketchfab.com/WildMesh_3D)", "Ardenfall: the elk herds"],

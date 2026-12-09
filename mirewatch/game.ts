@@ -2,8 +2,7 @@
 // MIREWATCH: Hunter of the Black Fen. Third-person monster hunting: read the signs, brew an oil, hunt the beast.
 import * as THREE from "three";
 import { clone as skClone } from "three/examples/jsm/utils/SkeletonUtils.js";
-import { loadHumanAssets, makeSculptHero } from "@/valoria/engine/rigs";
-import { pose } from "@/valoria/engine/chars";
+import { makeActor, pose } from "./actor";
 import { fixUV, loadGLB } from "./assets";
 import { creature } from "./fauna";
 import { buildFen, buildPlace, makeFlies, terrainAt, groundAt, walkable, isLand, landNear, ISLES, WATER, R, WALK_Y, Walls } from "./world";
@@ -44,13 +43,13 @@ export class Game {
     this.hemi = new THREE.HemisphereLight("#86a8b2", "#2a3a2c", 1.5); sc.add(this.hemi);
     this.moon = new THREE.DirectionalLight("#a9c4e8", 2.4); this.moon.position.set(-40, 60, -30); sc.add(this.moon, this.moon.target);
     if (this.q.shadow) { const s = this.moon.shadow; this.moon.castShadow = true; s.mapSize.set(2048, 2048); const c = s.camera; c.left = c.bottom = -38; c.right = c.top = 38; c.near = 1; c.far = 160; s.bias = -0.0005; s.normalBias = 0.05; }
-    await step(0.04, "Waking the hunters"); await loadHumanAssets("/valoria/");
+    await step(0.04, "Waking the hunters"); this.hunterGL = await loadGLB("/mirewatch/hunter.glb").catch(() => null); this.farmerGL = await loadGLB("/mirewatch/farmer.glb").catch(() => null);
     this.audio = new Audio(); this.walls = new Walls();
     await step(0.12, "Flooding the fen"); this.fen = buildFen(sc);
     this.ow = await buildPlace(sc, this.walls, this.rnd, progress); this.flies = makeFlies(sc);
     await step(0.62, "Lighting the lamps");
     for (const l of this.ow.lamps.slice(0, 3)) { const pl = new THREE.PointLight("#ffbf6a", 14, 22, 1.6); pl.position.set(l.x, l.y, l.z); sc.add(pl); }
-    this.rig = makeSculptHero(1, "duel"); fixUV(this.rig); sc.add(this.rig); this.rig.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    this.rig = makeActor(this.hunterGL, { height: 1.8, yawOff: 0, measure: "idle", clips: { idle: "idle", walk: "walk", run: "run", attack: "fight", death: "death" } }); this.rig.userData.rig.handR = null; sc.add(this.rig); this.rig.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     this.blade = this.makeBlade(); { const hb = this.rig.userData.rig.handR; if (hb) { hb.add(this.blade); this.bladeInHand = true; } else this.rig.add(this.blade); }
     this.P = { x: 0, z: 12, y: groundAt(0, 12), yaw: Math.PI, vx: 0, vz: 0, hp: 100, max: 100, sta: 100, speed: 0, atk: -1, comboN: 0, comboT: 0, queued: false, hitDone: false, block: false, parry: 0, roll: -1, rx: 0, rz: 0, inv: 0, stun: 0, ward: 0, oilT: 0, burn: 0, dead: false, deadT: 0, kx: 0, kz: 0, flameCd: 0 };
     this.spawnNpcs(); await this.swapHealer(); this.spawnClues(); this.spawnBlooms();
@@ -69,7 +68,7 @@ export class Game {
   makeBlade() { const g = new THREE.Group(); const steel = new THREE.MeshStandardMaterial({ color: "#d9e2ee", metalness: 0.95, roughness: 0.2, emissive: "#000" }); this.bladeMat = steel; const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 1.05), steel); b.position.z = 0.62; const gd = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.035, 0.05), new THREE.MeshStandardMaterial({ color: "#3b2b1c", metalness: 0.5, roughness: 0.5 })); gd.position.z = 0.09; const gr = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.2, 6), new THREE.MeshStandardMaterial({ color: "#241810" })); gr.rotation.x = Math.PI / 2; g.add(b, gd, gr); g.traverse((o) => (o.castShadow = true)); return g; }
   // ---- people, clues, plants ----------------------------------------------------------------------------------------------------
   spawnNpcs() {
-    const sc = this.scene, add = (look, name, x, z, yaw, id) => { const rg = makeSculptHero(look === "noble" ? 0.98 : 1, look); if (!rg) return; const y = groundAt(x, z); rg.position.set(x, y, z); rg.rotation.y = yaw; sc.add(rg); fixUV(rg); this.npcs.push({ id, name, x, z, y, yaw, rig: rg, t: Math.random() * 6 }); };
+    const sc = this.scene, add = (look, name, x, z, yaw, id) => { if (!this.farmerGL) return; const rg = makeActor(this.farmerGL, { height: look === "noble" ? 1.75 : 1.7, yawOff: 0, measure: "Idle", tint: { noble: "#d8c9a0", doctor: "#9db8a2", trav: "#a9a2c4" }[look] || "#ffffff", clips: { idle: "Idle" } }); const y = groundAt(x, z); rg.position.set(x, y, z); rg.rotation.y = yaw; sc.add(rg); fixUV(rg); this.npcs.push({ id, name, x, z, y, yaw, rig: rg, t: Math.random() * 6 }); };
     add("noble", "Reeve Alder", 3.5, 7, 2.6, "reeve"); add("doctor", "Mother Quill", this.ow.lab.x + 1.5, this.ow.lab.z + 2, 3.9, "quill"); add("trav", "Old Wick", -7, 14, 0.9, "wick");
   }
   spawnClues() {
