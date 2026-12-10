@@ -21,6 +21,7 @@ export const GAME_COMPONENTS = {
   operationblacksite: dynamic(() => import("@/blacksite/OperationBlacksite"), { ssr: false, loading: GameLoadingInline }),
   kingdomsofash: dynamic(() => import("@/kingdoms/KingdomsOfAsh"), { ssr: false, loading: GameLoadingInline }),
   wrathofolympus: dynamic(() => import("@/olympus/WrathOfOlympus"), { ssr: false, loading: GameLoadingInline }),
+  midnightburnunity: dynamic(() => import("@/midnightburnunity/MidnightBurnUnity"), { ssr: false, loading: GameLoadingInline }),
   wrathofolympusunity: dynamic(() => import("@/olympusunity/WrathOfOlympusUnity"), { ssr: false, loading: GameLoadingInline }),
 
   // Power Pass
