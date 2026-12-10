@@ -76,6 +76,7 @@ public class MidnightBurnGame : MonoBehaviour
         BuildPost();
         BuildEngineSound();
         BakeReflections();
+        Debug.Log("MB diag road=" + (roadMat != null && roadMat.shader != null ? roadMat.shader.name + " sup=" + roadMat.shader.isSupported : "null") + " bld=" + (bldMat != null && bldMat.shader != null ? bldMat.shader.name + " sup=" + bldMat.shader.isSupported : "null") + " rp=" + (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null ? UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline.name : "none") + " cube=" + SystemInfo.supportsRenderToCubemap);
         Debug.Log("MB ready chunks=" + chunks.Count + " bld=" + bldTemplates.Count + " lamps=" + lampTemplates.Count);
     }
 
