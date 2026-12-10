@@ -104,7 +104,7 @@ public class MidnightBurnGame : MonoBehaviour
         markMat = new Material(BaseMat("BaseLit", "Universal Render Pipeline/Lit")); markMat.SetColor("_BaseColor", new Color(0.85f, 0.85f, 0.8f)); markMat.SetFloat("_Smoothness", 0.7f);
         bldMat = new Material(BaseMat("BaseLitEmis", "Universal Render Pipeline/Lit"));
         bldMat.SetTexture("_BaseMap", Resources.Load<Texture2D>("MB/city_atlas")); bldMat.SetColor("_BaseColor", new Color(0.8f, 0.82f, 0.9f)); bldMat.SetFloat("_Smoothness", 0.45f); bldMat.SetFloat("_Cull", 0);
-        bldMat.EnableKeyword("_EMISSION"); bldMat.SetTexture("_EmissionMap", Resources.Load<Texture2D>("MB/city_win")); bldMat.SetColor("_EmissionColor", new Color(0.9f, 0.7f, 0.45f));
+        bldMat.EnableKeyword("_EMISSION"); bldMat.SetTexture("_EmissionMap", Resources.Load<Texture2D>("MB/city_win")); bldMat.SetColor("_EmissionColor", new Color(0.5f, 0.38f, 0.25f));
         propMat = new Material(BaseMat("BaseLitEmis", "Universal Render Pipeline/Lit"));
         propMat.SetTexture("_BaseMap", Resources.Load<Texture2D>("MB/props_atlas")); propMat.SetColor("_BaseColor", Color.white); propMat.SetFloat("_Smoothness", 0.4f); propMat.SetFloat("_Cull", 0);
         propMat.EnableKeyword("_EMISSION"); propMat.SetTexture("_EmissionMap", Resources.Load<Texture2D>("MB/props_win")); propMat.SetColor("_EmissionColor", new Color(4f, 3.2f, 2f));
