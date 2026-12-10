@@ -109,6 +109,7 @@ const GAME_ART = [
   ["Sclater Street Weaver's Houses (CC BY 4.0)", "artfletch (sketchfab.com/artfletch)", "Midnight Burn (Unity): London terrace street fronts"],
   ["4 Princelet Street (CC BY 4.0)", "artfletch (sketchfab.com/artfletch)", "Midnight Burn (Unity): London townhouse"],
   ["Sclater Street Corner Building (CC BY 4.0)", "artfletch (sketchfab.com/artfletch)", "Midnight Burn (Unity): London corner building"],
+  ["London street map data (ODbL)", "\u00a9 OpenStreetMap contributors (openstreetmap.org/copyright)", "Midnight Burn (Unity): the road layout, River Thames and parks"],
   ["Red Bricks 04, Plastered Wall 05, Concrete Tile Facade and Asphalt 02 textures (CC0)", "Poly Haven (polyhaven.com)", "Midnight Burn (Unity): building walls and road"],
   ["Aerial Grass Rock, Brown Mud 02, Coast Sand Rocks 02 and Dry Ground Rocks textures (CC0)", "Poly Haven (polyhaven.com)", "Wrath of Olympus: terrain"],
   ["Cobblestone Floor 08 and Rocky Terrain 02 and Aerial Mud 1 textures (CC0)", "Poly Haven (polyhaven.com)", "Cinderline: plaza ground"],
