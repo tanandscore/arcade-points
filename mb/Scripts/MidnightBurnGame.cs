@@ -356,7 +356,6 @@ public class MidnightBurnGame : MonoBehaviour
         cam = Camera.main; if (cam == null) { var g = new GameObject("Cam"); cam = g.AddComponent<Camera>(); g.tag = "MainCamera"; }
         cam.clearFlags = CameraClearFlags.Skybox; cam.nearClipPlane = 0.2f; cam.farClipPlane = 900f; cam.fieldOfView = 62f; camYaw = car.eulerAngles.y;
         camPos = car.position - car.forward * 6f + Vector3.up * 2.2f; cam.transform.position = camPos;
-        var ad = cam.GetUniversalAdditionalCameraDataSafe();
     }
 
     void BuildPost()
