@@ -46,7 +46,7 @@ public class MidnightBurnGame : MonoBehaviour
     // ---- ui ----
     bool paused; float fps = 60f; GUIStyle big, mid, small;
     AudioSource engineSrc; float synthPhase, synthPhase2, synthNoise; volatile float aRpm = 900f, aThr; volatile bool aOn;
-    int sr = 48000; float lp1, lp2;
+    uint nseed = 12345u; int sr = 48000; float lp1, lp2;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Boot() { new GameObject("MidnightBurnGame").AddComponent<MidnightBurnGame>(); }
@@ -104,7 +104,7 @@ public class MidnightBurnGame : MonoBehaviour
         markMat = new Material(BaseMat("BaseLit", "Universal Render Pipeline/Lit")); markMat.SetColor("_BaseColor", new Color(0.85f, 0.85f, 0.8f)); markMat.SetFloat("_Smoothness", 0.7f);
         bldMat = new Material(BaseMat("BaseLitEmis", "Universal Render Pipeline/Lit"));
         bldMat.SetTexture("_BaseMap", Resources.Load<Texture2D>("MB/city_atlas")); bldMat.SetColor("_BaseColor", new Color(0.8f, 0.82f, 0.9f)); bldMat.SetFloat("_Smoothness", 0.45f); bldMat.SetFloat("_Cull", 0);
-        bldMat.EnableKeyword("_EMISSION"); bldMat.SetTexture("_EmissionMap", Resources.Load<Texture2D>("MB/city_win")); bldMat.SetColor("_EmissionColor", new Color(2.2f, 1.75f, 1.1f));
+        bldMat.EnableKeyword("_EMISSION"); bldMat.SetTexture("_EmissionMap", Resources.Load<Texture2D>("MB/city_win")); bldMat.SetColor("_EmissionColor", new Color(0.9f, 0.7f, 0.45f));
         propMat = new Material(BaseMat("BaseLitEmis", "Universal Render Pipeline/Lit"));
         propMat.SetTexture("_BaseMap", Resources.Load<Texture2D>("MB/props_atlas")); propMat.SetColor("_BaseColor", Color.white); propMat.SetFloat("_Smoothness", 0.4f); propMat.SetFloat("_Cull", 0);
         propMat.EnableKeyword("_EMISSION"); propMat.SetTexture("_EmissionMap", Resources.Load<Texture2D>("MB/props_win")); propMat.SetColor("_EmissionColor", new Color(4f, 3.2f, 2f));
@@ -362,7 +362,7 @@ public class MidnightBurnGame : MonoBehaviour
     {
         var vg = new GameObject("Look"); var vol = vg.AddComponent<UnityEngine.Rendering.Volume>(); vol.isGlobal = true; vol.priority = 10;
         var prof = ScriptableObject.CreateInstance<UnityEngine.Rendering.VolumeProfile>(); vol.profile = prof;
-        var bl = prof.Add<UnityEngine.Rendering.Universal.Bloom>(true); bl.threshold.Override(0.9f); bl.intensity.Override(1.1f); bl.scatter.Override(0.75f);
+        var bl = prof.Add<UnityEngine.Rendering.Universal.Bloom>(true); bl.threshold.Override(1.2f); bl.intensity.Override(0.7f); bl.scatter.Override(0.75f);
         var tm = prof.Add<UnityEngine.Rendering.Universal.Tonemapping>(true); tm.mode.Override(UnityEngine.Rendering.Universal.TonemappingMode.ACES);
         var vi = prof.Add<UnityEngine.Rendering.Universal.Vignette>(true); vi.intensity.Override(0.34f); vi.smoothness.Override(0.55f);
         var ca = prof.Add<UnityEngine.Rendering.Universal.ColorAdjustments>(true); ca.postExposure.Override(0.55f); ca.contrast.Override(18f); ca.saturation.Override(10f);
@@ -396,7 +396,7 @@ public class MidnightBurnGame : MonoBehaviour
             synthPhase += f0 / sr; if (synthPhase > 1f) synthPhase -= 1f; synthPhase2 += f0 * 0.5f / sr; if (synthPhase2 > 1f) synthPhase2 -= 1f;
             float s = Mathf.Sin(synthPhase * 6.2832f) * 0.5f + Mathf.Sin(synthPhase * 12.566f) * 0.32f + Mathf.Sin(synthPhase * 18.85f) * 0.2f + Mathf.Sin(synthPhase2 * 6.2832f) * 0.35f;
             s += (synthPhase < 0.18f ? 0.35f : -0.08f) * (0.4f + th);
-            synthNoise = synthNoise * 0.9f + (Random.value - 0.5f) * 0.1f; s += synthNoise * (0.25f + th * 0.5f);
+            nseed = nseed * 1664525u + 1013904223u; synthNoise = synthNoise * 0.9f + (((nseed >> 8) & 0xFFFF) / 65535f - 0.5f) * 0.1f; s += synthNoise * (0.25f + th * 0.5f);
             float cut = 0.04f + th * 0.12f + (rpmL / 8000f) * 0.12f; lp1 += (s - lp1) * cut; lp2 += (lp1 - lp2) * cut;
             float o = lp2 * (0.55f + th * 0.6f); o = (float)System.Math.Tanh(o * 1.8f) * 0.7f;
             for (int c = 0; c < channels; c++) data[i + c] += o;
