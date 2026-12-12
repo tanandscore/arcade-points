@@ -113,6 +113,7 @@ const GAME_ART = [
   ["Realistic HD Red horse chestnut 6/30 (CC BY 4.0, simplified)", "PlantCatalog (sketchfab.com/PlantCatalog)", "Midnight Burn (Unity): horse chestnut trees"],
   ["McLaren F1 GTR Longtail AMS2 (CC BY 4.0, text stickers removed, rigged for the game)", "VuckyZ (sketchfab.com/VuckyZ)", "Midnight Burn (Unity): car"],
   ["Porsche 911 GT3 (CC BY 4.0)", "ChevroletSS (sketchfab.com/ChevroletSS)", "Midnight Burn (Unity): car"],
+  ["Victorian Lamp Post #2 (CC BY 4.0)", "overburn401 (sketchfab.com/overburn401)", "Midnight Burn (Unity): street lamps"],
   ["2019 Chevrolet Corvette C8 Stingray (CC BY 4.0)", "Hari Prasath R (sketchfab.com/Haris3D)", "Midnight Burn (Unity): car"],
   ["2017 Aston Martin DB11 (CC BY 4.0)", "Hari Prasath R (sketchfab.com/Haris3D)", "Midnight Burn (Unity): car"],
   ["Lexus RCF GT3 ACC Sprint race car (CC BY 4.0, stickers removed, rigged for the game)", "DRIVER-FIRE (sketchfab.com/DRIVER-FIRE)", "Midnight Burn (Unity): car"],
