@@ -31,13 +31,23 @@
 
   // The two big files are stored as small gzip pieces (hosting limit). Fetch them, join them, unzip them here, and hand Unity blob links.
   var PARTS = { data: 3, wasm: 1 }, TOTAL = 4, done = 0;
-  function gunzipIfNeeded(buf) {
+  // Pieces are Brotli-compressed (smaller than gzip). Use the browser's own decoder when it has one, otherwise a small built-in decoder.
+  function unpack(buf) {
     var u = new Uint8Array(buf);
     if (u[0] === 0x1f && u[1] === 0x8b) {
       var ds = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
-      return new Response(ds).arrayBuffer().then(gunzipIfNeeded);
+      return new Response(ds).arrayBuffer();
     }
-    return Promise.resolve(buf);
+    if (u[0] === 0x00 && u[1] === 0x61 && u[2] === 0x73 && u[3] === 0x6d) return Promise.resolve(buf); // already raw wasm
+    return new Promise(function (ok, bad) {
+      try {
+        var bs = new Blob([buf]).stream().pipeThrough(new DecompressionStream("brotli"));
+        new Response(bs).arrayBuffer().then(ok, function () { ok(null); });
+      } catch (e) { ok(null); }
+    }).then(function (r) {
+      if (r) return r;
+      return import("./br/index.js").then(function (m) { return m.default; }).then(function (brotli) { return brotli.decompress(u).buffer; });
+    });
   }
   function loadFile(name, type) {
     var jobs = [];
@@ -50,8 +60,8 @@
     return Promise.all(jobs).then(function (bufs) {
       return new Blob(bufs).arrayBuffer();
     }).then(function (joined) {
-      // Pieces may arrive already unzipped by the network layer; only the joined whole is unzipped here when still zipped.
-      return gunzipIfNeeded(joined);
+      // Pieces may arrive already unzipped by the network layer; the joined whole is unpacked here.
+      return unpack(joined);
     }).then(function (raw) { return URL.createObjectURL(new Blob([raw], { type: type })); });
   }
   function loadAll() {
