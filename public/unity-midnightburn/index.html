@@ -53,7 +53,7 @@
   function loadFile(name, type) {
     var jobs = [];
     for (var i = 0; i < PARTS[name]; i++) {
-      jobs.push(fetch("parts/" + name + ".bin." + i + "?v=48").then(function (r) {
+      jobs.push(fetch("parts/" + name + ".bin." + i + "?v=49").then(function (r) {
         if (!r.ok) throw new Error("missing piece " + r.status);
         return r.arrayBuffer();
       }).then(function (b) { done++; fill.style.width = Math.round(done / TOTAL * 50) + "%"; return b; }));
