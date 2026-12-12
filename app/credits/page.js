@@ -36,6 +36,7 @@ const PROPS = [
   ["Maple trees pack, lowpoly, game ready, LODs (CC BY 4.0)", "LOLIPOP (sketchfab.com/lolipop_1707)", "The maple forest around the castle in Spellwright"],
 ];
 const GAME_ART = [
+  ["Garage/Showroom Vr ready (CC BY 4.0)", "matteo.pascale (sketchfab.com)", "Midnight Burn: the career garage (resized, textures compressed)"],
   ["Realistic Animated Bear (CC BY 4.0)", "WildMesh 3D (sketchfab.com/WildMesh_3D)", "Ardenfall: the forest bears"],
   ["Bearded man, low poly animated (CC BY 4.0)", "Agor_ (sketchfab.com)", "Mirewatch: the hunter"],
   ["Farmer (CC BY 4.0)", "LxNazarov (sketchfab.com)", "Mirewatch: villagers"],
