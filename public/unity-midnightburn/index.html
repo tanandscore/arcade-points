@@ -38,6 +38,7 @@
       var ds = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
       return new Response(ds).arrayBuffer();
     }
+    if (u[0] === 0x55 && u[1] === 0x6e && u[2] === 0x69 && u[3] === 0x74) return Promise.resolve(buf); // already raw Unity data
     if (u[0] === 0x00 && u[1] === 0x61 && u[2] === 0x73 && u[3] === 0x6d) return Promise.resolve(buf); // already raw wasm
     return new Promise(function (ok, bad) {
       try {
