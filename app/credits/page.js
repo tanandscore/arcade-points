@@ -109,6 +109,8 @@ const GAME_ART = [
   ["Sclater Street Weaver's Houses (CC BY 4.0)", "artfletch (sketchfab.com/artfletch)", "Midnight Burn (Unity): London terrace street fronts"],
   ["4 Princelet Street (CC BY 4.0)", "artfletch (sketchfab.com/artfletch)", "Midnight Burn (Unity): London townhouse"],
   ["Sclater Street Corner Building (CC BY 4.0)", "artfletch (sketchfab.com/artfletch)", "Midnight Burn (Unity): London corner building"],
+  ["Platano Tree, London plane (CC BY 4.0, simplified, recoloured)", "gelmi.com.br (sketchfab.com/rodrigogelmi)", "Midnight Burn (Unity): London plane trees"],
+  ["Realistic HD Red horse chestnut 6/30 (CC BY 4.0, simplified)", "PlantCatalog (sketchfab.com/PlantCatalog)", "Midnight Burn (Unity): horse chestnut trees"],
   ["McLaren F1 GTR Longtail AMS2 (CC BY 4.0, text stickers removed, rigged for the game)", "VuckyZ (sketchfab.com/VuckyZ)", "Midnight Burn (Unity): car"],
   ["Porsche 911 GT3 (CC BY 4.0)", "ChevroletSS (sketchfab.com/ChevroletSS)", "Midnight Burn (Unity): car"],
   ["2019 Chevrolet Corvette C8 Stingray (CC BY 4.0)", "Hari Prasath R (sketchfab.com/Haris3D)", "Midnight Burn (Unity): car"],
