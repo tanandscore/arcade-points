@@ -126,6 +126,7 @@ const GAME_ART = [
   ["Realistic Tree, Trees and street props pack, London telephone box, Royal Mail post box, bus stop and bench (CC BY 4.0)", "Sketchfab creators (sketchfab.com), listed on each model page", "Midnight Burn (Unity): city trees and street props"],
   ["London street map data (ODbL)", "\u00a9 OpenStreetMap contributors (openstreetmap.org/copyright)", "Midnight Burn (Unity): the road layout, River Thames and parks"],
   ["Red Bricks 04, Plastered Wall 05, Concrete Tile Facade and Asphalt 02 textures (CC0)", "Poly Haven (polyhaven.com)", "Midnight Burn (Unity): building walls and road"],
+  ["Bricks 090, 097, 105, Plaster 001, Tiles 143, Concrete 034 and Roofing Tiles 003 photo textures (CC0)", "ambientCG (ambientcg.com)", "Midnight Burn (Unity): rendered building facades and slate roofs"],
   ["Aerial Grass Rock, Brown Mud 02, Coast Sand Rocks 02 and Dry Ground Rocks textures (CC0)", "Poly Haven (polyhaven.com)", "Wrath of Olympus: terrain"],
   ["Cobblestone Floor 08 and Rocky Terrain 02 and Aerial Mud 1 textures (CC0)", "Poly Haven (polyhaven.com)", "Cinderline: plaza ground"],
   ["Bark Brown 01 and Rock Wall 08 textures (CC0)", "Poly Haven (polyhaven.com)", "Kiko Leap: wood and stone surfaces"],
