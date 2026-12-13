@@ -1,0 +1,7 @@
+BMW M4 f82 by Black Snow (https://sketchfab.com/BlackSnow02)
+https://sketchfab.com/3d-models/bmw-m4-f82-8e87379f40fd40dcac0a751e22c1a188
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ — geometry optimized, wheels and steering rigged, materials converted and textures resized in Blender.
+Contains public sector information licensed under the Open Government Licence v3.0 https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+Environment Agency National LiDAR Programme © Environment Agency copyright and/or database right. First return DSM and DTM converted by Robin Wilson, Rebalance Earth https://source.coop/rebalance-earth/ea-dem . Roof estimates derived by Tap and Score.
+Map data © OpenStreetMap contributors https://www.openstreetmap.org/copyright including Thames geometry.
+Concrete034 ambientCG, CC0.
