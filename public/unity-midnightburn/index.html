@@ -25,21 +25,36 @@
 <div id="loading">
   <div>
     <small>LONDON / NIGHT RUN</small><h1>Midnight <span>Burn</span></h1>
-    <p>Map data © <a style="color:#7aeaff" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a style="color:#7aeaff" href="StreamingAssets/MB/London/README.txt">ODbL and data</a></p><p id="msg" role="status">Loading the city. The first visit downloads about 42 MB.</p>
+    <p>Map data © <a style="color:#7aeaff" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a style="color:#7aeaff" href="StreamingAssets/MB/London/README.txt">ODbL and data</a></p><p id="msg" role="status">Loading the city. The first visit downloads about 41 MB.</p>
     <div id="bar"><div id="fill"></div></div>
     <p id="err" role="alert"></p><button hidden id="retry">Try again</button>
   </div>
 </div>
-<script src="Build/WebBuild.loader.js?v=66"></script>
+<script src="Build/WebBuild.loader.js?v=67"></script>
 <script>
   var fill = document.getElementById("fill"), msg = document.getElementById("msg"), err = document.getElementById("err");
 
+  var expected = {"wasm.bin.0":4350901,"wasm.bin.1":4350902,"data.bin.0":5319910,"data.bin.1":5319911,"data.bin.2":5319910,"data.bin.3":5319911,"data.bin.4":5319910,"data.bin.5":5319911};
   var PARTS = { data: 6, wasm: 2 }, TOTAL = PARTS.data + PARTS.wasm, done = 0;
   var retry = document.getElementById("retry"), objectUrls = [], failed = false;
   retry.onclick = function () { window.location.reload(); };
   function releaseFiles() { objectUrls.forEach(function (url) { URL.revokeObjectURL(url); }); objectUrls.length = 0; }
 
+  var readBytes=0, totalBytes=Object.values(expected).reduce((a,b)=>a+b,0);
+  var disk = (async function(){
+    try { return await caches.open('midnight-core-v67'); } catch(e) { return null; }
+  })();
   async function download(url) {
+    var cache=await disk;
+    var size=expected[url.split('/').pop().split('?')[0]];
+    if(cache)try{
+      var entry=await cache.match(url);
+      if(entry) {
+        var stored=await entry.arrayBuffer();
+        if(stored.byteLength===size)return stored;
+        await cache.delete(url);
+      }
+    }catch(e){}
     for (let attempt = 0; attempt < 3; attempt++) {
       if (failed) throw new Error("Startup stopped");
       const controller = new AbortController();
@@ -52,7 +67,9 @@
           throw new Error("Download failed (HTTP " + response.status + ")");
         }
         const buffer = await response.arrayBuffer();
-        if (!buffer.byteLength) throw new Error("Empty download");
+        if (buffer.byteLength!==size) throw new Error("Incomplete data. Refresh to try again.");
+        if(cache)cache.put(url,new Response(buffer)).catch(function(){});
+
         return buffer;
       } catch (error) {
         if (!transient || attempt === 2 || failed) throw error;
@@ -83,11 +100,11 @@
   function loadFile(name, type) {
     var jobs = [];
     for (var i = 0; i < PARTS[name]; i++) {
-      jobs.push(download("parts/" + name + ".bin." + i + "?v=66").then(function (b) {
+      jobs.push(download("parts/" + name + ".bin." + i + "?v=67").then(function (b) {
         if (!failed) {
-          done++;
-          fill.style.width = Math.round(done / TOTAL * 50) + "%";
-          msg.textContent = done === TOTAL ? "Unpacking London…" : "Downloaded " + done + " of " + TOTAL + " files";
+          done++; readBytes+=b.byteLength;
+          fill.style.width = Math.round(readBytes / totalBytes * 50) + "%";
+          msg.textContent = done === TOTAL ? "Unpacking London…" : "Preparing London  ·  " + Math.round(100*readBytes/totalBytes) + "%";
         }
         return b;
       }));
@@ -109,12 +126,18 @@
   } else {
     Promise.resolve().then(function () {
       if (typeof createUnityInstance !== "function") throw new Error("Unity loader unavailable. Check your connection and try again.");
+      // Let the browser start fetching the first vehicle alongside engine startup.
+      var preload=document.createElement("link");
+      preload.rel="preload";preload.as="fetch";preload.crossOrigin="anonymous";
+      preload.href="StreamingAssets/MB/car_f1gtr.glb?v=53";
+      preload.fetchPriority="low";
+      document.head.appendChild(preload);
       return loadAll();
     }).then(function (urls) {
       msg.textContent = "Starting the engine…";
       return createUnityInstance(document.getElementById("unity-canvas"), {
         dataUrl: urls.data,
-        frameworkUrl: "Build/WebBuild.framework.js?v=66",
+        frameworkUrl: "Build/WebBuild.framework.js?v=67",
         codeUrl: urls.wasm,
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Tap and Score",
@@ -125,7 +148,7 @@
     })
     .then(function () { releaseFiles(); document.getElementById("loading").style.display = "none"; })
     .catch(function (e) {
-      failed = true; releaseFiles(); retry.hidden = false; document.getElementById("bar").style.display = "none";
+      failed = true; disk.then(function(c){if(c)caches.delete("midnight-core-v67").catch(function(){});}); releaseFiles(); retry.hidden = false; document.getElementById("bar").style.display = "none";
       msg.textContent = "The game could not start in this browser.";
       err.style.display = "block"; err.textContent = String(e).slice(0, 200);
     });
