@@ -134,6 +134,16 @@
       document.head.appendChild(preload);
       return loadAll();
     }).then(function (urls) {
+      // These are the 13 mandatory resources gating Career and Free Roam.
+      // Request them while WebAssembly starts, leaving optional cars and regions on demand.
+      ["tree_a","tree_b","tree_c","tree_d","prop_phone","prop_postbox",
+       "prop_busstop","prop_bench","prop_bin","prop_bigbin","prop_bollard",
+       "prop_hydrant","prop_parklight"].forEach(function(name){
+        var hint=document.createElement("link");
+        hint.rel="preload"; hint.as="fetch"; hint.crossOrigin="anonymous";
+        hint.href="StreamingAssets/MB/"+name+".glb?v=53";
+        hint.fetchPriority="low"; document.head.appendChild(hint);
+      });
       msg.textContent = "Starting the engine…";
       return createUnityInstance(document.getElementById("unity-canvas"), {
         dataUrl: urls.data,
