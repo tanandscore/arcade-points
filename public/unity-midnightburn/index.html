@@ -25,16 +25,16 @@
 <div id="loading">
   <div>
     <small>LONDON / NIGHT RUN</small><h1>Midnight <span>Burn</span></h1>
-    <p>Map data © <a style="color:#7aeaff" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a style="color:#7aeaff" href="StreamingAssets/MB/London/README.txt">ODbL and data</a> · <a style="color:#7aeaff" href="credits71.txt">Vehicle and LiDAR credits</a> · <a style="color:#7aeaff" href="music72.txt">Soundtrack credits</a></p><p id="msg" role="status">Loading the city. The first visit downloads about 44 MB.</p>
+    <p><a style="color:#7aeaff" target="_blank" rel="noopener" href="credits.html">Map and game credits</a></p><p id="msg" role="status">Loading the city. The first visit downloads about 44 MB.</p>
     <div id="bar"><div id="fill"></div></div>
     <p id="err" role="alert"></p><button hidden id="retry">Try again</button>
   </div>
 </div>
-<script src="Build/WebBuild.loader.js?v=73"></script>
+<script src="Build/WebBuild.loader.js?v=74"></script>
 <script>
   var fill = document.getElementById("fill"), msg = document.getElementById("msg"), err = document.getElementById("err");
 
-  var expected = {"wasm.bin.0":4369821,"wasm.bin.1":4369821,"data.bin.0":5787113,"data.bin.1":5787114,"data.bin.2":5787114,"data.bin.3":5787114,"data.bin.4":5787114,"data.bin.5":5787114};
+  var expected = {"wasm.bin.0":4367534,"wasm.bin.1":4367534,"data.bin.0":5783634,"data.bin.1":5783635,"data.bin.2":5783635,"data.bin.3":5783635,"data.bin.4":5783635,"data.bin.5":5783635};
   var PARTS = { data: 6, wasm: 2 }, TOTAL = PARTS.data + PARTS.wasm, done = 0;
   var retry = document.getElementById("retry"), objectUrls = [], failed = false;
   retry.onclick = function () { window.location.reload(); };
@@ -42,7 +42,7 @@
 
   var readBytes=0, totalBytes=Object.values(expected).reduce((a,b)=>a+b,0);
   var disk = (async function(){
-    try { return await caches.open('midnight-core-v73'); } catch(e) { return null; }
+    try { return await caches.open('midnight-core-v74'); } catch(e) { return null; }
   })();
   async function download(url) {
     var cache=await disk;
@@ -100,7 +100,7 @@
   function loadFile(name, type) {
     var jobs = [];
     for (var i = 0; i < PARTS[name]; i++) {
-      jobs.push(download("parts/" + name + ".bin." + i + "?v=73").then(function (b) {
+      jobs.push(download("parts/" + name + ".bin." + i + "?v=74").then(function (b) {
         if (!failed) {
           done++; readBytes+=b.byteLength;
           fill.style.width = Math.round(readBytes / totalBytes * 50) + "%";
@@ -147,7 +147,7 @@
       msg.textContent = "Starting the engine…";
       return createUnityInstance(document.getElementById("unity-canvas"), {
         dataUrl: urls.data,
-        frameworkUrl: "Build/WebBuild.framework.js?v=73",
+        frameworkUrl: "Build/WebBuild.framework.js?v=74",
         codeUrl: urls.wasm,
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Tap and Score",
@@ -158,7 +158,7 @@
     })
     .then(function () { releaseFiles(); document.getElementById("loading").style.display = "none"; })
     .catch(function (e) {
-      failed = true; disk.then(function(c){if(c)caches.delete("midnight-core-v73").catch(function(){});}); releaseFiles(); retry.hidden = false; document.getElementById("bar").style.display = "none";
+      failed = true; disk.then(function(c){if(c)caches.delete("midnight-core-v74").catch(function(){});}); releaseFiles(); retry.hidden = false; document.getElementById("bar").style.display = "none";
       msg.textContent = "The game could not start in this browser.";
       err.style.display = "block"; err.textContent = String(e).slice(0, 200);
     });
