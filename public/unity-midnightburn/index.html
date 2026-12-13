@@ -25,12 +25,12 @@
 <div id="loading">
   <div>
     <small>LONDON / NIGHT RUN</small><h1>Midnight <span>Burn</span></h1>
-    <p id="msg" role="status">Loading the city. The first visit downloads about 50 MB.</p>
+    <p id="msg" role="status">Loading the city. The first visit downloads about 42 MB.</p>
     <div id="bar"><div id="fill"></div></div>
     <p id="err" role="alert"></p><button hidden id="retry">Try again</button>
   </div>
 </div>
-<script src="Build/WebBuild.loader.js?v=61"></script>
+<script src="Build/WebBuild.loader.js?v=62"></script>
 <script>
   var fill = document.getElementById("fill"), msg = document.getElementById("msg"), err = document.getElementById("err");
 
@@ -83,7 +83,7 @@
   function loadFile(name, type) {
     var jobs = [];
     for (var i = 0; i < PARTS[name]; i++) {
-      jobs.push(download("parts/" + name + ".bin." + i + "?v=61").then(function (b) {
+      jobs.push(download("parts/" + name + ".bin." + i + "?v=62").then(function (b) {
         if (!failed) {
           done++;
           fill.style.width = Math.round(done / TOTAL * 50) + "%";
@@ -114,7 +114,7 @@
       msg.textContent = "Starting the engine…";
       return createUnityInstance(document.getElementById("unity-canvas"), {
         dataUrl: urls.data,
-        frameworkUrl: "Build/WebBuild.framework.js?v=61",
+        frameworkUrl: "Build/WebBuild.framework.js?v=62",
         codeUrl: urls.wasm,
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Tap and Score",
