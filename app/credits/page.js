@@ -253,6 +253,7 @@ export default function CreditsPage() {
         <h3 className="mt-4 font-semibold">Vehicle and surface assets</h3>
         <p><a className="st-doclink" href="https://sketchfab.com/3d-models/bmw-m4-f82-8e87379f40fd40dcac0a751e22c1a188">BMW M4 F82</a> by <a className="st-doclink" href="https://sketchfab.com/BlackSnow02">Black Snow</a>, under <a className="st-doclink" href={LICENCE}>CC BY 4.0</a>. Tap &amp; Score optimized the geometry, rigged the wheels and steering, converted the materials, and resized the textures in Blender.</p>
         <p><a className="st-doclink" href="https://ambientcg.com/view?id=Concrete034">Concrete034</a> by ambientCG, under <a className="st-doclink" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p>
+        <p><a className="st-doclink" href="https://sketchfab.com/3d-models/mercedes-benz-clk-lm-ams2-465e4a48d787429da7cf124edfa24675">Mercedes-Benz CLK LM (AMS2)</a> by <a className="st-doclink" href="https://sketchfab.com/vuckyz123">VückyZ</a>, under <a className="st-doclink" href={LICENCE}>CC BY 4.0</a>. Tap &amp; Score adapted the model and rigged the wheels for Blacklist races.</p>
         <h3 className="mt-4 font-semibold">Soundtrack</h3>
         <ul className="mt-2 list-disc pl-6">
           {MIDNIGHT_BURN_TRACKS.map((track) => <li className="break-words" key={track}>{track}</li>)}
