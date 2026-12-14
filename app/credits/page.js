@@ -224,12 +224,40 @@ const WORKS = [
   ["Road HD (worn zebra crossing)", "Raph3D", "road"],
 ];
 
+const MIDNIGHT_BURN_TRACKS = [
+  "world_beats_collection-ghost-ride-tokyo-590972",
+  "aurosonmusic-night-drive-trap-beat-582670",
+  "music-for-videos-night-drive-90s-synthwave-stargirl-180569",
+  "sounovamusic-nova-riders-493148",
+  "sub_clair-phonk-612397",
+  "the_mountain-phonk-phonk-music-496450",
+  "jonasblakewood-in-sport-rock-in-sport-rock-music-552104",
+  "solarflex-sport-sport-music-558234",
+  "magpiemusic-action-trailer-promo-rock-513687",
+  "sub_clair-phonk-hard-instrumental-630140 (event playlist)",
+  "berrydeep-action-sport-rock-643431 (event playlist)",
+  "vaitsez-racing-car-automotive-music-570131 (event playlist)",
+  "lnplusmusic-racing-race-car-610934 (event playlist)"
+];
+
 export default function CreditsPage() {
   return (
     <LegalPage
       title="Credits"
       lead={<>The cars in Midnight Burn were modelled by independent 3D artists who chose to share their work. Thank you. They are listed here, as the licence asks.</>}
     >
+      <LegalSection id="midnight-burn" title="Midnight Burn: London map, assets and soundtrack">
+        <h3 className="mt-4 font-semibold">London map and elevation</h3>
+        <p>Map data © <a className="st-doclink" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, via <a className="st-doclink" href="https://download.geofabrik.de/">Geofabrik</a> (9 December 2026). The derived Greater London district database is available under the <a className="st-doclink" href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database Licence 1.0</a>. The <a className="st-doclink" href="/unity-midnightburn/StreamingAssets/MB/London/README.txt">district data download index</a> lists the tiles and documents the format.</p>
+        <p>Contains public sector information licensed under the <a className="st-doclink" href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Environment Agency National LiDAR Programme © Environment Agency copyright and/or database right. First-return surface and terrain models were converted by <a className="st-doclink" href="https://source.coop/rebalance-earth/ea-dem">Robin Wilson and Rebalance Earth</a>. Tap &amp; Score derived the roof estimates.</p>
+        <h3 className="mt-4 font-semibold">Vehicle and surface assets</h3>
+        <p><a className="st-doclink" href="https://sketchfab.com/3d-models/bmw-m4-f82-8e87379f40fd40dcac0a751e22c1a188">BMW M4 F82</a> by <a className="st-doclink" href="https://sketchfab.com/BlackSnow02">Black Snow</a>, under <a className="st-doclink" href={LICENCE}>CC BY 4.0</a>. Tap &amp; Score optimized the geometry, rigged the wheels and steering, converted the materials, and resized the textures in Blender.</p>
+        <p><a className="st-doclink" href="https://ambientcg.com/view?id=Concrete034">Concrete034</a> by ambientCG, under <a className="st-doclink" href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>.</p>
+        <h3 className="mt-4 font-semibold">Soundtrack</h3>
+        <ul className="mt-2 list-disc pl-6">
+          {MIDNIGHT_BURN_TRACKS.map((track) => <li className="break-words" key={track}>{track}</li>)}
+        </ul>
+      </LegalSection>
       <LegalSection id="cars" title="3D models: cars and buildings">
         <p>Each model below is used under the <a className="st-doclink" href={LICENCE} target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 licence</a> (CC BY 4.0). We found them on Sketchfab. The names in the right-hand column are the names the cars have inside the game.</p>
         <ul className="mt-4 space-y-3">
