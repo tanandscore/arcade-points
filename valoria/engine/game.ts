@@ -22,7 +22,9 @@ const SPAWN = [0, 0.05, 119, Math.PI];
 const QUAL = { low: { pr: 1, shadow: 0, crowd: 10, far: 260 }, med: { pr: 1.25, shadow: 1, crowd: 14, far: 340 }, high: { pr: 1.75, shadow: 1, crowd: 18, far: 420 } };
 const keyAxis = (k, a, b) => (k[a] ? 1 : 0) - (k[b] ? 1 : 0);
 
-export class Game { heroLight: any; _fxT: any; atmo: any; scenP: any; slipYaw: any; lampPos: any; lampLights: any; pk: any; pkBoxes: any; hayBoxes: any; jumpReq: any; noLock: any; sprintLock: any; mount: any; save: any; slot: any; onSave: any; bus: any; q: any; qname: any; R: any; keys: any; mode: any; paused: any; time: any; sense: any; focus: any; guards: any; npcs: any; bolts: any; fx: any; smokes: any; toasts: any; banner: any; emblem: any; tens: any; shakeA: any; sens: any; fogReveal: any; cur: any; steps: any; markers: any; alertT: any; alertCool: any; reinforceT: any; quietT: any; sound: any; dispose_: any; camYaw: any; camPitch: any; camDist: any; lastPrompt: any; hasLock: any; fpsA: any; stats: any; renderer: any; hudCanvas: any; hctx: any; scene: any; camera: any; hemi: any; sun: any; T: any; W: any; hay: any; chests: any; posters: any; spires: any; plots: any; solids: any; ship: any; col: any; baseY: any; rig: any; crowd: any; citizens: any; P: any; bossP: any; kitP: any; ready: any; last: any; raf: any; kit: any; kitSize: any; fire: any; safehouse: any; flags: any; flagMeshes: any; plan: any; planS: any; fogCv: any; fogCtx: any; hud: any; world: any; heralds: any; boss: any; bossLoading: any; tempObjs: any; temp: any; red: any; cap: any; showMap: any; vp: any; mapZ: any; mapC: any; cp: any; courierT: any; cageB: any; pia: any; brenn: any; bossArm: any; courier: any; tax: any; rr: any; bossT: any; dmgFlash: any; hudPr: any; dead: any; _sm: any; usedMed: any; camShake: any; err: any; autoT: any; status: any; fogT: any; camD: any; 
+export class Game {
+  unityPort?: {bind():void;close():void};
+   heroLight: any; _fxT: any; atmo: any; scenP: any; slipYaw: any; lampPos: any; lampLights: any; pk: any; pkBoxes: any; hayBoxes: any; jumpReq: any; noLock: any; sprintLock: any; mount: any; save: any; slot: any; onSave: any; bus: any; q: any; qname: any; R: any; keys: any; mode: any; paused: any; time: any; sense: any; focus: any; guards: any; npcs: any; bolts: any; fx: any; smokes: any; toasts: any; banner: any; emblem: any; tens: any; shakeA: any; sens: any; fogReveal: any; cur: any; steps: any; markers: any; alertT: any; alertCool: any; reinforceT: any; quietT: any; sound: any; dispose_: any; camYaw: any; camPitch: any; camDist: any; lastPrompt: any; hasLock: any; fpsA: any; stats: any; renderer: any; hudCanvas: any; hctx: any; scene: any; camera: any; hemi: any; sun: any; T: any; W: any; hay: any; chests: any; posters: any; spires: any; plots: any; solids: any; ship: any; col: any; baseY: any; rig: any; crowd: any; citizens: any; P: any; bossP: any; kitP: any; ready: any; last: any; raf: any; kit: any; kitSize: any; fire: any; safehouse: any; flags: any; flagMeshes: any; plan: any; planS: any; fogCv: any; fogCtx: any; hud: any; world: any; heralds: any; boss: any; bossLoading: any; tempObjs: any; temp: any; red: any; cap: any; showMap: any; vp: any; mapZ: any; mapC: any; cp: any; courierT: any; cageB: any; pia: any; brenn: any; bossArm: any; courier: any; tax: any; rr: any; bossT: any; dmgFlash: any; hudPr: any; dead: any; _sm: any; usedMed: any; camShake: any; err: any; autoT: any; status: any; fogT: any; camD: any; 
   constructor(mount, { save, slot = 0, quality = "med", onSave }) {
     this.mount = mount; this.save = save; this.slot = slot; this.onSave = onSave || (() => {}); this.bus = new Bus(); this.q = QUAL[quality] || QUAL.med; this.qname = quality; this.R = rng(11);
     this.keys = {}; this.mode = "menu"; this.paused = false; this.time = 0; this.sense = false; this.focus = 1; this.guards = []; this.npcs = []; this.bolts = []; this.fx = []; this.smokes = []; this.toasts = []; this.banner = null; this.emblem = 0; this.tens = 0; this.shakeA = 0; this.sens = 1; this.fogReveal = []; this.cur = null; this.steps = null; this.markers = []; this.alertT = 0; this.alertCool = 0; this.reinforceT = 20; this.quietT = 0; this.sound = new Sound(); this.dispose_ = []; this.camYaw = Math.PI; this.camPitch = 0.28; this.camDist = 5.6; this.lastPrompt = ""; this.hasLock = false; this.fpsA = 60; this.stats = { fps: 60 };
@@ -30,7 +32,29 @@ export class Game { heroLight: any; _fxT: any; atmo: any; scenP: any; slipYaw: a
   get P_() { return this.P; }
   async init(progress: (p: number, t: string) => void = () => {}) {
     const step = (p: number, t: string) => { progress(p, t); return new Promise((r) => setTimeout(r, 0)); };
-    const r = this.renderer = new THREE.WebGLRenderer({ antialias: this.q.pr <= 1.25, powerPreference: "high-performance" }); r.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.q.pr)); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.22;
+    let preview=new URLSearchParams(location.search).get("unity")==="1";
+    if(preview){
+      try {
+        for(let i=0;i<3;i++){
+          const key="shadow_of_valoria_slot_"+i;
+          const save=localStorage.getItem(key);
+          const backup=key+"_before_unity";
+          if(save!==null && localStorage.getItem(backup)===null)localStorage.setItem(backup,save);
+        }
+        const {openValoria}=await import("./unity");
+        if(this.dead)return;
+        this.unityPort=await openValoria(this,n=>progress(n*.35,"Opening Unity"));
+        if(this.dead){this.unityPort.close();return;}
+        const report=progress;
+        progress=(n,msg)=>report(.35+n*.65,msg);
+      } catch(error) {
+        if(this.dead)return;
+        console.warn("Valoria Unity preview unavailable",error);
+        preview=false;
+        progress(0,"Unity unavailable · Opening classic Valoria");
+      }
+    }
+    const r = this.renderer = new THREE.WebGLRenderer({ alpha:preview, antialias: this.q.pr <= 1.25, powerPreference: "high-performance" }); r.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.q.pr)); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.22;
     if (this.q.shadow) { r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; }
     this.mount.appendChild(r.domElement); r.domElement.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block;outline:0"; r.domElement.tabIndex = 0;
     this.hudCanvas = document.createElement("canvas"); this.hudCanvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none"; this.mount.appendChild(this.hudCanvas); this.hctx = this.hudCanvas.getContext("2d");
@@ -58,7 +82,7 @@ export class Game { heroLight: any; _fxT: any; atmo: any; scenP: any; slipYaw: a
     this.kitP = this.loadKit().catch((e) => { console.warn("castle kit", e); }); addAtmosphere(this); this.scenP = Promise.all([loadScenery(this, BASE), loadActScenery(this, BASE)]).catch((e) => { console.warn("scenery", e); });
     await step(0.8, "Lighting the lamps");
     await Promise.race([Promise.all([this.kitP, this.scenP]), new Promise((r) => setTimeout(r, 9000))]);
-    this.placeCamera(1); this.render(0); progress(1, "Ready"); this.ready = true; this.last = performance.now(); this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop);
+    this.placeCamera(1); this.render(0); progress(1, "Ready"); this.ready = true; this.last = performance.now(); this.loop = this.loop.bind(this); if(this.unityPort)this.unityPort.bind(); else this.raf = requestAnimationFrame(this.loop);
   }
   // ---- extras: castle landmark wall, safehouse props, flags -----------------------------------------------------------------------
   async loadKit() {
@@ -246,7 +270,7 @@ export class Game { heroLight: any; _fxT: any; atmo: any; scenP: any; slipYaw: a
     this.dispose_.push(() => { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); document.removeEventListener("mousemove", mm); el.removeEventListener("mousedown", md); el.removeEventListener("contextmenu", cm); document.removeEventListener("pointerlockchange", pl); window.removeEventListener("resize", rs); document.removeEventListener("visibilitychange", vis); });
   }
   resize() { const w = this.mount.clientWidth || 1280, h = this.mount.clientHeight || 720; this.renderer.setSize(w, h, false); const pr = Math.min(window.devicePixelRatio || 1, 1.5); this.hudCanvas.width = Math.round(w * pr); this.hudCanvas.height = Math.round(h * pr); this.hudPr = pr; this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); }
-  dispose() { cancelAnimationFrame(this.raf); this.dead = true; this.dispose_.forEach((f) => f()); try { if (document.pointerLockElement) document.exitPointerLock(); } catch {} this.sound.dispose(); try { this.renderer.dispose(); this.renderer.domElement.remove(); this.hudCanvas.remove(); } catch {} }
+  dispose() { this.unityPort?.close(); cancelAnimationFrame(this.raf); this.dead = true; this.dispose_.forEach((f) => f()); try { if (document.pointerLockElement) document.exitPointerLock(); } catch {} this.sound.dispose(); try { this.renderer.dispose(); this.renderer.domElement.remove(); this.hudCanvas.remove(); } catch {} }
   begin() { this.mode = "play"; this.paused = false; this.sound.start(); this.last = performance.now(); try { this.renderer.domElement.focus(); } catch {} }
   setPaused(p) { this.paused = p; if (p) { this.keys = {}; try { if (document.pointerLockElement) document.exitPointerLock(); } catch {} } else { this.last = performance.now(); try { this.renderer.domElement.focus(); } catch {} } }
   // ---- player actions ---------------------------------------------------------------------------------------------------------------------------------
@@ -343,7 +367,7 @@ export class Game { heroLight: any; _fxT: any; atmo: any; scenP: any; slipYaw: a
   }
   // ---- main loop ----------------------------------------------------------------------------------------------------------------------------------------------
   loop(now) {
-    if (this.dead) return; this.raf = requestAnimationFrame(this.loop); let dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.fpsA += (1 / Math.max(dt, 0.001) - this.fpsA) * 0.05; this.stats.fps = this.fpsA;
+    if (this.dead) return; if(!this.unityPort)this.raf = requestAnimationFrame(this.loop); let dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.fpsA += (1 / Math.max(dt, 0.001) - this.fpsA) * 0.05; this.stats.fps = this.fpsA;
     try { if (this.mode === "play" && !this.paused) this.update(dt); else if (this.mode === "menu") this.menuCam(dt); this.render(dt); } catch (e) { console.error(e); this.err = e; }
   }
   menuCam(dt) { this.time += dt; if ((this._fxT = (this._fxT || 0) + dt) > 0.7) { this._fxT = 0; fixUV(this.scene); } const a = this.time * 0.07; this.camera.position.set(Math.sin(a) * 38, 22, 105 + Math.cos(a) * 14); this.camera.lookAt(0, 6, 128); this.rig.visible = false; this.crowd.update(this.time); }
