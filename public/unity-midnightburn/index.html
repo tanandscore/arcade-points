@@ -30,7 +30,7 @@
     <p id="err" role="alert"></p><button hidden id="retry">Try again</button>
   </div>
 </div>
-<script src="Build/WebBuild.loader.js?v=83"></script>
+<script src="Build/WebBuild.loader.js?v=84"></script>
 <script>
   var fill = document.getElementById("fill"), msg = document.getElementById("msg"), err = document.getElementById("err");
 
@@ -100,7 +100,7 @@
   function loadFile(name, type) {
     var jobs = [];
     for (var i = 0; i < PARTS[name]; i++) {
-      jobs.push(download("parts/" + name + ".bin." + i + "?v=83").then(function (b) {
+      jobs.push(download("parts/" + name + ".bin." + i + "?v=84").then(function (b) {
         if (!failed) {
           done++; readBytes+=b.byteLength;
           fill.style.width = Math.round(readBytes / totalBytes * 50) + "%";
@@ -147,7 +147,7 @@
       msg.textContent = "Starting the engine…";
       return createUnityInstance(document.getElementById("unity-canvas"), {
         dataUrl: urls.data,
-        frameworkUrl: "Build/WebBuild.framework.js?v=83",
+        frameworkUrl: "Build/WebBuild.framework.js?v=84",
         codeUrl: urls.wasm,
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Tap and Score",
