@@ -18,7 +18,7 @@ import { BlacksiteRoom } from "./blacksite/server/room.js";
 export { BlacksiteRoom };
 
 const UNITY_BIG_FILES = {
-  "/unity-olympus/Build/WebBuild.data": { part: "data", count: 3, type: "application/octet-stream" },
+  "/unity-olympus/Build/WebBuild.data": { part: "data", count: 4, type: "application/octet-stream" },
   "/unity-olympus/Build/WebBuild.wasm": { part: "wasm", count: 1, type: "application/wasm" },
 };
 

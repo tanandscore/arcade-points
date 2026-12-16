@@ -81,6 +81,8 @@ const GAME_ART = [
   ["Hot Air Balloon (CC BY 4.0)", "rinkgames (sketchfab.com/rinkgames)", "Ashtide: balloons"],
   ["Stylized Fountain (CC BY 4.0)", "Kesenkai (sketchfab.com/kesenkai)", "Ashtide: plaza fountains"],
   ["Stylized Lantern Post (CC BY 4.0)", "arjunbps (sketchfab.com/arjunbps)", "Ashtide: street lanterns"],
+  ["Neutral Peasant (CC BY 4.0)", "ZakRenat (sketchfab.com/strong.lazzy)", "Wrath of Olympus (Unity): citizens"],
+  ["Low poly - Spartan Soldier (CC BY 4.0)", "MariosTzavis (sketchfab.com/MariosTzavis)", "Wrath of Olympus (Unity): hoplites, archers and Zeus"],
   ["Cypress Tree - Low Poly (CC BY 4.0)", "Alan Zimmerman (sketchfab.com/nenjo)", "Wrath of Olympus: the forests"],
   ["Ancient Marble Column 3D Asset (CC BY 4.0)", "Mymeria (sketchfab.com/mymeria)", "Wrath of Olympus: ruins"],
   ["Low Poly Classical Column (CC BY 4.0)", "chmonya200 (sketchfab.com/chmonya200)", "Wrath of Olympus: ruins"],
