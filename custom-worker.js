@@ -17,9 +17,12 @@ import { BlacksiteRoom } from "./blacksite/server/room.js";
 // and reached at /mp/blacksite/<CODE> before the request ever gets to the Next.js app.
 export { BlacksiteRoom };
 
+const MW_DATA_PARTS = 5, MW_WASM_PARTS = 1; // set after the Mirewatch build is packed
 const UNITY_BIG_FILES = {
   "/unity-olympus/Build/WebBuild.data": { part: "data", count: 4, type: "application/octet-stream" },
   "/unity-olympus/Build/WebBuild.wasm": { part: "wasm", count: 1, type: "application/wasm" },
+  "/unity-mirewatch/Build/WebBuild.data": { part: "data", count: MW_DATA_PARTS, dir: "unity-mirewatch", type: "application/octet-stream" },
+  "/unity-mirewatch/Build/WebBuild.wasm": { part: "wasm", count: MW_WASM_PARTS, dir: "unity-mirewatch", type: "application/wasm" },
 };
 
 async function serveUnityParts(request, env, url, def) {
@@ -34,7 +37,7 @@ async function serveUnityParts(request, env, url, def) {
   (async () => {
     try {
       for (let i = 0; i < def.count; i++) {
-        const r = await env.ASSETS.fetch(new Request(`${url.origin}/unity-olympus/parts/${def.part}.bin.${i}`, { headers: { "Accept-Encoding": "identity" } }));
+        const r = await env.ASSETS.fetch(new Request(`${url.origin}/${def.dir || "unity-olympus"}/parts/${def.part}.bin.${i}`, { headers: { "Accept-Encoding": "identity" } }));
         if (!r.ok || !r.body) throw new Error("missing part " + i);
         // The asset layer may add its own gzip on top of our already-gzipped piece; peel that layer off so the file is gzipped exactly once.
         const extra = (r.headers.get("content-encoding") || "").toLowerCase().includes("gzip");
