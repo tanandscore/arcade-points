@@ -18,11 +18,14 @@ import { BlacksiteRoom } from "./blacksite/server/room.js";
 export { BlacksiteRoom };
 
 const MW_DATA_PARTS = 5, MW_WASM_PARTS = 1; // set after the Mirewatch build is packed
+const ARD_DATA_PARTS = 5, ARD_WASM_PARTS = 1; // Ardenfall (Unity) pack
 const UNITY_BIG_FILES = {
   "/unity-olympus/Build/WebBuild.data": { part: "data", count: 4, type: "application/octet-stream" },
   "/unity-olympus/Build/WebBuild.wasm": { part: "wasm", count: 1, type: "application/wasm" },
   "/unity-mirewatch/Build/WebBuild.data": { part: "data", count: MW_DATA_PARTS, dir: "unity-mirewatch", type: "application/octet-stream" },
   "/unity-mirewatch/Build/WebBuild.wasm": { part: "wasm", count: MW_WASM_PARTS, dir: "unity-mirewatch", type: "application/wasm" },
+  "/unity-ardenfall/Build/WebBuild.data": { part: "data", count: ARD_DATA_PARTS, dir: "unity-ardenfall", type: "application/octet-stream" },
+  "/unity-ardenfall/Build/WebBuild.wasm": { part: "wasm", count: ARD_WASM_PARTS, dir: "unity-ardenfall", type: "application/wasm" },
 };
 
 async function serveUnityParts(request, env, url, def) {
