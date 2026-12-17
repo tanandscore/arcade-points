@@ -47,7 +47,10 @@ export default function GameHero({ game, canPlay, demo = false, guest = false, s
     requestAnimationFrame(() => top.current && top.current.scrollIntoView({ block: "start" }));
   }, [router]);
 
-  useEffect(() => { if (autoPlay && canPlay) clearPlayParam(); }, [autoPlay, canPlay]);
+  useEffect(() => { if (autoPlay && canPlay) {
+    if (game.slug === "valoria" && new URLSearchParams(window.location.search).get("unity") === "1") return;
+    clearPlayParam();
+  } }, [autoPlay, canPlay, game.slug]);
 
   const go = (k) => setI(((k % n) + n) % n);
 
@@ -166,6 +169,11 @@ export default function GameHero({ game, canPlay, demo = false, guest = false, s
               <button type="button" onClick={start} className="st-btn st-btn-primary w-full !h-[54px] !text-[16px]">
                 <PlayIcon size={18} /> {demo ? "Try free for 10 minutes" : guest ? "Play free now" : best > 0 || (cleared && cleared.done > 0) ? "Continue" : "Play now"}
               </button>
+              {game.slug === "valoria" && (
+                <a href="/games/valoria?play=1&unity=1" className="st-btn st-btn-ghost mt-3 w-full !h-[50px] !text-[16px]">
+                  <PlayIcon size={18} /> Play Unity Version
+                </a>
+              )}
               {demo && action && <div className="mt-4">{action}</div>}
               {guest && (
                 <p className="mt-3 text-[13px] st-muted leading-relaxed">
