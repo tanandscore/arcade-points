@@ -32,6 +32,7 @@ async function startPlayer(canvas: HTMLCanvasElement, progress: (n:number)=>void
 
 export async function openValoria(game:any,progress:(n:number)=>void) {
   const canvas=document.createElement("canvas");
+  canvas.id="valoria-unity-canvas";
   canvas.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
   canvas.setAttribute("aria-hidden","true");
   game.mount.prepend(canvas);
