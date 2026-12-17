@@ -16,8 +16,8 @@ import GameLoadingInline from "./GameLoadingInline";
 // Upgrade 70: the store now holds the 4 Legend Pass flagships plus the new 2D games. The older arcade games were retired from
 // the store; their files are still in this folder but are no longer loaded by anything.
 export const GAME_COMPONENTS = {
-  emberwatch: () => <iframe title="Emberwatch" src="/api/powerworlds?game=emberwatch" allowFullScreen style={{display:"block",width:"100%",height:"100%",border:0}} />,
-  tidebound: () => <iframe title="Tidebound" src="/api/powerworlds?game=tidebound" allowFullScreen style={{display:"block",width:"100%",height:"100%",border:0}} />,
+  emberwatch: () => <iframe title="Emberwatch" src="/api/powerworlds?game=emberwatch" allowFullScreen style={{display:"block",width:"100%",height:"auto",aspectRatio:"16 / 9",maxHeight:"100dvh",border:0}} />,
+  tidebound: () => <iframe title="Tidebound" src="/api/powerworlds?game=tidebound" allowFullScreen style={{display:"block",width:"100%",height:"auto",aspectRatio:"16 / 9",maxHeight:"100dvh",border:0}} />,
   // Legend Pass — the four flagships
   midnightburn: dynamic(() => import("@/midnightburn/MidnightBurn"), { ssr: false, loading: GameLoadingInline }),
   operationblacksite: dynamic(() => import("@/blacksite/OperationBlacksite"), { ssr: false, loading: GameLoadingInline }),
