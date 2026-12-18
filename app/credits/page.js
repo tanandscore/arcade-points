@@ -248,6 +248,9 @@ export default function CreditsPage() {
       title="Credits"
       lead={<>The cars in Midnight Burn were modelled by independent 3D artists who chose to share their work. Thank you. They are listed here, as the licence asks.</>}
     >
+      <LegalSection id="saltfall" title="Saltfall">
+        <p>Rock Face 02 by Dario Barresi, processed by Rico Cilliers, adapted from <a href="https://polyhaven.com/a/rock_face_02">Poly Haven</a> (CC0). Terrain uses <a href="/saltfall/FastNoise-LICENSE.txt">FastNoise Lite (MIT)</a>.</p>
+      </LegalSection>
       <LegalSection id="midnight-burn" title="Midnight Burn: London map, assets and soundtrack">
         <h3 className="mt-4 font-semibold">London map and elevation</h3>
         <p>Map data © <a className="st-doclink" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, via <a className="st-doclink" href="https://download.geofabrik.de/">Geofabrik</a> (9 December 2026). The derived Greater London district database is available under the <a className="st-doclink" href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database Licence 1.0</a>. The <a className="st-doclink" href="/unity-midnightburn/StreamingAssets/MB/London/README.txt">district data download index</a> lists the tiles and documents the format.</p>
