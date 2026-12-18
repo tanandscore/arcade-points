@@ -112,7 +112,7 @@ body {
 		<script>
 // The two big files are stored as gzip pieces (a single file can be at most 25 MB). Join and unzip them here, then hand them to the engine as if they were normal files.
 (function () {
-  var PARTS = { "index.pck": ["pck", 3, 46071664, "application/octet-stream"], "index.wasm": ["wasm", 1, 43699190, "application/wasm"] };
+  var PARTS = { "index.pck": ["pck", 3, 46182576, "application/octet-stream"], "index.wasm": ["wasm", 1, 43699190, "application/wasm"] };
   var realFetch = window.fetch.bind(window);
   window.fetch = function (input, init) {
     var url = typeof input === "string" ? input : (input && input.url) || "";
@@ -123,7 +123,7 @@ body {
     var gz = new ReadableStream({
       pull: function (ctl) {
         if (i >= def[1]) { ctl.close(); return; }
-        return realFetch("parts/" + def[0] + ".bin." + (i++) + "?v=1", { headers: { "Accept-Encoding": "identity" } }).then(function (r) {
+        return realFetch("parts/" + def[0] + ".bin." + (i++) + "?v=2", { headers: { "Accept-Encoding": "identity" } }).then(function (r) {
           if (!r.ok) throw new Error("missing piece " + r.status);
           return r.arrayBuffer();
         }).then(function (b) { ctl.enqueue(new Uint8Array(b)); });
@@ -136,7 +136,7 @@ body {
 		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":46071664,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":46182576,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
