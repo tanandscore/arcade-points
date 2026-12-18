@@ -25,6 +25,7 @@ export const GAME_COMPONENTS = {
   wrathofolympus: dynamic(() => import("@/olympus/WrathOfOlympus"), { ssr: false, loading: GameLoadingInline }),
   midnightburnunity: dynamic(() => import("@/midnightburnunity/MidnightBurnUnity"), { ssr: false, loading: GameLoadingInline }),
   ardenfallunity: dynamic(() => import("@/ardenfallunity/ArdenfallUnity"), { ssr: false, loading: GameLoadingInline }),
+  dustwater: dynamic(() => import("@/dustwater/Dustwater"), { ssr: false, loading: GameLoadingInline }),
   mirewatchunity: dynamic(() => import("@/mirewatchunity/MirewatchUnity"), { ssr: false, loading: GameLoadingInline }),
   wrathofolympusunity: dynamic(() => import("@/olympusunity/WrathOfOlympusUnity"), { ssr: false, loading: GameLoadingInline }),
 

@@ -19,7 +19,10 @@ export { BlacksiteRoom };
 
 const MW_DATA_PARTS = 5, MW_WASM_PARTS = 1; // set after the Mirewatch build is packed
 const ARD_DATA_PARTS = 5, ARD_WASM_PARTS = 1; // Ardenfall (Unity) pack
+const DW_PCK_PARTS = 3, DW_WASM_PARTS = 1; // Dustwater (Godot) pack
 const UNITY_BIG_FILES = {
+  "/godot-dustwater/index.pck": { part: "pck", count: DW_PCK_PARTS, dir: "godot-dustwater", type: "application/octet-stream" },
+  "/godot-dustwater/index.wasm": { part: "wasm", count: DW_WASM_PARTS, dir: "godot-dustwater", type: "application/wasm" },
   "/unity-olympus/Build/WebBuild.data": { part: "data", count: 4, type: "application/octet-stream" },
   "/unity-olympus/Build/WebBuild.wasm": { part: "wasm", count: 1, type: "application/wasm" },
   "/unity-mirewatch/Build/WebBuild.data": { part: "data", count: MW_DATA_PARTS, dir: "unity-mirewatch", type: "application/octet-stream" },
