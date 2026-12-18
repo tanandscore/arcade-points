@@ -88,6 +88,7 @@ const GAME_ART = [
   ["Low Poly Classical Column (CC BY 4.0)", "chmonya200 (sketchfab.com/chmonya200)", "Wrath of Olympus: ruins"],
   ["Roman Greco Temple Aged (CC BY 4.0)", "mdsz13 (sketchfab.com/shaz13)", "Wrath of Olympus: the small temples"],
   ["Venus of Milo game asset (CC BY 4.0)", "Alfon L.B (sketchfab.com/alchocospartan)", "Wrath of Olympus: the statues"],
+  ["Colt Navy 1851 (CC BY 4.0), Henry Lever-Action Rifle (CC BY 4.0)", "iedalton, Zverev Kirill (sketchfab.com)", "Dustwater: revolver and rifle"],
   ["Namaqualand Boulder 02 and Boulder 01 (CC0)", "Greg Zaal, Rico Cilliers (polyhaven.com)", "Wrath of Olympus: boulders"],
   ["Modular Fort 01, Modular Wooden Pier, Dutch Ship Medium, Wooden Barrels 01, Wooden Crate 02 (CC0)", "Rico Cilliers, James Ray Cock, Nicolo Zubbini, Jurita Burger (polyhaven.com)", "Wrath of Olympus (Unity): castle, harbour, ships, props"],
   ["Roof 09, Yellow Plaster 02, Roof Planks textures (CC0)", "Rob Tuytel (polyhaven.com)", "Wrath of Olympus (Unity): town houses"],
