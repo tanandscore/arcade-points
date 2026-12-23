@@ -222,7 +222,82 @@ planks(Q,'wood',-2.6,2.6,-2.6,2.6,7.35); n=34
 for i in range(n): X=Q@Matrix.Rotation(i*2*math.pi/n,4,'Z'); box('wood',X,(2.3,0,8.9),(.06,2*2.3*math.tan(math.pi/n)-.01,3.1),2)
 for z in(7.7,8.4,9.2,10.1): cyl('iron',Q,(0,0,z),2.35,2.35,.06,34,False,(.8,.6,.5))
 cyl('woodgrey',Q,(0,0,10.45),2.6,.1,1.3,26,False)
-for i,(x,y,h) in enumerate([(-17,-1,8),(15.5,33,7),(-15,41.5,8.5),(9.5,57.5,6.5),(-10.5,60,8),(-19,66,9),(20,52,8)]): tree(x,y,h,i*7+3)
+for i,(x,y,h) in enumerate([(-17,-1,8),(15.5,33,7),(-15,41.5,8.5),(9.5,57.5,6.5),(-26,58,8),(-27,71,9),(20,52,8)]): tree(x,y,h,i*7+3)
+import ground, numpy as np
+gz=lambda x,y: float(ground.hgt(np.float64(x),np.float64(y)))
+COL=[]  # [x,y,r] blender coords
+COL+=[(x,y,.35) for x,y in((-17,-1),(15.5,33),(-15,41.5),(9.5,57.5),(-26,58),(-27,71),(20,52))]
+def rock(x,y,r,h=.75,seed=None):
+    q=np.random.default_rng(seed if seed is not None else rnd.randrange(10**6)); n,k=22,13; z=gz(x,y); P=[]; ph=q.uniform(0,6.28,8); st=q.uniform(.75,1.25,2)
+    for i in range(k+1):
+        t=i/k*math.pi
+        for j in range(n):
+            u=j/n*2*math.pi; d=Vector((math.sin(t)*math.cos(u),math.sin(t)*math.sin(u),-math.cos(t)))
+            f=1+.13*math.sin(d.x*2.6+ph[0])*math.sin(d.y*2.3+ph[1])+.09*math.sin(d.z*3.4+ph[2]+d.x*2)+.05*math.sin(d.x*7+ph[3])*math.sin(d.y*6+ph[4])+.04*math.sin(d.z*9+ph[5]+d.y*5); g=max(abs(d.x*math.cos(ph[6])+d.y*math.sin(ph[6])),abs(d.y*math.cos(ph[6])-d.x*math.sin(ph[6])),abs(d.z)); f*=.72+.28*(.80/max(g,.6))
+            P.append((x+d.x*r*f*st[0],y+d.y*r*f*st[1],z-.12*r+d.z*r*f*h*1.25 if d.z>-.25 else z-.12*r-.31*r*h))
+    b=mb('cliff'); o=len(b.v); b.v+=P; c=.8+.35*q.random(); b.c+=[(c,c*.96,c*.9,1)]*len(P); b.uv+=[((i%n)/n*r*1.0*math.tau/3.2,(i//n)/k*r*math.pi/3.2) for i in range(len(P))]
+    for i in range(k):
+        for j in range(n): b.f.append((o+i*n+j,o+i*n+(j+1)%n,o+(i+1)*n+(j+1)%n,o+(i+1)*n+j))
+    COL.append((x,y,r*.95))
+def at(x,y,a=0): return Matrix.Translation((x,y,gz(x,y)))@Matrix.Rotation(a,4,'Z')
+def tent(X,w=2.6,l=3.4,h=2.0):
+    for y in(-l/2,l/2):
+        for s in(-1,1): L=math.hypot(w/2,h)+.25; box('wood',X,(s*w/4,y,h/2),(.05,.05,L),2,rot=('Y',-s*math.atan2(w/2,h)))
+    box('wood',X,(0,0,h),(.05,l+.3,.05),1); m=8
+    for s in(-1,1):
+        for i in range(m):
+            for j in range(m):
+                def p(a,b): t=b/m; yy=-l/2+a/m*l; sag=.10*math.sin(math.pi*t)*(.5+.5*math.sin(math.pi*a/m)); return X@Vector((s*(w/2*(1-t)-sag),yy,h*t+.02-sag*.4))
+                q=[p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1)]; g=rnd.uniform(.9,1.05)*(.7+.5*j/m); quad('cloth',q if s>0 else q[::-1],[(0,0),(1,0),(1,1),(0,1)],(g*1.25,g*1.15,g))
+    q=[X@Vector(v) for v in((-w/2,l/2,0),(w/2,l/2,0),(0,l/2,h))]; quad('cloth',q[::-1],[(0,0)]*3,(.6,.55,.45))
+# --- camp
+cx,cy=ground.CAMP
+tent(at(cx-6,cy+5,.7)); tent(at(cx+3.5,cy+8,-.35)); tent(at(cx-8.5,cy-3,1.5))
+for i in range(11): a=i/11*math.tau; X=at(cx+.62*math.cos(a),cy+.62*math.sin(a)); rock(cx+.62*math.cos(a),cy+.62*math.sin(a),.17,.8); COL.pop()
+F=at(cx,cy)
+for i in range(6): cyl('wooddark',F@Matrix.Rotation(i*1.05,4,'Z')@Matrix.Rotation(.95,4,'Y'),(0,0,-.05),.05,.04,.6,7,col=(.35,.3,.28))
+for a in(.4,2.3,4.0): X=at(cx+1.9*math.cos(a),cy+1.9*math.sin(a),a+math.pi/2); cyl('wooddark',X,(-.9,0,.2),.2,.18,1.8,12,axis='x',col=(1.3,1.2,1.1))
+wagon(at(cx+9,cy+1,.8)); COL.append((cx+9,cy+1,1.7))
+for x,y,k in((5,-4,'cc'),(-3,-7,'cc'),(8,5.5,'b'),(8.7,5,'b'),(-5.5,1,'s'),(6,-4.6,'b'),(-3.9,-7.2,'b'),(1.5,5.6,'c')):
+    X=at(cx+x,cy+y,rnd.random()*6); COL.append((cx+x,cy+y,.55))
+    if k=='cc': crate(X,0,0,0,.75,.1); crate(X,.1,.0,.76,.55,-.3)
+    if k=='c': crate(X,0,0,0,.6)
+    if k=='b': barrel(X,0,0)
+    if k=='s': sack(X,0,0,0); sack(X,.3,.1,0,1); sack(X,.1,.05,.22,.5)
+for i,(x,y,r) in enumerate([(-13,-7,2.4),(-15,2,3.2),(-12,11,3.6),(-3,15,4.),(8,14,3.4),(15,8,3.0),(17,-1,2.1),(-7,-11,1.5),(3.5,-10.5,1.3),(11,-8,1.5),(-1.5,-15,1.1),(8,-15,1.0),(-11,-14,1.3)]): rock(cx+x,cy+y,r,.95,i+50)
+hx,hy=cx+13,cy-4.5; X=at(hx,hy,.5)
+for s in(-1,1): cyl('wood',X,(s*1.4,0,-.1),.075,.065,1.25,9)
+cyl('wood',X,(-1.7,0,1.05),.05,.045,3.4,9,axis='x')
+# --- corral beside the stable
+CR=(-23.,60.,-10.,72.)
+def fence(x0,y0,x1,y1):
+    L=math.hypot(x1-x0,y1-y0); n=max(1,round(L/2.4)); a=math.atan2(y1-y0,x1-x0); X=at(x0,y0,a)
+    for i in range(n+1): cyl('wood',X,(L*i/n,0,-.15),.08,.07,1.55,9)
+    for i in range(n):
+        for z in(.45,.85,1.25): cyl('wood',X@Matrix.Translation((L*i/n-.1,.07*(1 if i%2 else -1),z+rnd.uniform(-.03,.03))),(0,0,0),.045,.04,L/n+.2,7,axis='x')
+fence(CR[0],CR[1],CR[0],CR[3]); fence(CR[0],CR[3],CR[2],CR[3]); fence(CR[2],CR[3],CR[2],CR[1]); fence(CR[2],CR[1],CR[0],CR[1])
+X=at(-16.5,60.9); 
+for q in(-.28,.28): box('wood',X,(0,q,.32),(1.9,.05,.45),0)
+for s in(-1,1): box('wood',X,(s*.93,0,.32),(.05,.56,.45),1)
+# --- valley rocks and trees
+r2=random.Random(41); n=0
+while n<96:
+    a=r2.random()*math.tau; d=r2.uniform(48,235); x,y=d*math.cos(a),30+d*math.sin(a)
+    if (abs(x)<30 and -24<y<96) or math.hypot(x-cx,y-cy)<30: continue
+    t=max(0,min(1,((x)*(cx)+(y-78)*(cy-78))/(cx*cx+(cy-78)**2))); 
+    if math.hypot(x-cx*t,y-78-(cy-78)*t)<5: continue
+    n+=1; r=r2.choice((.5,.7,.9,1.4,2.2,3.4)); rock(x,y,r,r2.uniform(.55,1.))
+    if r>1.2: 
+        for _ in range(3): rock(x+r2.uniform(-1.6,1.6)*r,y+r2.uniform(-1.6,1.6)*r,r*r2.uniform(.15,.4))
+for i in range(24):
+    while 1:
+        a=r2.random()*math.tau; d=r2.uniform(46,200); x,y=d*math.cos(a),30+d*math.sin(a)
+        if not((abs(x)<32 and -24<y<96) or math.hypot(x-cx,y-cy)<24): break
+    b0=len(mb('wooddark').v),len(mb('leaf').v); tree(x,y,r2.uniform(5,8.5),200+i); z=gz(x,y); COL.append((x,y,.35))
+    for m,k in(('wooddark',b0[0]),('leaf',b0[1])): V=mb(m).v; V[k:]=[(p[0],p[1],p[2]+z) for p in V[k:]]
+# trail signs
+for x,y,a in((4.6,64,.3),(-18,93,.7),(-60,124,.7)):
+    X=at(x,y,a); box('wood',X,(0,0,1.1),(.1,.1,2.4),2); box('wood',X,(-.3,-.07,1.85),(1.1,.03,.24),0,rot=('Y',.05)); box('wood',X,(.1,-.07,1.5),(.8,.03,.2),0,rot=('Y',-.06)); COL.append((x,y,.2))
 if __name__=='__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True)
     obs=flush('town'); print('tris',sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in obs),{o.name:len(o.data.polygons) for o in obs})

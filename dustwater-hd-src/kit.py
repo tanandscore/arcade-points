@@ -251,5 +251,5 @@ def flush(name):
         uv=me.uv_layers.new(name='UVMap'); idx=np.empty(len(me.loops),np.int32); me.loops.foreach_get('vertex_index',idx); uv.data.foreach_set('uv',np.array(b.uv,np.float32)[idx].ravel())
         ca=me.color_attributes.new('Col','FLOAT_COLOR','CORNER'); ca.data.foreach_set('color',np.array(b.c,np.float32)[idx].ravel())
         me.materials.append(M[m]); o=bpy.data.objects.new(name+'_'+m,me); bpy.context.collection.objects.link(o); obs.append(o)
-        if m in('burlap',): me.shade_smooth()
+        if m in('burlap','cliff'): me.shade_smooth()
     return obs

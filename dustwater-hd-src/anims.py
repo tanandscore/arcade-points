@@ -27,5 +27,5 @@ def bake(sets,who,out):
     for o in list(bpy.data.objects):
         if o!=arm: bpy.data.objects.remove(o)
     bpy.ops.export_scene.gltf(filepath=out,export_format='GLB',export_animation_mode='NLA_TRACKS',export_skins=True,export_force_sampling=False,export_optimize_animation_size=True)
-bake(['m_idle_breathe_01','m_idle_neutral_03','m_gestic_talk_relaxed_01','m_gestic_talk_neutral_02','m_sit_chair_idle_neutral_01','m_idle_look_around_01','m_walk_neutral','m_run_neutral','m_walk_stroll_01'],'hero','gl/char/anim_m.glb')
+bake(['m_idle_breathe_01','m_idle_neutral_03','m_gestic_talk_relaxed_01','m_gestic_talk_neutral_02','m_sit_chair_idle_neutral_01','m_idle_look_around_01','m_walk_neutral','m_run_neutral','m_walk_stroll_01','m_crouch_idle','m_drink_idle','m_wave_01'],'hero','gl/char/anim_m.glb')
 bake(['f_walk_neutral','f_idle_breathe_01','f_gestic_talk_neutral_01'],'lady','gl/char/anim_f.glb')

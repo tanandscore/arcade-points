@@ -28,8 +28,8 @@ def proxy(o):
     q=bpy.data.meshes.new(o.name+'_p'); q.from_pydata(V.tolist(),[],F); q.materials.append(wm); x=bpy.data.objects.new(o.name+'_p',q); sc.collection.objects.link(x)
     for a in('camera','diffuse','glossy','transmission','volume_scatter','shadow'): setattr(x,'visible_'+a,False)
     return x
-SKIP={'town_leaf','town_glass','town_lit','town_inside','town_burlap'}
-tg=[(o,proxy(o)) for o in obs if o.name not in SKIP]+[(g1,g1),(g2,g2)]+[(o,o) for o in obs if o.name=='town_burlap']
+SKIP={'town_leaf','town_glass','town_lit','town_inside','town_burlap','town_cliff'}
+tg=[(o,proxy(o)) for o in obs if o.name not in SKIP]+[(g1,g1),(g2,g2)]+[(o,o) for o in obs if o.name in('town_burlap','town_cliff')]
 def bake(o,nm,types):
     a=o.data.attributes.get(nm) or o.data.color_attributes.new(nm,'FLOAT_COLOR','POINT'); o.data.color_attributes.active_color=o.data.color_attributes[nm]; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o
     bpy.ops.object.bake(type='DIFFUSE',pass_filter=types,target='VERTEX_COLORS'); r=np.empty(len(o.data.vertices)*4,np.float32); o.data.color_attributes[nm].data.foreach_get('color',r); return r.reshape(-1,4)[:,:3].copy()
@@ -45,7 +45,7 @@ def passes(sky,sun,lam,ty,key):
 V={}
 passes(.22,0,True,{'DIRECT','INDIRECT'},'irr'); passes(0,5.2,False,{'INDIRECT'},'irr'); sc.cycles.samples=16; passes(0,5.2,False,{'DIRECT'},'vis')
 # ---- pack
-out=bytearray(); man={'sun':list(d),'parts':[],'lamps':[list(p) for p in town.LAMPS]}
+out=bytearray(); man={'col':[[round(a,2),round(-b,2),round(c,2)] for a,b,c in town.COL],'grid':[460,900,4.6,30],'sun':list(d),'parts':[],'lamps':[list(p) for p in town.LAMPS]}
 def put(a):
     while len(out)%4: out.append(0)
     o=len(out); out.extend(a.tobytes()); return [o,a.size]
@@ -57,7 +57,7 @@ for o in obs+[g1,g2]:
     C=np.ones((n,3),np.float32)
     if 'Col' in me.color_attributes: c=np.empty(len(me.loops)*4,np.float32); me.color_attributes['Col'].data.foreach_get('color',c); C[vi]=c.reshape(-1,4)[:,:3]
     ir=R.get(o.name); ir=ir if ir is not None and not isinstance(ir,int) else np.tile(np.array([[.22,.22,.24]],np.float32),(n,1))
-    if o.name not in('gstreet','gfar') and len(ir)==n and n%4==0 and len(me.polygons)*4==n:
+    if o.name not in('gstreet','gfar','town_cliff') and len(ir)==n and n%4==0 and len(me.polygons)*4==n:
         q=ir.reshape(-1,4,3); mx=q.max(1,keepdims=True); ir=np.maximum(q,mx*.55).reshape(-1,3)
     if o.name=='town_brick': f=np.median(ir,0); bad=ir.sum(1)<f.sum()*.35; ir[bad]=f*.55
     vs=V.get(o.name)

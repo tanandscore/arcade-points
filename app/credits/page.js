@@ -89,6 +89,7 @@ const GAME_ART = [
   ["Roman Greco Temple Aged (CC BY 4.0)", "mdsz13 (sketchfab.com/shaz13)", "Wrath of Olympus: the small temples"],
   ["Venus of Milo game asset (CC BY 4.0)", "Alfon L.B (sketchfab.com/alchocospartan)", "Wrath of Olympus: the statues"],
   ["Colt Navy 1851 (CC BY 4.0), Henry Lever-Action Rifle (CC BY 4.0)", "iedalton, Zverev Kirill (sketchfab.com)", "Dustwater: revolver and rifle"],
+  ["Title Midnight, Rigged and Animated Western Horse (CC BY 4.0, simplified and recoloured)", "Hoodbooger420 (sketchfab.com/Hoodbooger420)", "Dustwater: the horses"],
   ["Microsoft Rocketbox avatars and animations (MIT licence, Copyright (c) 2020 Microsoft)", "Microsoft (github.com/microsoft/Microsoft-Rocketbox)", "Dustwater: townsfolk and their movement"],
   ["Brown Planks 03, Dirt Floor, Brown Mud Dry, Cliff Side textures (CC0)", "Poly Haven (polyhaven.com)", "Dustwater: timber, ground and cliffs"],
   ["Rye, Ultra, Sancreek and Ewert typefaces", "Google Fonts (via Fontsource)", "Dustwater: painted shop signs"],

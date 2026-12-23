@@ -3,6 +3,7 @@ from mathutils import Vector, Matrix
 CH={ # name:(folder, hat rgb, clothes mode, belt, kerchief)
 'hero':('Male_Adult_07',(.10,.065,.04),'warm',1,(.20,.035,.028)),'beard':('Male_Adult_05',(.24,.17,.10),'warm',1,None),'old':('Male_Adult_03',(.05,.045,.04),'grey',0,None),
 'farmer':('Male_Adult_14',(.36,.28,.17),'tan',0,(.05,.075,.13)),'banker':('Business_Male_04',(.03,.028,.028),'grey',0,None),'hand':('Wood_Male_01',(.17,.12,.08),'tan',1,(.25,.17,.08)),
+'boss':('Gardener_Male_01',(.025,.02,.018),'grey',1,None),'out1':('Male_Adult_12',(.13,.09,.055),'tan',1,None),'out2':('Male_Adult_02',(.06,.05,.045),'warm',1,None),'out3':('Male_Adult_11',(.20,.15,.10),'grey',1,None),
 'lady':('Female_Adult_15',None,'plum',0,None),'widow':('Business_Female_02',None,'warm',0,None)}
 def rt(p):
     from PIL import Image
@@ -87,7 +88,7 @@ def kerchief(P,c,arm):
     pr=[(.95,.045,0),(1.06,.035,.0),(1.12,.012,.2),(1.18,-.012,.6),(1.16,-.03,1.)]
     for j,(k,z,d) in enumerate(pr):
         for i in range(n):
-            a=2*math.pi*i/n; f=max(0,-math.sin(a))**6; w=(1-.24*max(0,math.sin(a)+.25)/1.25)+.05*math.sin(a*9+j)*(j>0)+.03*math.sin(a*17+j*2); V.append((rx*k*w*math.cos(a),cy+ry*k*w*math.sin(a)-.018*f*d,1.475+z-.10*f*d+.006*math.sin(a*7+j))); U.append((i/n*3,j*.15))
+            a=2*math.pi*i/n; f=max(0,-math.sin(a))**6; w=(1-.34*max(0,math.sin(a)+.25)/1.25)+.05*math.sin(a*9+j)*(j>0)+.03*math.sin(a*17+j*2); V.append((rx*k*w*math.cos(a),cy+ry*k*w*math.sin(a)-.018*f*d,1.475+z-.10*f*d+.006*math.sin(a*7+j))); U.append((i/n*3,j*.15))
     F=[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(len(pr)-1) for i in range(n)]; F=[q[::-1] for q in F]
     m=mt('kerchief',c,.95); m.use_backface_culling=False; return [mesh('kerchief',V,F,U,m,arm,lambda v:[('Bip01 Neck',.55),('Bip01 Spine2',.45)])]
 def skirt(P,c,arm):
@@ -100,6 +101,26 @@ def skirt(P,c,arm):
     def W(v):
         t=(1.0-v[2])/.945; s=min(1,max(0,.5+v[0]/.22)); th=min(.72,t*1.6)*1; ca=max(0,t-.5)*.7; return [('Bip01 Pelvis',1-th),('Bip01 L Thigh',(th-ca*th)*s),('Bip01 R Thigh',(th-ca*th)*(1-s)),('Bip01 L Calf',ca*th*s),('Bip01 R Calf',ca*th*(1-s))]
     m=mt("skirt",tuple(x*.5 for x in c),.95); return [mesh('skirt',V,F,U,m,arm,W)]
+def mask(P,arm,ms,c):
+    o=ms[0]; me=o.data; me.calc_loop_triangles(); hz=P[:,2].max(); W=o.matrix_world; idx={}; V=[];F=[]
+    hg={g.index for g in o.vertex_groups if g.name.startswith('Bip01') and any(k in g.name for k in('Head','Jaw','Lip','lip','Mouth','Caninus','Cheek','Nose','Masseter'))}
+    vis=[W@v.co for v in me.vertices]; N=[(W.to_3x3()@v.normal).normalized() for v in me.vertices]; cy=np.mean([v.y for v in vis if v.z>hz-.2])
+    top=hz-.128; bot=hz-.262
+    for p in me.polygons:
+        if 'head' not in o.material_slots[p.material_index].name: continue
+        c_=sum((vis[i] for i in p.vertices),Vector())/len(p.vertices); n=sum((N[i] for i in p.vertices),Vector())
+        lim=top-.05*max(0,(c_.y-cy+.03)/.1)
+        if bot<c_.z<lim and n.dot(Vector((c_.x,c_.y-cy,0)))>0 and c_.y<cy+.05:
+            f=[]
+            for i in p.vertices:
+                if i not in idx: idx[i]=len(V); d=(N[i]+Vector((vis[i].x*4,(vis[i].y-cy)*3,-.15))).normalized(); V.append(vis[i]+d*(.013+.012*max(0,(top-vis[i].z)/.13)))
+                f.append(idx[i])
+            F.append(tuple(f))
+    return [mesh('mask',V,F,None,mt('mask',c,.95),arm,lambda v:[('Bip01 Head',1.)])] if F else []
+def badge(P,arm):
+    s=P[(abs(P[:,0]-.085)<.02)&(abs(P[:,2]-1.33)<.03)]; y=s[:,1].min()-.012; V=[(.085,y-.004,1.33)]; 
+    for i in range(12): r=.034 if i%2==0 else .016; V.append((.085+r*math.sin(i*math.pi/6),y+.002,1.33+r*math.cos(i*math.pi/6)))
+    return [mesh('badge',V,[(0,1+(i+1)%12,1+i) for i in range(12)]+[(0,1+i,1+(i+1)%12) for i in range(12)],None,mt('metal2',(.75,.62,.32),.28,1),arm,lambda v:[('Bip01 Spine2',1.)],False)]
 def do(name):
     d,hc,mode,bl,kc=CH[name]; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=f'rb/{d}/{d}.fbx',use_anim=False)
     arm=[o for o in bpy.data.objects if o.type=='ARMATURE'][0]; ms=[o for o in bpy.data.objects if o.type=='MESH']
@@ -116,6 +137,8 @@ def do(name):
         P+= [tuple(o.matrix_world@v.co) for v in o.data.vertices]
     P=np.array(P); ex=[]
     if name in('lady','widow'): ex+=skirt(P,(.16,.07,.075) if name=='lady' else (.09,.085,.10),arm)
+    if name in('out1','out2','out3','boss'): ex+=mask(P,arm,ms,{'out1':(.16,.02,.018),'out2':(.03,.045,.085),'out3':(.06,.055,.05),'boss':(.012,.011,.011)}[name])
+    if name=='beard': ex+=badge(P,arm)
     if hc: ex+=hat(P,hc,arm,name)
     if bl: ex+=belt(P,arm)
     if kc: ex+=kerchief(P,kc,arm)
@@ -125,4 +148,4 @@ def do(name):
     return arm
 if __name__=='__main__':
     for n in(sys.argv[1:] or CH):
-        do(n); bpy.ops.export_scene.gltf(filepath=f'gl/char/{n}.glb',export_format='GLB',export_animations=False,export_image_format='AUTO',export_skins=True,export_yup=True); print('OK',n,os.path.getsize(f'gl/char/{n}.glb')//1024)
+        do(n); bpy.ops.export_scene.gltf(filepath=f'gl/char/{n}.glb',export_format='GLB',export_animations=False,export_image_format='WEBP',export_image_quality=82,export_skins=True,export_yup=True); print('OK',n,os.path.getsize(f'gl/char/{n}.glb')//1024)

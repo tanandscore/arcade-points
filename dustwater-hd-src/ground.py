@@ -20,7 +20,10 @@ def mesa(x,y):
     far=np.clip((r-260)/80,0,1); wall=e*(66+26*vn(x/300,y/300,70)); tal=np.clip((m-.47)/.13,0,1)**2*26
     er=1-.16*fbm(x/14,y/14,75,4,True)*(e>.02)*(e<.98)
     return hill*(1-.6*e*far)+(wall*er+tal)*far
+CAMP=(-95.,150.)
 def hgt(x,y):
+    b=hgt0(x,y); d=np.hypot(x-CAMP[0],y-CAMP[1]); k=np.clip((34-d)/18,0,1); k=k*k*(3-2*k); return b*(1-k)+k*(2.2+.05*sn(x*1.3,y*1.3,21)+.02*sn(x*5,y*5,22))
+def hgt0(x,y):
     d=np.maximum(np.abs(x)-24,0)+np.maximum(np.abs(y-30)-62,0); s=np.clip(d/60,0,1)
     base=s*(3*sn(x/18,y/18,1)+2*sn(x/7,y/7,2))+mesa(np.asarray(x,float),np.asarray(y,float))
     st=np.clip(1-np.abs(x)/7,0,1)*(np.abs(y-20)<60)
