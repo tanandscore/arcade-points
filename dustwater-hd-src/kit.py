@@ -14,10 +14,18 @@ def tint(a=.12,w=.04):
     k=1+rnd.uniform(-a,a); d=rnd.uniform(-w,w); return (min(1.4,k*(1+d)),k,k*(1-d))
 WOOD={'wood','woodgrey','wooddark','pwhite','pred','pgreen','pochre','pblue','pbrown'}
 FACE=[(0,1,-1),(0,1,1),(0,2,-1),(0,2,1),(1,2,-1),(1,2,1)]
-def box(m,M,c,s,axis=0,skip='',j=0.0,rot=None,col=None,scale=2.0):
+SEG=0
+def box(m,M,c,s,axis=0,skip='',j=0.0,rot=None,col=None,scale=2.0,_off=None,_st=None):
     """box centre c size s in frame M; axis=grain axis; skip like '-z +y'"""
-    hx,hy,hz=s[0]/2,s[1]/2,s[2]/2; col=col or tint()
-    off=rnd.random(); C={}
+    col=col or tint()
+    if SEG and not rot and s[axis]>SEG*1.5 and _off is None:
+        n=round(s[axis]/SEG); L=s[axis]/n; o=rnd.random(); st=STR[rnd.randrange(9)]; e='xyz'[axis]
+        for i in range(n):
+            c2=list(c); c2[axis]+=-s[axis]/2+(i+.5)*L; s2=list(s); s2[axis]=L
+            box(m,M,c2,s2,axis,skip+('' if i==n-1 else ' +'+e)+('' if i==0 else ' -'+e),0,None,col,scale,o+i*L/scale,st)
+        return
+    hx,hy,hz=s[0]/2,s[1]/2,s[2]/2
+    off=rnd.random() if _off is None else _off; C={}
     R=Matrix.Rotation(rot[1],3,rot[0]) if rot else None
     for x in(-1,1):
         for y in(-1,1):
@@ -36,7 +44,7 @@ def box(m,M,c,s,axis=0,skip='',j=0.0,rot=None,col=None,scale=2.0):
         uv=[]
         if m in WOOD:
             wide=s[o]; ns=1
-            st=STR[rnd.randrange(9)]
+            st=_st or STR[rnd.randrange(9)]
             if wide>0.42: # several planks
                 u0=0.0; u1=wide/scale
             else:
@@ -101,7 +109,7 @@ def brickwall(M,x0,x1,z0,z1,ops=(),lim=None):
     for o in ops: # reveals
         for (x,s) in((o[0],1),(o[1],-1)):
             p=[Vector((x,0,o[2])),Vector((x,.2,o[2])),Vector((x,.2,o[3])),Vector((x,0,o[3]))]; p=p if s>0 else p[::-1]; u=[(q.y/2,q.z/2) for q in p]; quad('brick',[M@q for q in p],u)
-def window(M,o,trim,arch=False,shutter=None,lit=False,curtain=True):
+def window(M,o,trim,arch=False,shutter=None,lit=False,curtain=True,back=True):
     x0,x1,z0,z1=o; w=x1-x0;h=z1-z0;cx=(x0+x1)/2
     t=.13
     box(trim,M,(x0-t/2+.02,-.05,z0+h/2),(t,.07,h+.04),2,'+y'); box(trim,M,(x1+t/2-.02,-.05,z0+h/2),(t,.07,h+.04),2,'+y')
@@ -126,7 +134,7 @@ def window(M,o,trim,arch=False,shutter=None,lit=False,curtain=True):
             for a,b in zip(pts,pts[1:]):
                 p=[Vector((a[0],a[1],z0+.02)),Vector((b[0],b[1],z0+.02)),Vector((b[0],b[1],z1)),Vector((a[0],a[1],z1))]; p=p if s<0 else p[::-1]
                 quad('cloth',[M@q for q in p],[(0,0),(1,0),(1,1),(0,1)],(.8,.72,.58))
-    panel('lit' if lit else 'inside',M,x0-.02,x1+.02,.75 if lit else .45,z0-.02,z1+.02)
+    if back: panel('lit' if lit else 'inside',M,x0-.02,x1+.02,.75 if lit else .45,z0-.02,z1+.02)
     if shutter:
         for s in(-1,1):
             sw=w/2; xx=cx+s*(w/2+t+sw/2-.03); 
@@ -148,7 +156,9 @@ def door(M,o,trim,mat,glass=True,double=False):
         if glass: panel('glass',M,c-lw/2+.13,c+lw/2-.13,.048,z0+(top-z0)*.42+.07,top-.15)
         cyl('brass',M,(c+(lw/2-.08)*(1 if i==0 else -1),.0,z0+1.0),.03,.03,.03,8,axis='y')
     panel('inside',M,x0,x1,.3,z0,z1)
+POSTS=[]
 def post(M,m,x,y,z0,z1,w=.14):
+    q=M@Vector((x,y,z0)); POSTS.append((q.x,q.y,q.z,w))
     box(m,M,(x,y,(z0+z1)/2),(w,w,z1-z0),2); box(m,M,(x,y,z0+.14),(w+.07,w+.07,.28),2); box(m,M,(x,y,z0+.3),(w+.11,w+.11,.05),0)
     box(m,M,(x,y,z1-.36),(w+.07,w+.07,.05),0); box(m,M,(x,y,z1-.05),(w+.1,w+.1,.1),0)
 def brace(M,m,x,y,z1,d):
@@ -239,7 +249,7 @@ def make_mats():
                 n=tex(nt,m+'_n.jpg','Non-Color'); nm=nt.nodes.new('ShaderNodeNormalMap'); nm.inputs[0].default_value=1.0; L.new(n.outputs[0],nm.inputs[1]); L.new(nm.outputs[0],b.inputs['Normal'])
                 r=tex(nt,m+'_r.jpg','Non-Color'); L.new(r.outputs[0],b.inputs['Roughness'])
         else:
-            c,r,me={'glass':((.03,.035,.035),.12,0),'inside':((.012,.009,.007),1,0),'lit':((.35,.2,.09),1,0),'cloth':((.55,.47,.36),.95,0),'iron':((.09,.065,.05),.65,.6),'brass':((.5,.34,.12),.35,1),'burlap':((.36,.26,.15),.95,0),'plaster':((.62,.54,.42),.95,0),'leaf':((.16,.17,.085),.9,0),'grass':((.42,.33,.15),.95,0),'rope':((.4,.3,.17),.95,0)}[m]
+            c,r,me={'glass':((.03,.035,.035),.12,0),'inside':((.012,.009,.007),1,0),'lit':((.35,.2,.09),1,0),'cloth':((.55,.47,.36),.95,0),'iron':((.09,.065,.05),.65,.6),'brass':((.5,.34,.12),.35,1),'burlap':((.36,.26,.15),.95,0),'plaster':((.62,.54,.42),.95,0),'leaf':((.16,.17,.085),.9,0),'grass':((.42,.33,.15),.95,0),'rope':((.4,.3,.17),.95,0),'adobe':((.55,.43,.31),.95,0),'x':((.5,.4,.3),.9,0),'bottle':((.16,.13,.08),.15,0),'mirror':((.30,.29,.26),.08,.9)}[m]
             b.inputs['Base Color'].default_value=(*c,1); b.inputs['Roughness'].default_value=r; b.inputs['Metallic'].default_value=me
             if m=='glass': b.inputs['Alpha'].default_value=.45; b.inputs['Specular IOR Level'].default_value=.8
             if m=='lit': b.inputs['Emission Color'].default_value=(1,.55,.2,1); b.inputs['Emission Strength'].default_value=.5

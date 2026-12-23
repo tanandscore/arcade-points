@@ -1,0 +1,9 @@
+import {b,s,open,cap,ev} from './t.mjs';
+const st=n=>ev(n=>{for(let i=0;i<n;i++)DW.step(1/30)},n);
+const view=(d,h,a,th=1.2)=>ev(([d,h,a,th])=>{const p=DW.HO(),y=(DW.ride?DW.ride.yaw:DW.hero.yaw)+a;const C=DW.C;C.fov=40;C.position.set(p.x+Math.sin(y)*d,p.y+h,p.z+Math.cos(y)*d);C.lookAt(p.x,p.y+th,p.z);C.updateProjectionMatrix();C.updateMatrixWorld();},[d,h,a,th]);
+await open('q=high');await ev(()=>{DW.set(1.2,-20,Math.PI)});await st(20);
+await view(1.7,1.25,.9,1.05);await cap('/tmp/h_idle.jpg');
+await ev(()=>{DW.keys.aim=1});await ev(()=>{for(let i=0;i<4;i++)DW.step(1/30)});await view(1.8,1.3,.9,1.1);await cap('/tmp/h_draw.jpg');await st(25);await view(1.6,1.5,.75,1.35);await cap('/tmp/h_aim.jpg');await ev(()=>{DW.keys.aim=0});await st(30);
+for(const g of['point:ranch','hat','open','read','give']){await ev(g=>DW.gesture(DW.hero,g),g);await st(32);await view(1.7,1.55,.45,1.3);await cap('/tmp/h_'+g.split(':')[0]+'.jpg');await st(150);}
+await ev(()=>{DW.mount(DW.horses[0]);DW.horses[0].o.position.set(0,0,-24);DW.horses[0].yaw=Math.PI;});await st(20);await view(2.6,2.4,1.0,1.9);await cap('/tmp/h_ride.jpg');
+await b.close();s.close();

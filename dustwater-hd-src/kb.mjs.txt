@@ -1,0 +1,4 @@
+import {b,s,p,ev} from './t.mjs';
+await p.goto('http://localhost:8125/?q=low');await p.waitForFunction('window.DW&&DW.ready',null,{timeout:200000});
+await p.click('#go');await p.waitForTimeout(1500);const st=()=>ev(()=>[document.body.className,document.getElementById('map').className,!!document.pointerLockElement].join('|'));console.log('play',await st());
+await p.keyboard.press('KeyM');await p.waitForTimeout(800);console.log('map',await st());await p.click('#mapx');await p.waitForTimeout(800);console.log('back',await st());await p.keyboard.down('KeyW');await p.waitForTimeout(4000);console.log(await ev(()=>DW.HO().z.toFixed(1)));await b.close();s.close();

@@ -92,6 +92,8 @@ const GAME_ART = [
   ["Title Midnight, Rigged and Animated Western Horse (CC BY 4.0, simplified and recoloured)", "Hoodbooger420 (sketchfab.com/Hoodbooger420)", "Dustwater: the horses"],
   ["Microsoft Rocketbox avatars and animations (MIT licence, Copyright (c) 2020 Microsoft)", "Microsoft (github.com/microsoft/Microsoft-Rocketbox)", "Dustwater: townsfolk and their movement"],
   ["Brown Planks 03, Dirt Floor, Brown Mud Dry, Cliff Side textures (CC0)", "Poly Haven (polyhaven.com)", "Dustwater: timber, ground and cliffs"],
+  ["Fir, pine, tree, fern, grass and flower scans, rock and prop scans, grass, forest and trail textures (CC0)", "Poly Haven (polyhaven.com)", "Dustwater: plants, rocks, props and country"],
+  ["Kokoro speech model (Apache 2.0)", "hexgrad (huggingface.co/hexgrad)", "Dustwater: character voices"],
   ["Rye, Ultra, Sancreek and Ewert typefaces", "Google Fonts (via Fontsource)", "Dustwater: painted shop signs"],
   ["Namaqualand Boulder 02 and Boulder 01 (CC0)", "Greg Zaal, Rico Cilliers (polyhaven.com)", "Wrath of Olympus: boulders"],
   ["Modular Fort 01, Modular Wooden Pier, Dutch Ship Medium, Wooden Barrels 01, Wooden Crate 02 (CC0)", "Rico Cilliers, James Ray Cock, Nicolo Zubbini, Jurita Burger (polyhaven.com)", "Wrath of Olympus (Unity): castle, harbour, ships, props"],

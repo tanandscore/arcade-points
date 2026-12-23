@@ -1,0 +1,3 @@
+import {b,s,open,cap,ev} from './t.mjs';
+await open('q=low');console.log(await ev(()=>{const h=DW.horses[0];const o=[];h.o.traverse(x=>{if(x.isBone&&/neck|head|jaw|spine/i.test(x.name)){let d=0,y=x;while(y=y.parent)d++;const p=x.getWorldPosition(x.position.clone());o.push(d+' '+x.name+' '+p.toArray().map(v=>v.toFixed(2)))}});return o.join('\n')+'\n'+h.o.position.toArray()+' '+h.yaw+DW.INFO}));
+await b.close();s.close();

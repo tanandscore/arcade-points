@@ -1,0 +1,6 @@
+import {b,s,open,ev} from './t.mjs';
+await open('q=low&m=8&s=54');console.log(await ev(()=>{DW.pause(false);const o=[];const run=n=>{for(let i=0;i<n;i++)DW.step(1/30)};DW.set(900,-167,0);run(60);o.push('crowd '+DW.crowd.filter(p=>!p.gone).length+' riders '+DW.trav.map(t=>t.L?'on':'off'));const p0=DW.crowd.map(p=>p.o.position.clone());run(300);o.push('walked '+DW.crowd.map((p,i)=>p.o.position.distanceTo(p0[i]).toFixed(1)));const s0=DW.TR.s;run(900);o.push('train moved '+(DW.TR.s-s0).toFixed(0)+' v '+DW.TR.v.toFixed(1));o.push('seen '+Object.keys(DW.seen));
+// hill walk: slope and ground contact
+DW.set(-862,-164,0);DW.keys.KeyW=1;run(200);const h=DW.HO();o.push('walk '+[h.x,h.y-DW.H(h.x,h.z),h.z].map(v=>v.toFixed(2)));DW.keys.KeyW=0;
+// person against person
+const q=DW.N.eli.o.position;DW.set(q.x,q.z+2.5,0);DW.look(Math.PI,0);DW.keys.KeyW=1;run(90);DW.keys.KeyW=0;o.push('gap to Eli '+Math.hypot(DW.HO().x-q.x,DW.HO().z-q.z).toFixed(2)+' gone '+DW.N.eli.gone);return o.join('\n');}));await b.close();s.close();

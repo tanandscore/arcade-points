@@ -1,0 +1,10 @@
+import {b,s,open,ev,cap} from './t.mjs';
+await open('q=high&m=8&s=27');await ev(()=>{DW.pause(false);DW.god();});
+console.log('tri/calls',await ev(()=>{DW.R.info.autoReset=false;const o=[];for(const q of[[1,-6,3.14],[40,20,1.8],[308,-140,1.9],[-300,160,-1.5]]){DW.set(...q);for(let i=0;i<10;i++)DW.step(1/30);DW.R.info.reset();DW.R.shadowMap.needsUpdate=true;DW.comp().render(.016);o.push((DW.R.info.render.triangles/1e6).toFixed(2)+'M/'+DW.R.info.render.calls);}return o}));
+await ev(()=>{DW.startBottles();DW.set(-16,-52,3.14);for(let i=0;i<20;i++)DW.step(1/30);DW.look(3.14,.12);DW.keys.aim=1;for(let i=0;i<20;i++)DW.step(1/30);});await cap('/tmp/k_bottles.jpg');console.log(await ev(()=>{const o=DW.job.obj;for(let i=0;i<1000;i++)DW.step(1/30);DW.keys.aim=0;return[o,!!DW.job]}));
+console.log(await ev(()=>{DW.mount(DW.horses[0]);DW.ride.o.position.set(2,0,24);DW.startRace();const L=[];for(let i=0;i<4200&&DW.job;i++){const T=DW.storyTarget(),r=DW.ride,p=r.o.position,a=Math.atan2(T.x-p.x,T.z-p.z);if(i>95){r.yaw=a;r.v=8.9;p.x+=Math.sin(a)*8.9/30;p.z+=Math.cos(a)*8.9/30;p.y=DW.H(p.x,p.z);}DW.step(1/30);if(i%700==0)L.push(DW.job&&DW.job.obj);}return L.concat([!!DW.job,document.getElementById('toast').textContent])}));
+console.log(await ev(()=>{DW.startBounty(DW.BOUNTY[0]);const n=DW.enemies.filter(e=>!e.dead).length;for(let k=0;k<60&&DW.job;k++){const e=DW.enemies.find(e=>!e.dead);e&&DW.hurt(e,90,new e.o.position.constructor(1,0,0),false);for(let i=0;i<5;i++)DW.step(1/30);}return[n,!!DW.job,document.getElementById('toast').textContent]}));
+// quiet takedown
+console.log(await ev(async()=>{if(DW.ride)DW.dismount();DW.startBounty(DW.BOUNTY[1]);const e=DW.enemies.find(e=>!e.dead&&e.cur=='m_idle_look_around_01'),p=e.o.position;DW.set(p.x-Math.sin(e.yaw)*1.4,p.z-Math.cos(e.yaw)*1.4,e.yaw);DW.step(.03);DW.frameUI();const a=DW.act;DW.use();for(let i=0;i<24;i++)DW.step(1/30);return[a,DW.lock,e.on]}));await cap('/tmp/k_choke.jpg');
+console.log(await ev(()=>{for(let i=0;i<60;i++)DW.step(1/30);return[DW.lock,DW.enemies.filter(e=>e.dead).length,DW.enemies.filter(e=>e.on&&!e.dead).length]}));
+await b.close();s.close();

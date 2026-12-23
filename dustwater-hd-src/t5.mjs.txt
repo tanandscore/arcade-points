@@ -1,0 +1,6 @@
+import {p,b,s,open,cap,ev} from './t.mjs';
+const steps=n=>ev(n=>{for(let i=0;i<n;i++)DW.step(.033)},n);
+await open('q=ultra');await ev(()=>{DW.advance(2);DW.set(1.2,-9,1.6);DW.step(.03);DW.frameUI();DW.use();DW.look(Math.PI,.05);const h=DW.ride.o.position;h.set(-.2,0,-6);DW.ride.yaw=0;DW.keys.KeyW=1;DW.look(0,.05)});await steps(26);
+await ev(()=>{const h=DW.HO();DW.C.fov=40;DW.C.updateProjectionMatrix();DW.C.position.set(h.x+1.5,1.15,h.z+5.2);DW.C.lookAt(h.x-.1,1.62,h.z-1)});await cap('/tmp/t_cap.jpg');
+await ev(()=>{DW.keys.KeyW=0;DW.shot('camp')});await steps(12);await cap('/tmp/t_camp.jpg');await ev(()=>DW.shot('gang'));await steps(12);await cap('/tmp/t_gang.jpg');await ev(()=>DW.shot('saloon'));await steps(4);await cap('/tmp/t_sal.jpg');
+await b.close();s.close();

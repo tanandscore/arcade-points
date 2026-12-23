@@ -1,0 +1,4 @@
+import {p,b,s,open,cap,ev} from './t.mjs';
+await open('q=high&shot=vista');const L=process.argv.slice(2);let i=0;
+for(const n of L){await ev(n=>{DW.shot('road');if(window.O_)DW.S.remove(window.O_);const o=window.O_=DW.MD[n].clone(true);const x=60,z=40,y=DW.H(x,z);o.position.set(x,y,z);DW.S.add(o);o.updateWorldMatrix(true,true);let h=0,w=0;o.traverse(m=>{if(m.isMesh){m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;h=Math.max(h,b.max.y);w=Math.max(w,b.max.x-b.min.x)}});const d=Math.max(h,w)*1.9+.2;DW.C.position.set(x-d*.6,y+h*.7+.1,z+d*.8);DW.C.lookAt(x,y+h*.5,z);DW.C.updateMatrixWorld();for(let k=0;k<3;k++)DW.step(.2);DW.C.position.set(x-d*.6,y+h*.7+.1,z+d*.8);DW.C.lookAt(x,y+h*.5,z);},n);await cap(`/tmp/v_${n}.jpg`);}
+await b.close();s.close();

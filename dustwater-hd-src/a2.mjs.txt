@@ -1,0 +1,12 @@
+import {p,b,s,open,ev} from './t.mjs'; import fs from 'fs'; import {execSync} from 'child_process';
+await open('q=low');await p.setViewportSize({width:420,height:420});await ev(()=>{DW.R.setPixelRatio(1);DW.R.setSize(420,420);DW.comp().setSize(420,420);DW.C.aspect=1});console.log(await ev(()=>DW.gaits.join('\n')));
+const grab=async(f,cam)=>{const d=await p.evaluate(c=>{const h=c.of=='e'?DW.enemies[0].o.position:DW.HO(),y=c.abs??(c.of=='e'?DW.enemies[0].yaw:DW.hero.yaw)+c.a;DW.C.fov=c.fov||32;DW.C.updateProjectionMatrix();DW.C.position.set(h.x+Math.sin(y)*c.d,h.y+c.h,h.z+Math.cos(y)*c.d);DW.C.lookAt(h.x,h.y+c.t,h.z);DW.R.shadowMap.needsUpdate=true;DW.comp().render(.016);return DW.R.domElement.toDataURL('image/jpeg',.9)},cam);fs.writeFileSync(f,Buffer.from(d.split(',')[1],'base64'))};
+const steps=n=>ev(n=>{for(let i=0;i<n;i++)DW.step(1/60)},n);const K=k=>ev(k=>{for(const q in DW.keys)DW.keys[q]=0;for(const q of k)DW.keys[q]=1},k);
+const seq=async(name,n,gap,cam)=>{for(let i=0;i<n;i++){await grab(`/tmp/s_${name}_${i}.jpg`,cam);await steps(gap)}};
+await ev(()=>DW.set(.3,6,Math.PI));await K(['KeyW']);await steps(70);await seq('walk',8,8,{a:1.57,d:4,h:1.2,t:.95});
+await K(['KeyW','ShiftLeft']);await steps(60);await seq('run',8,5,{a:1.57,d:4.4,h:1.2,t:.95});
+await ev(()=>DW.set(.3,-24,Math.PI));await K(['aim','KeyD']);await steps(40);await seq('strafe',8,8,{abs:Math.PI-.5,d:3.6,h:1.4,t:1.1});
+await K([]);await ev(()=>{DW.set(1.2,-9,1.6);DW.step(.03);DW.frameUI();DW.use();DW.look(Math.PI,.05);const h=DW.ride.o.position;h.set(-.2,0,-46);DW.ride.yaw=Math.PI});await K(['KeyW','ShiftLeft']);await steps(150);await seq('gallop',8,5,{a:1.57,d:7.5,h:1.7,t:1.35});
+await K([]);await open('q=low&m=4');await p.setViewportSize({width:420,height:420});await ev(()=>{DW.R.setPixelRatio(1);DW.R.setSize(420,420);DW.comp().setSize(420,420);DW.C.aspect=1;DW.set(-88,-143);DW.shot('gang');for(let i=0;i<3;i++)DW.step(.016);const e=DW.enemies[2];DW.enemies.splice(2,1);DW.enemies.unshift(e);e.yaw=.6});await steps(20);
+await ev(()=>{const e=DW.enemies[0];const V=e.o.position.constructor;e.yaw=.6;e.dead=.001;DW.ragStart(e,new V(-Math.sin(.6)*3.4,.5,-Math.cos(.6)*3.4),1)});await seq('fall',8,9,{of:'e',abs:.6+1.2,d:4.4,h:1.5,t:.6});
+await b.close();s.close();

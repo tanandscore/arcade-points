@@ -13,19 +13,35 @@ def fbm(x,y,s,o=5,rid=False):
     for k in range(o):
         n=vn(x,y,s+k); n=1-abs(2*n-1) if rid else n; t=t+a*n; w+=a; a*=.5; x,y=x*1.9+y*.55+7.3,y*1.9-x*.55+3.1
     return t/w
+def pd(x,y,P):
+    m=np.full(np.shape(x),1e9)
+    for (a,b),(c,d) in zip(P,P[1:]):
+        dx,dy=c-a,d-b; t=np.clip(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy),0,1); m=np.minimum(m,np.hypot(x-a-dx*t,y-b-dy*t))
+    return m
+ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+RIVER=[(262,600),(215,380),(172,235),(192,95),(188,20),(182,-60),(214,-220),(190,-420),(235,-620)]
+RD={'ranch':[(0,-14),(34,-28),(92,-12),(150,18),(168,20),(208,20),(238,62),(276,112),(308,142)],'mine':[(0,60),(-9,90),(-60,124),(-128,168),(-200,226),(-280,286),(-334,318)],'crowe':[(0,-14),(-40,-58),(-140,-112),(-250,-150),(-306,-166)],'loop':[(-250,-150),(-190,-222),(-90,-268),(30,-292),(122,-236),(136,-130),(92,-56),(34,-34)],'gully':[(342,196),(360,262),(338,326),(306,372)]}
+BUTTES=[(-20,335,82,84),(-436,392,66,66),(-440,200,58,72),(130,-408,72,74),(425,-280,80,92),(445,245,54,80),(-450,-330,78,82),(-215,372,20,52),(12,-176,17,40),(420,60,34,46),(110,250,15,30),(-300,60,24,38)]
+FLAT=[(-95.,150.,16,34,2.2),(332,154,50,98,1.4),(-352,326,34,62,2.6),(-338,-170,40,84,3.0),(300,390,20,44,1.2),(-130,420,15,40,2.0),(-430,60,15,38,1.6),(330,-260,15,40,1.8),(-262,272,6,18,2.0)]
 def mesa(x,y):
-    r=np.hypot(x,y-30); w=np.clip((r-150)/170,0,1); w=w*w*(3-2*w)
-    rg=fbm(x/210,y/210,40,6,True); hill=(rg**1.6*78+fbm(x/45,y/45,60,5,True)*16)*w
-    m=fbm(x/260+3,y/260+9,50,4)+.10*fbm(x/38,y/38,55,4); e=np.clip((m-.60)/.055,0,1); e=e*e*(3-2*e)
-    far=np.clip((r-260)/80,0,1); wall=e*(66+26*vn(x/300,y/300,70)); tal=np.clip((m-.47)/.13,0,1)**2*26
-    er=1-.16*fbm(x/14,y/14,75,4,True)*(e>.02)*(e<.98)
-    return hill*(1-.6*e*far)+(wall*er+tal)*far
+    r=np.hypot(x,y-30); w=ss(450,590,r); rg=fbm(x/210,y/210,40,6,True); hill=(rg**1.6*96+fbm(x/45,y/45,60,5,True)*18)*w
+    m=fbm(x/260+3,y/260+9,50,4)+.10*fbm(x/38,y/38,55,4); e=np.clip((m-.52)/.055,0,1); e=e*e*(3-2*e); far=ss(560,660,r)
+    out=hill*(1-.6*e*far)+e*(70+30*vn(x/300,y/300,70))*far
+    nz=fbm(x/46,y/46,55,5)-.5; fl=fbm(x/13,y/13,75,4,True); top=0
+    for k,(bx,by,R,h) in enumerate(BUTTES):
+        d=np.hypot(x-bx,(y-by)*(1.12 if k%2 else .9))+nz*R*.75+fl*R*.10; wl=ss(R+R*.10+3,R-1,d); lo=ss(R*.72,R*.62,d+nz*8); tal=np.clip((R*1.85-d)/(R*.85),0,1)**2.0*h*.34
+        top=np.maximum(top,np.maximum(tal,tal*.4+wl*h*(.70+.05*vn(x/20,y/20,71+k))+lo*h*.24))
+    return out+top
 CAMP=(-95.,150.)
-def hgt(x,y):
-    b=hgt0(x,y); d=np.hypot(x-CAMP[0],y-CAMP[1]); k=np.clip((34-d)/18,0,1); k=k*k*(3-2*k); return b*(1-k)+k*(2.2+.05*sn(x*1.3,y*1.3,21)+.02*sn(x*5,y*5,22))
+def hgt_old(x,y):
+    x=np.asarray(x,float); y=np.asarray(y,float); b=hgt0(x,y)
+    for a,c,r0,r1,h in FLAT: k=1-ss(r0,r1,np.hypot(x-a,y-c)); b=b*(1-k)+k*(h+.05*sn(x*1.3,y*1.3,21)+.02*sn(x*5,y*5,22))
+    dr=pd(x,y,RIVER)+2.2*sn(x/23,y/23,31); k=ss(46,16,dr); b=b*(1-k)+k*(.25+.10*sn(x*.6,y*.6,33)); return b-2.0*ss(12.5,4.5,dr)
 def hgt0(x,y):
-    d=np.maximum(np.abs(x)-24,0)+np.maximum(np.abs(y-30)-62,0); s=np.clip(d/60,0,1)
-    base=s*(3*sn(x/18,y/18,1)+2*sn(x/7,y/7,2))+mesa(np.asarray(x,float),np.asarray(y,float))
+    d=np.maximum(np.abs(x)-24,0)+np.maximum(np.abs(y-30)-62,0); s=np.clip(d/60,0,1); s2=ss(20,170,d)
+    rl=(vn(x/95+4,y/95+9,81)-.42)*17+(vn(x/41,y/41,82)-.5)*5
+    q=np.minimum.reduce([pd(x,y,P) for P in RD.values()]); rk=ss(3,16,q); det=s*(2.0*sn(x/18,y/18,1)+1.3*sn(x/7,y/7,2))*(.25+.75*rk)
+    base=det+rl*s2+mesa(x,y)
     st=np.clip(1-np.abs(x)/7,0,1)*(np.abs(y-20)<60)
     rut=0
     for c,ph in((-1.9,.3),(-.45,1.1),(.9,2.),(2.35,4.)):
@@ -90,3 +106,21 @@ def build():
         g=bmesh.ops.create_icosphere(bm,subdivisions=2,radius=s); q=r.uniform(.5,1,3)
         for w in g['verts']: n=1+.25*math.sin(w.co.x/s*2.1+x*9)*math.cos(w.co.y/s*1.7+y); w.co=(w.co.x*q[0]*n+x,w.co.y*q[1]*n+y,w.co.z*q[2]*.7*n+z)
     me=bpy.data.meshes.new('stones'); bm.to_mesh(me); st=bpy.data.materials.new('stone'); st.use_nodes=True; st.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.26,.2,.145,1); st.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.95; me.materials.append(st); bpy.context.collection.objects.link(bpy.data.objects.new('stones',me))
+
+import layout as _L
+RIVER=_L.RIVER; RD=dict(RD); RD.update({k:_L.RD[k] for k in('ranch','mine','crowe','gully')})
+_T=None
+def _terr():
+    global _T
+    if _T is None: _T=np.load('/home/claude/dwtown/gl/terr.npy').astype(float)
+    return _T
+XR,YR=30.,(-36.,96.)
+def hgt(x,y):
+    x=np.asarray(x,float); y=np.asarray(y,float); T_=_terr(); n=T_.shape[0]; i=np.clip((x/3400+.5)*n-.5,0,n-1.001); j=np.clip((y/3400+.5)*n-.5,0,n-1.001); a=i.astype(int); b=j.astype(int); i=i-a; j=j-b
+    z=(T_[b,a]*(1-i)+T_[b,a+1]*i)*(1-j)+(T_[b+1,a]*(1-i)+T_[b+1,a+1]*i)*j
+    e=np.minimum(XR-np.abs(x),np.minimum(y-YR[0],YR[1]-y)); k=ss(0,5,e)
+    st=np.clip(1-np.abs(x)/7,0,1)*(np.abs(y-20)<60); rut=0
+    for c,ph in((-1.9,.3),(-.45,1.1),(.9,2.),(2.35,4.)):
+        cc=c+.28*np.sin(y*.16+ph)+.1*np.sin(y*.5+ph*3); rut=rut-.075*np.exp(-((x-cc)/.11)**2)+.03*np.exp(-((np.abs(x-cc)-.2)/.09)**2)
+    fine=.028*sn(x*2.2,y*2.2,5)+.014*sn(x*6.1,y*6.1,6)+.008*sn(x*13,y*13,7)
+    return z+k*((rut*(.6+.4*sn(x*.7,y*.35,9))+fine)*np.clip(st*3,0,1)+fine*.5)

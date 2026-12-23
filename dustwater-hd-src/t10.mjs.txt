@@ -1,0 +1,6 @@
+import {b,s,open,cap,ev} from './t.mjs';import fs from 'fs';
+const P=JSON.parse(fs.readFileSync('../gl/posts.json'));await open('q=low');
+console.log(await ev(P=>DW.people.filter(p=>P.some(q=>Math.hypot(q[0]-p.o.position.x,q[1]-p.o.position.z)<.42)).map(p=>(p.title||p.base)+' '+p.o.position.toArray().map(v=>v.toFixed(2))),P));
+const steps=n=>ev(n=>{for(let i=0;i<n;i++)DW.step(1/60)},n);
+for(const [n,x,z,y] of[['s',-4,-36.5,-1.57],['r',4.2,-8.1,1.57],['b',12.4,-9.1,3.14]]){await open('q=high');await ev(([x,z,y])=>{DW.set(x,z,y);DW.step(.03);DW.frameUI();DW.use()},[x,z,y]);await steps(70);await cap('/tmp/d_'+n+'0.jpg');await ev(()=>DW.use());await steps(50);await cap('/tmp/d_'+n+'1.jpg');}
+await b.close();s.close();

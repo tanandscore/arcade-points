@@ -1,0 +1,3 @@
+import {b,s,open,ev,p} from './t.mjs';
+await open('q=high&m=8&s=33');await ev(()=>{DW.pause(false);const m=DW.horses[0];DW.mount(m);for(let i=0;i<20;i++)DW.step(1/30);const c=DW.TR.c[2],k=Math.cos(c.yaw),q=Math.sin(c.yaw);const r=DW.ride.o.position;r.set(c.p.x+k*9,0,c.p.z-q*9);DW.ride.yaw=c.yaw;DW.ride.v=7;DW.look(c.yaw+.75,.1);DW.keys.KeyW=1;DW.keys.ShiftLeft=1;for(let i=0;i<45;i++)DW.step(1/30);DW.flReset();DW.step(.03);DW.frameUI();DW.miniMap();DW.R.shadowMap.needsUpdate=true;const g=DW.comp();g.render(.016);g.render(.016);});
+await p.screenshot({path:'/tmp/s1.png'});await ev(()=>{DW.seen.Prosper=1;DW.openMap(true);DW.mapScreen();});await p.screenshot({path:'/tmp/s2.png'});await b.close();s.close();

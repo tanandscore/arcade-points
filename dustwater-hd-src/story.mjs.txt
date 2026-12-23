@@ -1,0 +1,20 @@
+import {p,b,s,open,cap,ev} from './t.mjs';
+const from=+(process.argv[2]||0),to=+(process.argv[3]||99);await open('q=low&m=8&s='+from);const sl=ms=>new Promise(r=>setTimeout(r,ms));
+await ev(()=>{DW.pause(false);DW.god();});let last=-1,stuck=0,t0=Date.now();const shots=(process.argv[4]||'').split(',');
+for(let it=0;it<4000;it++){
+ const r=await ev(()=>{const D=DW,S=D.SY;DW.god&&D.god();if(D.say()){const c=document.querySelectorAll('#ch button');if(c.length)c[0].click();else D.use();return[S.i,'say',document.getElementById('who').textContent];}
+  if(D.lock){for(let i=0;i<20;i++)D.step(1/30);return[S.i,'lock'];}
+  const s=S.s;if(!s){for(let i=0;i<10;i++)D.step(1/30);return[S.i,'wait'];}
+  if(s.free)return[S.i,'END'];
+  const al=D.enemies.filter(e=>!e.dead);let T=D.storyTarget();if(S.i==29&&D.N.dh)T=D.N.dh.o.position;const h=D.HO();const go=(x,z)=>{const q=D.ride?D.ride.o.position:D.hero.o.position;q.set(x,D.H(x,z),z);};
+  if(al.length&&(S.t>4)){const e=al[0];if(Math.random()<.4)D.hurt(e,60,h.clone().sub(e.o.position).normalize(),false);}
+  else if(s.talk&&T){if(D.ride)D.dismount();go(T.x+Math.sin(D.N[s.talk].yaw)*1.4,T.z+Math.cos(D.N[s.talk].yaw)*1.4);D.frameUI();D.use();}
+  else if(S.i==1||S.i==28){if(!D.ride)D.mount(D.horses[0]);}
+  else if(T){const need=([29,33,44,45,51].includes(S.i)||S.i==2||S.i==15||S.i==16||S.i==24||S.i==5&&0);if(need&&!D.ride){const m=D.horses[0];m.o.position.set(h.x+1,0,h.z);D.mount(m);}if(S.i==6){D.herd.forEach((q,i)=>{if(!q.home&&S.t>3+i)q.o.position.set(327+i,0,-172);});}
+    else{const d=Math.hypot(T.x-h.x,T.z-h.z);const dist=S.i==24||S.i==51?3:S.i==29?6:S.i==44||S.i==45?18:S.i==15||S.i==16?18:1.2;if(d>dist+.6){const st=Math.min(d-dist,(S.i==2||S.i==20||S.i==29)?14:60);go(h.x+(T.x-h.x)/d*st,h.z+(T.z-h.z)/d*st);}}
+    D.frameUI();if(s.prompt&&D.act){if(D.ride)D.dismount();D.frameUI();D.use();}}
+  for(let i=0;i<14;i++)D.step(1/30);return[S.i,s.obj.slice(0,60),al.length,D.act];});
+ if(r[0]!=last){console.log(((Date.now()-t0)/1000|0)+'s step',r.join(' | '));last=r[0];stuck=0;}
+ if(shots.includes(''+r[0])&&stuck==14){await cap('/tmp/st_'+r[0]+'.jpg');}
+ if(r[1]=='END'||r[0]>to)break;if(++stuck>420){console.log('STUCK',r);break;}await sl(r[1]=='say'||r[1]=='wait'||r[1]=='lock'?60:5);}
+console.log(await ev(()=>JSON.stringify(DW.flags)));await b.close();s.close();

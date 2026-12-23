@@ -1,4 +1,4 @@
-set -e; cd /home/claude/dwtown/web; cat p_head.js p_world.js p_dust.js p_audio.js p_game.js p_main.js > main.js
+set -e; cd /home/claude/dwtown/web; cat p_head.js p_world.js p_anim.js p_dust.js p_audio.js p_game.js p_life.js p_hands.js p_scan.js p_land.js p_story.js p_story2.js p_main.js > main.js
 npx esbuild main.js --bundle --minify --format=esm --outfile=public/main.js 2>&1 | grep -iE "error|warn" -A6 || true
-cp ../gl/town.bin.gz public/town.bin; cp ../gl/town.json public/; cp ../gl/char/*.glb public/c/; cp ../gl/h/*.glb public/c/
-B=$(cat public/town.bin public/town.json public/c/*.glb | wc -c); V=$(cat public/main.js public/town.bin public/c/*.glb index.src.html | md5sum | cut -c1-8); sed "s/@B@/$B/;s/@V@/$V/g" index.src.html > public/index.html; echo bytes $B v $V
+rm -f public/town.bin* public/town.*.bin; split -b 18M -d -a 1 --additional-suffix=.bin ../gl/town.bin.gz public/town.; N=$(ls public/town.*.bin | wc -l); cp ../gl/town.json public/; cp ../gl/terr.bin ../gl/terr.json ../gl/protos.json public/; cp ../gl/protos.bin.gz public/protos.bin; cp ../gl/char/*.glb public/c/; cp ../gl/h/*.glb public/c/
+B=$(cat public/terr.* public/protos.* public/town.*.bin public/town.json public/c/*.glb public/vo.bin public/vo.json public/t/env.bin | wc -c); V=$(cat public/main.js public/town.*.bin public/c/*.glb index.src.html | md5sum | cut -c1-8); sed "s/@B@/$B/;s/@V@/$V/g;s/@N@/$N/" index.src.html > public/index.html; echo bytes $B v $V

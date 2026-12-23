@@ -1,0 +1,2 @@
+import {b,s,open,ev} from './t.mjs';
+await open('q=low&m=8&s=29');console.log(await ev(()=>{DW.pause(false);const o=[],m=DW.horses[0];DW.mount(m);for(let k=0;k<130;k++){for(let i=0;i<60;i++){DW.step(1/30);}const h=DW.N.dh,p=h.o.position,q=DW.ride.o.position;o.push([p.x|0,p.z|0,h.v.toFixed(1),h.k,h.yaw.toFixed(1)].join(' '));q.set(p.x-Math.sin(h.yaw)*7,0,p.z-Math.cos(h.yaw)*7);DW.ride.yaw=h.yaw;}return o.join('\n');}));await b.close();s.close();

@@ -1,0 +1,6 @@
+import {p,b,s,open,cap,ev} from './t.mjs';
+const steps=n=>ev(n=>{for(let i=0;i<n;i++)DW.step(1/60)},n);
+await open('q=high');await ev(()=>{DW.set(-4.0,-36.5,-1.57);DW.step(.03);DW.frameUI();DW.use()});await steps(70);await cap('/tmp/t_c0.jpg');await ev(()=>DW.use());await steps(60);await cap('/tmp/t_c1.jpg');for(let i=0;i<3;i++)await ev(()=>DW.say()&&DW.use());
+await ev(()=>DW.shot('valley'));await steps(4);await cap('/tmp/t_v.jpg');await ev(()=>DW.shot('hens'));await steps(30);await cap('/tmp/t_h.jpg');
+await open('q=high');await ev(()=>{DW.set(1.5,-3,Math.PI);DW.look(Math.PI,.03);DW.keys.KeyW=1});await steps(45);await cap('/tmp/t_w.jpg');await ev(()=>{DW.keys.KeyW=0;DW.shot('bar')});await steps(20);await cap('/tmp/t_b.jpg');
+await b.close();s.close();

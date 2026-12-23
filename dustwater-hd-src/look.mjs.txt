@@ -1,0 +1,11 @@
+import {b,s,open,cap,ev} from './t.mjs';
+const J={2:['ride',()=>{const D=DW,R=D.N.rh;D.mount(D.horses[0]);const P=D.ride.o.position;for(let k=0;k<700;k++){const r=R.o.position;P.set(r.x+Math.cos(R.yaw)*2.2-Math.sin(R.yaw)*1.2,D.H(P.x,P.z),r.z-Math.sin(R.yaw)*2.2-Math.cos(R.yaw)*1.2);D.ride.yaw=R.yaw;D.ride.v=R.v;D.ride.play('Trot',.3,1.6);D.step(1/30);}D.look(R.yaw+.5,.12);for(let k=0;k<25;k++)D.step(1/30);}],
+8:['night',()=>{const D=DW;for(let k=0;k<330;k++)D.step(1/30);D.look(-1.2,.05);D.keys.aim=1;for(let k=0;k<20;k++)D.step(1/30);}],
+9:['fire',()=>{const D=DW;D.set(338,-163,2.6);D.setTod(1,0);for(let k=0;k<90;k++)D.step(1/30);D.look(2.55,.0);for(let k=0;k<30;k++)D.step(1/30);}],
+14:['miners',()=>{const D=DW,d=D.N.foreman;D.set(d.o.position.x+Math.sin(d.yaw)*1.5,d.o.position.z+Math.cos(d.yaw)*1.5,d.yaw+3.14);D.step(.03);D.frameUI();D.use();for(let k=0;k<45;k++)D.step(1/30);}],
+16:['coach',()=>{const D=DW;D.mount(D.horses[0]);const c=D.COACH.o;for(let k=0;k<300;k++){const p=D.ride.o.position,y=D.COACH.yaw;p.set(c.position.x-Math.sin(y)*7+Math.cos(y)*4.5,0,c.position.z-Math.cos(y)*7-Math.sin(y)*4.5);p.y=D.H(p.x,p.z);D.ride.yaw=y;D.ride.v=7;D.ride.play('Gallop',.3,1);D.god();D.step(1/30);D.look(y-.35,.08);}}],
+22:['dusk',()=>{const D=DW;D.setTod(0,1);D.god();for(let k=0;k<120;k++)D.step(1/30);D.look(-1.5,.04);for(let k=0;k<30;k++)D.step(1/30);}],
+25:['crowe',()=>{const D=DW;D.setTod(0,1);for(let k=0;k<40;k++)D.step(1/30);}],
+3:['daniel',()=>{const D=DW,d=D.N.daniel;D.set(d.o.position.x+Math.sin(d.yaw)*1.5,d.o.position.z+Math.cos(d.yaw)*1.5,d.yaw+3.14);D.step(.03);D.frameUI();D.use();D.use();D.use();for(let k=0;k<45;k++)D.step(1/30);}]};
+const out=[];for(const k of process.argv.slice(2)){await open('q=high&m=8&s='+k);await ev(()=>{DW.pause(false);});if(k==25){await new Promise(r=>setTimeout(r,900));}await ev(J[k][1]);await cap(`/tmp/k_${J[k][0]}.jpg`);out.push(J[k][0]);}
+await b.close();s.close();

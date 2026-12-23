@@ -1,0 +1,4 @@
+import {p,b,s} from './t.mjs';
+await p.goto('http://localhost:8125/?still=1&q=high&shot=street');const t0=Date.now();
+for(let i=0;i<28;i++){await new Promise(r=>setTimeout(r,5000));const m=await Promise.race([p.evaluate(()=>[document.getElementById('msg').textContent,window.DW&&DW.ready]),new Promise(r=>setTimeout(()=>r('busy'),3000))]);console.log((Date.now()-t0)/1000|0,m);if(m[1]===true||/not start/.test(m[0]))break;}
+await b.close();s.close();

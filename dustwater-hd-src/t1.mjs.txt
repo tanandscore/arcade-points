@@ -1,0 +1,9 @@
+import {p,b,s,open,cap,ev} from './t.mjs';
+await open('q=high');
+const steps=n=>ev(n=>{for(let i=0;i<n;i++)DW.step(.033)},n);
+await steps(5); console.log('act',await ev(()=>{DW.set(1.2,-9.0,1.6);DW.step(.03);DW.frameUI();return DW.act}));
+await ev(()=>{DW.advance(2);DW.use();DW.look(Math.PI-.9,.05)});console.log('ride',await ev(()=>!!DW.ride),await ev(()=>DW.mission));await steps(40);await cap('/tmp/t_ride0.jpg');
+await ev(()=>{DW.look(Math.PI,.08);DW.keys.KeyW=1;DW.keys.ShiftLeft=1});await steps(70);console.log(await ev(()=>[DW.HO().x,DW.HO().z,DW.ride.v].map(v=>v.toFixed(1)).join()));await ev(()=>DW.look(Math.PI+.7,.05));for(let i=0;i<12;i++)await ev(()=>{DW.step(.033)});await ev(()=>{DW.look(Math.PI+1.2,.05);});await steps(6);await cap('/tmp/t_ride1.jpg');
+await ev(()=>{DW.keys.KeyW=0;DW.keys.ShiftLeft=0});await steps(80);await ev(()=>{DW.dismount();DW.set(1.5,-38,Math.PI);DW.keys.aim=1});await steps(25);await cap('/tmp/t_aim0.jpg');await ev(()=>{DW.set(0,-38,Math.PI);DW.keys.aim=1});await steps(12);
+await ev(()=>{const h=DW.hero.o.position;DW.C.position.set(h.x+1.7,1.6,h.z-1.6);DW.C.lookAt(h.x,1.35,h.z)});await cap('/tmp/t_aim1.jpg');
+await b.close();s.close();

@@ -1,0 +1,4 @@
+import {b,s,open,cap,ev} from './t.mjs';
+await open('q=high');for(const n of ['saloon','bar','cards','camp','road','church','barn']){await ev(n=>{DW.shot(n);for(let i=0;i<30;i++)DW.step(1/30)},n);await cap('/tmp/w_'+n+'.jpg');}
+await ev(()=>{DW.pause(false);DW.set(-4,-36.5,-1.57);DW.step(.03);DW.frameUI();DW.use();for(let i=0;i<70;i++)DW.step(1/60);});await cap('/tmp/d_s0.jpg');
+await b.close();s.close();

@@ -1,0 +1,4 @@
+import {b,s,open,ev} from './t.mjs';
+await open('q=low&m=8&s=3');await ev(()=>{DW.pause(false);});
+console.log(await ev(()=>{const d=DW.N.daniel,T=DW.storyTarget(),h=DW.hero.o.position;h.set(T.x+Math.sin(d.yaw)*1.4,DW.H(T.x,T.z),T.z+Math.cos(d.yaw)*1.4);DW.step(.03);DW.frameUI();return JSON.stringify([d.gone,d.ally,!!d.mount,d.dead,d.o.position,h,DW.act,DW.N.ruth.o.position,DW.N.ruth.gone,!!DW.N.ruth.mount,DW.horses.map(q=>q.o.position.distanceTo(h).toFixed(1))])}));
+await b.close();s.close();

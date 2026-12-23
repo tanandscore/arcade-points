@@ -1,0 +1,10 @@
+import {b,s,open,ev} from './t.mjs';
+await open('q=low&m=8&s=54');console.log(JSON.stringify(await ev(()=>{DW.pause(false);const o={};const t0=performance.now();
+// walk a body at every building from eight sides and see that it never gets inside
+let bad=[],n=0,all=0;for(const q of DW.PI){if(/fence|bridge|pier|gate|hay|tentp|well|wagon/.test(q.n))continue;const bb=DW.PG[q.n].bb;const c=q.c;for(let k=0;k<8;k++){const a=k*Math.PI/4+.2,R=DW.PG[q.n].r+3;const p={x:c.x+Math.sin(a)*R,y:0,z:c.z+Math.cos(a)*R};for(let i=0;i<R*14;i++){const dx=c.x-p.x,dz=c.z-p.z,L=Math.hypot(dx,dz);if(L<.6)break;p.x+=dx/L*.07;p.z+=dz/L*.07;p.y=DW.floor(p.x,p.z);DW.push(p,.3);}all++;const L=Math.hypot(c.x-p.x,c.z-p.z);if(L<1.2){n++;bad.push(q.n);}}}
+o.walkedInside=n+' of '+all;const C={};bad.forEach(k=>C[k]=(C[k]||0)+1);o.bad=C;
+// rocks
+let rb=0,ra=0;for(const T of DW.rk){const[x,z,R]=T;if(R<1.4)continue;for(let k=0;k<4;k++){const a=k*1.57,p={x:x+Math.sin(a)*(R+3),y:0,z:z+Math.cos(a)*(R+3)};for(let i=0;i<200;i++){const dx=x-p.x,dz=z-p.z,L=Math.hypot(dx,dz);if(L<.4)break;p.x+=dx/L*.07;p.z+=dz/L*.07;p.y=DW.floor(p.x,p.z);DW.push(p,.3);}ra++;if(Math.hypot(x-p.x,z-p.z)<.5)rb++;}}o.rocks=rb+' of '+ra;o.ms=(performance.now()-t0)|0;
+// bullets
+let bl=0,bn=0;for(const q of DW.PI){if(!/^[fh]\d/.test(q.n))continue;const a=new DW.V3(q.c.x-14,DW.H(q.c.x,q.c.z)+1.4,q.c.z),b=new DW.V3(q.c.x+14,DW.H(q.c.x,q.c.z)+1.4,q.c.z);bn++;if(DW.blocked(a,b)<1)bl++;}o.bulletsStopped=bl+' of '+bn;return o;})));
+await b.close();s.close();

@@ -1,0 +1,12 @@
+import {p,b,s,open,ev} from './t.mjs'; import fs from 'fs';
+await open('q=high');await p.setViewportSize({width:640,height:640});await ev(()=>{DW.R.setPixelRatio(1);DW.R.setSize(640,640);DW.comp().setSize(640,640);DW.C.aspect=1});
+const grab=async(f,fn,a)=>{await ev(fn,a);const d=await ev(()=>{DW.R.shadowMap.needsUpdate=true;DW.comp().render(.016);DW.comp().render(.016);return DW.R.domElement.toDataURL('image/jpeg',.92)});fs.writeFileSync(f,Buffer.from(d.split(',')[1],'base64'))};
+const steps=n=>ev(n=>{for(let i=0;i<n;i++)DW.step(1/60)},n);
+await ev(()=>{DW.set(.8,-1.5,Math.PI-.9);DW.keys.aim=1});await steps(50);
+const cam=c=>{const h=DW.HO(),y=c.y;DW.C.fov=c.f;DW.C.updateProjectionMatrix();DW.C.position.set(h.x+Math.sin(y)*c.d,h.y+c.h,h.z+Math.cos(y)*c.d);DW.C.lookAt(h.x,h.y+c.t,h.z)};
+await grab('/tmp/f0.jpg',cam,{y:Math.PI-.9-.5,d:2.2,h:1.5,t:1.25,f:40});
+await ev(()=>{DW.keys.aim=0});await steps(60);
+const face=()=>{const h=DW.hero.b.head.getWorldPosition(DW.C.position.clone());const y=DW.hero.yaw;DW.C.fov=22;DW.C.updateProjectionMatrix();DW.C.position.set(h.x+Math.sin(y+.45)*1.15,h.y+.05,h.z+Math.cos(y+.45)*1.15);DW.C.lookAt(h.x,h.y+.06,h.z)};
+await grab('/tmp/f1.jpg',face);
+for(const[i,j,l,bl]of[[2,.2,.5,.08],[3,.2,-.5,.08],[4,-.2,.5,.08]]){await ev(([j,l,bl])=>{DW.setFace(j,l);DW.hero.talk=0;DW.hero.jw=1;DW.hero.bl=bl+.001;const r=DW.hero;DW.step(.0005);DW.hero.jw=1;DW.step(.0005)},[j,l,bl]);await grab(`/tmp/f${i}.jpg`,face);}
+await b.close();s.close();

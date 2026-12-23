@@ -1,0 +1,6 @@
+import {b,s,open,cap,ev} from './t.mjs';
+const steps=n=>ev(n=>{for(let i=0;i<n;i++)DW.step(1/60)},n);
+await open('q=medium');await ev(()=>DW.shot('horses'));
+if(0)console.log(await ev(()=>JSON.stringify(DW.horses.map(h=>[h.cur,h.o.position.toArray().map(v=>+v.toFixed(1)),Object.keys(h.a)]))));
+for(let i=0;i<6;i++){await ev(i=>{for(const h of DW.horses){h.gk=h.gw=[0,.2,.3,.4,.5,.6][i];h.gt=99;}} ,i);await steps(8);await ev(()=>{const h=DW.horses[1],p=h.o.position,y=h.yaw;const C=DW.C;C.fov=40;C.position.set(p.x+Math.cos(y)*5,p.y+1.6,p.z-Math.sin(y)*5);C.lookAt(p.x,p.y+.9,p.z);C.updateProjectionMatrix();});await cap('/tmp/g_'+i+'.jpg');}
+console.log(await ev(()=>DW.horses[1].nk.map(b=>b.name).join()));await b.close();s.close();

@@ -1,0 +1,14 @@
+import {p,b,s,open,cap,ev} from './t.mjs';
+const steps=n=>ev(n=>{for(let i=0;i<n;i++)DW.step(1/60)},n);const K=k=>ev(k=>{for(const q in DW.keys)DW.keys[q]=0;for(const q of k)DW.keys[q]=1},k);const pos=()=>ev(()=>{const h=DW.HO();return[h.x,h.y,h.z].map(v=>v.toFixed(2)).join(' ')});
+await open('q=high');
+// story talk, from the start
+await ev(()=>{DW.set(-4.0,-36.5,-1.57);DW.step(.03);DW.frameUI()});console.log(await ev(()=>DW.act));await ev(()=>DW.use());await steps(50);await cap('/tmp/t_talk.jpg');for(let i=0;i<4;i++)await ev(()=>DW.say()&&DW.use());console.log('mission',await ev(()=>DW.mission));
+await ev(()=>{DW.set(3.9,-7.9,1.57);DW.step(.03);DW.frameUI()});console.log(await ev(()=>DW.act));await ev(()=>DW.use());for(let i=0;i<4;i++)await ev(()=>DW.say()&&DW.use());console.log('mission',await ev(()=>DW.mission));
+// walk into the saloon
+await ev(()=>{DW.set(3.2,-7,1.57);DW.look(1.57,.05)});await K(['KeyW']);await steps(110);console.log('at door',await pos());await cap('/tmp/t_in0.jpg');await steps(150);console.log('inside',await pos());await K([]);await steps(40);await cap('/tmp/t_in1.jpg');
+await ev(()=>{DW.set(12.4,-8.95,Math.PI);DW.step(.03);DW.frameUI()});console.log(await ev(()=>DW.act));await K(['KeyD']);await steps(400);console.log('pushed along wall',await pos());await K(['KeyS']);await steps(500);console.log(await pos());await K([]);
+// ride out to the camp
+await ev(()=>{DW.set(1.2,-9.2,1.57);DW.step(.03);DW.frameUI()});console.log(await ev(()=>DW.act));await ev(()=>DW.use());console.log('mission',await ev(()=>DW.mission));
+const go=async(x,z,n)=>{for(let i=0;i<n;i++){const d=await ev(([x,z])=>{const h=DW.HO();const a=Math.atan2(x-h.x,z-h.z);DW.look(a,.06);DW.keys.KeyW=1;DW.keys.ShiftLeft=1;for(let i=0;i<20;i++)DW.step(1/60);return Math.hypot(x-h.x,z-h.z)},[x,z]);if(d<6)return i;}return -1};
+console.log('ride legs',await go(-.5,-30,40),await go(-1,-62,40),await go(7,-72,40),await go(7,-92,40),await go(-20,-97,60),await go(-60,-126,60));await cap('/tmp/t_ride.jpg');console.log('mission',await ev(()=>DW.mission),await pos());
+await b.close();s.close();

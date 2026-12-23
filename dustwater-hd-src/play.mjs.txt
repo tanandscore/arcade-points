@@ -1,0 +1,11 @@
+import {chromium} from 'playwright-core'; import http from 'http'; import fs from 'fs';
+const T={html:'text/html',js:'text/javascript',json:'application/json',webp:'image/webp'};const s=http.createServer((q,r)=>{const f='public'+(q.url.split('?')[0]=='/'?'/index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){console.log('404',q.url);r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[f.split('.').pop()]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(8124);
+const b=await chromium.launch({executablePath:fs.existsSync('/opt/pw-browsers/chromium/chrome-linux/chrome')?'/opt/pw-browsers/chromium/chrome-linux/chrome':'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox']});
+const p=await b.newPage({viewport:{width:1120,height:630}});p.on('pageerror',e=>console.log('PE',e.message));await p.goto('http://localhost:8124/?still=1');await p.waitForFunction('window.DW&&DW.ready',null,{timeout:240000});await p.waitForTimeout(1200);await p.screenshot({path:'/tmp/g0.jpg',type:'jpeg',quality:85});
+await p.click('#go');
+const run=(k,n)=>p.evaluate(([k,n])=>{for(const q in DW.keys)DW.keys[q]=0;for(const q of k)DW.keys[q]=1;for(let i=0;i<n;i++)DW.step(.033);const h=DW.hero.o.position,c=DW.C.position;return [h.x,h.y,h.z,c.x,c.y,c.z].map(v=>+v.toFixed(2)).join(' ')},[k,n]);
+const cap=async f=>{const d=await p.evaluate(()=>{const c=DW.comp();DW.R.shadowMap.needsUpdate=true;c.render(.016);c.render(.016);const g=DW.R.info;return DW.R.domElement.toDataURL('image/jpeg',.9)});fs.writeFileSync(f,Buffer.from(d.split(',')[1],'base64'))};
+console.log('start',await run([],2));console.log('W 3s',await run(['KeyW'],90));console.log('run',await run(['KeyW','ShiftLeft'],60));await cap('/tmp/g1.jpg');
+console.log('D to boardwalk',await run(['KeyD'],150));console.log('D into wall',await run(['KeyD'],150));await cap('/tmp/g2.jpg');console.log('A back',await run(['KeyA'],100));console.log('S',await run(['KeyS'],60));
+console.log('W far',await run(['KeyW','ShiftLeft'],900));await cap('/tmp/g3.jpg');
+await p.evaluate(()=>DW.pause(true));await p.waitForTimeout(200);console.log('btn',await p.textContent('#go'),await p.isVisible('#menu'));await p.click('#go');console.log('hidden',!(await p.isVisible('#menu')));await b.close();s.close();
