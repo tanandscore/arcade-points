@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import StoreHome from "@/components/store/StoreHome";
 import { getGames, getComingSoon, getPassPlans } from "@/lib/games";
-import { getTournaments } from "@/lib/tournaments";
+import { getTournaments, pickTournament } from "@/lib/tournaments";
 import { getContinuePlaying, formatRelativeTime } from "@/lib/discovery";
 import { currentStreakDays } from "@/lib/achievements";
 import { getDailyChallengeStatus } from "@/lib/challenges";
@@ -40,8 +40,7 @@ export default async function DashboardPage() {
     ? { at: siteSettings.launch_countdown_at, label: siteSettings.launch_countdown_label }
     : null;
 
-  const liveSlugs = new Set(games.map((g) => g.slug));
-  const tournament = tournaments.find((t) => t.status === "active" && (t.game_slugs || []).some((s) => liveSlugs.has(s))) || null;
+  const tournament = pickTournament(tournaments);
 
   const bySlug = Object.fromEntries(games.map((g) => [g.slug, g]));
   const seen = new Set();
@@ -74,7 +73,6 @@ export default async function DashboardPage() {
         tournament={tournament}
         plans={plans}
         board={board}
-        home="/dashboard"
       />
     </div>
   );

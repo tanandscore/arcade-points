@@ -1,19 +1,17 @@
-import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getGames, getPopularGames } from "@/lib/games";
-import { getLeaderboardRows, getUserOverallRank, getUserGameRank, LEADERBOARD_DISPLAY_LIMIT } from "@/lib/leaderboard";
+import { getLeaderboardRows, getUserOverallRank, getUserGameRank, LEADERBOARD_DISPLAY_LIMIT as LIMIT } from "@/lib/leaderboard";
 import { getViewer } from "@/lib/viewer";
 import { TIERS as PASS_TIERS } from "@/lib/catalog";
 import Navbar from "@/components/Navbar";
-import PageHeader from "@/components/store/PageHeader";
+import SafeImg from "@/components/store/SafeImg";
+import { POSTERS } from "@/lib/banners";
 import CommunityTabs from "@/components/store/CommunityTabs";
 import BoardPicker from "@/components/store/BoardPicker";
-import RankMark from "@/components/store/RankMark";
 import CountryTag from "@/components/CountryTag";
 import PremiumBadge from "@/components/PremiumBadge";
 import ShareRankButton from "@/components/ShareRankButton";
-import MostPlayedLive from "@/components/MostPlayedLive";
-import { extraBoardByKey, extraBoardsOf } from "@/lib/boards";
+import { NO_BOARD, extraBoardByKey, extraBoardsOf } from "@/lib/boards";
 
 // Always built fresh for every visit — never a saved copy — so scores
 // and "Most played" are current the moment the page opens.
@@ -22,17 +20,9 @@ export const revalidate = 0;
 
 export const metadata = {
   title: "Leaderboard",
+  description: "Who is on top at Tap & Score: the overall ranking and the best scores in every game.",
   alternates: { canonical: "/leaderboard" },
 };
-
-// Three stretches of the table, so a long list reads in chunks. Deliberately capped at LEADERBOARD_DISPLAY_LIMIT, not "everyone
-// else" — at real scale that used to mean rendering the entire user base in one response. Your own rank is still shown
-// accurately in the box above the table through a dedicated lookup, even when you are outside this displayed range.
-const RANGES = [
-  { key: "top10", label: "Top 10", start: 0, end: 10, accent: "#ffb703" },
-  { key: "next40", label: "11th – 50th", start: 10, end: 50, accent: "#3ee6e0" },
-  { key: "rest", label: `51st – ${LEADERBOARD_DISPLAY_LIMIT}th`, start: 50, end: LEADERBOARD_DISPLAY_LIMIT, accent: "#8d9bb8" },
-];
 
 // the boards one game has: its own, plus any extra boards inside it (Midnight Burn: Mumbai Drift and Tokyo Drift)
 function boardsOf(g) {
@@ -45,21 +35,20 @@ export default async function LeaderboardPage({ searchParams }) {
   const activeGame = gameParam || "overall";
 
   const v = await getViewer();
-  if (!v.user) redirect(`/login?next=${encodeURIComponent(activeGame === "overall" ? "/leaderboard" : `/leaderboard?game=${activeGame}`)}`);
-  const { user } = v;
+  const { user } = v; // anyone may look; only "your place" needs an account
 
   const [games, rows, popularGames, myRankResult] = await Promise.all([
     getGames(),
     getLeaderboardRows(activeGame),
-    getPopularGames(10),
-    activeGame === "overall" ? getUserOverallRank(user.id) : getUserGameRank(user.id, activeGame),
+    getPopularGames(5),
+    !user ? null : activeGame === "overall" ? getUserOverallRank(user.id) : getUserGameRank(user.id, activeGame),
   ]);
 
   // "Overall" first, then the games grouped by pass in the same order as the store (Free, Power Pass, Legend Pass)
   const groups = [
-    { label: null, items: [{ key: "overall", label: "Overall" }] },
+    { label: null, items: [{ key: "overall", label: "All games" }] },
     ...["free", "power", "legend"]
-      .map((k) => ({ label: PASS_TIERS[k].name, color: PASS_TIERS[k].color, items: games.filter((g) => g.tier === k).flatMap(boardsOf) }))
+      .map((k) => ({ label: PASS_TIERS[k].name, color: PASS_TIERS[k].color, items: games.filter((g) => g.tier === k && !NO_BOARD.has(g.slug)).flatMap(boardsOf) }))
       .filter((g) => g.items.length > 0),
   ];
 
@@ -67,88 +56,106 @@ export default async function LeaderboardPage({ searchParams }) {
   const activeExtra = extraBoardByKey(activeGame);
   const extraParent = activeExtra && games.find((g) => g.slug === activeExtra.base);
   const baseExtras = activeGameDef ? extraBoardsOf(activeGameDef.slug) : [];
-  const title = activeGame === "overall" ? "Overall" : activeExtra ? `${extraParent?.name || activeExtra.base} · ${activeExtra.name}` : baseExtras.length ? `${activeGameDef.name} · ${baseExtras[0].baseName}` : activeGameDef?.name || activeGame;
+  const title = activeGame === "overall" ? "All games" : activeExtra ? `${extraParent?.name || activeExtra.base} · ${activeExtra.name}` : baseExtras.length ? `${activeGameDef.name} · ${baseExtras[0].baseName}` : activeGameDef?.name || activeGame;
   const playSlug = activeGameDef?.slug || extraParent?.slug || null;
   // A dedicated rank lookup, not a search through the displayed rows — this is what keeps "your rank" accurate even when you're
   // outside the top 100 shown below.
   const myRank = myRankResult?.rank || null;
   const myTotal = myRankResult ? (myRankResult.total ?? myRankResult.score) : null;
 
+  const here = activeGame === "overall" ? "/leaderboard" : `/leaderboard?game=${activeGame}`;
+  const top = rows.slice(0, 3), rest = rows.slice(3, LIMIT);
+
   return (
     <div className="min-h-screen bg-bgDeep text-textLight">
       <Navbar username={v.username} points={v.points} isAdmin={v.isAdmin} />
-      <main className="st-container pb-16">
-        <PageHeader art="starbreak"
-          title="Leaderboard"
-          sub={activeGame === "overall" ? "Total points across every game." : `Best scores in ${title}.`}
-        />
-        <CommunityTabs active="leaderboard" />
+      <main className="st-container pt-9 sm:pt-12 pb-20">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+          <div>
+            <h1 className="st-h1" style={{ fontSize: "clamp(2.1rem, 4.4vw, 3.4rem)" }}>Leaderboard</h1>
+            <p className="st-muted mt-3 text-[17px]">{activeGame === "overall" ? "Your best score in every game, added together." : `The best score each player has made in ${title}.`}</p>
+          </div>
+          <CommunityTabs active="leaderboard" />
+        </div>
 
-        <div className="mt-6 lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-12">
-          <BoardPicker groups={groups} active={activeGame} activeLabel={title} hrefFor={(k) => `/leaderboard?game=${k}`} />
+        <div className="mt-8 grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1fr)_320px] items-start">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <BoardPicker groups={groups} active={activeGame} />
+              {playSlug && <Link href={`/games/${playSlug}`} className="st-btn st-btn-ghost">Play this game</Link>}
+            </div>
 
-          <div className="mt-6 min-w-0 lg:mt-0">
-            <div className="st-band flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-              {myRank ? (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-[14px] px-5 py-4" style={{ background: "rgba(62, 230, 224, 0.1)" }}>
+              {!user ? (
                 <>
-                  <p className="text-[15px]">
-                    <span className="st-muted">Your rank on {title}</span>
-                    <span className="st-h3 ml-3 text-[1.25rem]">#{myRank.toLocaleString()}</span>
-                    <span className="st-muted ml-3 tabular-nums">{Number(myTotal).toLocaleString()} points</span>
-                  </p>
+                  <p className="text-[16px] text-white">Want your name here? A free account saves your scores.</p>
+                  <span className="flex gap-3"><Link href={`/signup?next=${encodeURIComponent(here)}`} className="st-btn st-btn-primary st-btn-sm">Create an account</Link><Link href={`/login?next=${encodeURIComponent(here)}`} className="st-btn st-btn-ghost st-btn-sm">Log in</Link></span>
+                </>
+              ) : myRank ? (
+                <>
+                  <p className="text-[17px] text-white">You are <b className="st-num text-[1.35rem] mx-1" style={{ color: "#3ee6e0" }}>number {myRank.toLocaleString()}</b> with <span className="tabular-nums font-semibold">{Number(myTotal).toLocaleString()}</span></p>
                   <ShareRankButton rank={myRank} total={myTotal} boardName={title} />
                 </>
               ) : (
-                <p className="st-muted text-[15px]">You haven&apos;t played this board yet. Your score will appear here after your first run.</p>
+                <p className="text-[16px] text-white">You have no score here yet. Finish one round and you are on the board.</p>
               )}
             </div>
 
             {rows.length === 0 ? (
-              <div className="st-band mt-6 px-6 py-10 text-center">
-                <p className="st-muted">No scores on this board yet. Be the first.</p>
-                {playSlug && <Link href={`/games/${playSlug}`} className="st-btn st-btn-primary st-btn-sm mt-4">Play {activeGameDef?.name || extraParent?.name}</Link>}
+              <div className="py-20 text-center">
+                <p className="st-h2">Nobody has scored here yet</p>
+                <p className="st-muted mt-2 text-[16px]">The first score takes number one.</p>
               </div>
             ) : (
-              RANGES.map((range) => {
-                const rangeRows = rows.slice(range.start, range.end);
-                if (rangeRows.length === 0) return null;
-                return (
-                  <section key={range.key} className="mt-8" aria-label={range.label}>
-                    <h2 className="st-h3 mb-3 flex items-center gap-2" style={{ color: range.accent }}>{range.label}</h2>
-                    <ol className="st-panel divide-y divide-white/10 overflow-hidden">
-                      {rangeRows.map((row, i) => {
-                        const rank = range.start + i + 1;
-                        const isMe = row.username === v.username;
-                        const canLink = row.username && row.username !== "player";
-                        return (
-                          <li key={row.userId} className={`flex items-center gap-3 px-4 py-3 text-[15px] ${isMe ? "bg-[rgba(62,230,224,0.09)]" : ""}`}>
-                            <RankMark rank={rank} />
-                            <span className="flex min-w-0 flex-1 items-center">
-                              <CountryTag code={row.country} />
-                              {row.isPremium && <PremiumBadge />}
-                              {canLink ? (
-                                <Link href={`/players/${encodeURIComponent(row.username)}`} className="truncate font-semibold text-[#f4f7fd] hover:underline">{row.username}</Link>
-                              ) : (
-                                <span className="truncate font-semibold text-[#f4f7fd]">{row.username}</span>
-                              )}
-                              {isMe && <span className="st-chip ml-2 !h-5 !px-2 !text-[11px]">You</span>}
-                            </span>
-                            <span className="font-semibold tabular-nums" style={{ color: rank <= 3 ? "#ffb703" : "#f4f7fd" }}>{row.total.toLocaleString()}</span>
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  </section>
-                );
-              })
+              <>
+                <ol className="st-podium" aria-label="Top three">
+                  {top.map((r, i) => (
+                    <li key={r.userId} data-place={i + 1}>
+                      <span className="st-num st-podium-n">{i + 1}</span>
+                      <span className="flex items-center justify-center max-w-full"><CountryTag code={r.country} /><Name row={r} me={v.username} className="truncate text-[17px] sm:text-[19px] font-bold" /></span>
+                      <span className="tabular-nums text-[15px] st-muted">{r.total.toLocaleString()}</span>
+                    </li>
+                  ))}
+                </ol>
+                {rest.length > 0 && (
+                  <ol className="mt-4" start={4}>
+                    {rest.map((r, i) => (
+                      <li key={r.userId} className="flex items-center gap-4 px-4 py-3 text-[16px] rounded-[10px]" style={r.username === v.username ? { background: "rgba(62, 230, 224, 0.1)" } : i % 2 ? undefined : { background: "#0f1828" }}>
+                        <span className="w-8 text-right tabular-nums st-muted">{i + 4}</span>
+                        <span className="flex min-w-0 flex-1 items-center"><CountryTag code={r.country} />{r.isPremium && <PremiumBadge />}<Name row={r} me={v.username} className="truncate font-semibold" /></span>
+                        <span className="tabular-nums font-semibold text-white">{r.total.toLocaleString()}</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </>
             )}
-
-            <MostPlayedLive
-              initial={popularGames.map((g) => ({ slug: g.slug, name: g.name, icon: g.icon, plays: g.plays, players: g.playerCount }))}
-            />
           </div>
+
+          {popularGames.length > 0 && (
+            <aside aria-labelledby="pop-h">
+              <h2 id="pop-h" className="st-h2">Most played</h2>
+              <ul className="mt-4 space-y-1">
+                {popularGames.map((g) => (
+                  <li key={g.slug}>
+                    <Link prefetch={false} href={`/games/${g.slug}`} className="flex items-center gap-4 rounded-[10px] p-2 -mx-2 hover:bg-white/5">
+                      <span className="relative block w-[52px] h-[68px] shrink-0 overflow-hidden rounded-md bg-[#1a2540]"><SafeImg src={POSTERS.has(g.slug) ? `/posters/${g.slug}.webp` : g.capsule} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" fallback={null} /></span>
+                      <span className="min-w-0"><b className="block truncate text-[16px] text-white">{g.name}</b><span className="st-muted text-[14px]">{Number(g.plays).toLocaleString()} {g.plays === 1 ? "play" : "plays"}</span></span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )}
         </div>
       </main>
     </div>
   );
+}
+
+function Name({ row, me, className }) {
+  const you = me && row.username === me ? " (you)" : "";
+  return row.username && row.username !== "player"
+    ? <Link prefetch={false} href={`/players/${encodeURIComponent(row.username)}`} className={`${className} text-white hover:underline underline-offset-4`}>{row.username}{you}</Link>
+    : <span className={`${className} text-white`}>{row.username}</span>;
 }

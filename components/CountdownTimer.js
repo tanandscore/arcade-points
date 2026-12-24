@@ -47,7 +47,7 @@ export default function CountdownTimer({ targetIso, onComplete, size = "md", ali
         ["sec", remaining.secs],
       ].map(([label, val]) => (
         <div key={label} className="min-w-[2.4rem] text-center">
-          <div className={`${numClass} font-extrabold leading-none tabular-nums text-accentCyan`} style={{ fontFamily: "'Bricolage Grotesque','Space Grotesk',sans-serif" }}>{String(val).padStart(2, "0")}</div>
+          <div className={`${numClass} font-extrabold leading-none tabular-nums text-white st-num`} suppressHydrationWarning>{String(val).padStart(2, "0")}</div>
           <div className="mt-1.5 text-[12px] text-[#8d9bb8]">{label}</div>
         </div>
       ))}

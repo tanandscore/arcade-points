@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
-import PageHeader from "@/components/store/PageHeader";
+import { bestFirst } from "@/lib/banners";
 import GameCard from "@/components/store/GameCard";
 import Shelf from "@/components/store/Shelf";
 import FavShelf from "@/components/store/FavShelf";
@@ -35,8 +35,8 @@ export default async function LibraryPage() {
   const lastPlayed = {};
   for (const r of played) if (!lastPlayed[r.game]) lastPlayed[r.game] = r.played_at;
 
-  const playable = games.filter(mine).sort((a, b) => (lastPlayed[b.slug] || "").localeCompare(lastPlayed[a.slug] || "") || a.order - b.order);
-  const locked = games.filter((g) => !mine(g));
+  const playable = games.filter(mine).sort((a, b) => (lastPlayed[b.slug] || "").localeCompare(lastPlayed[a.slug] || "") || bestFirst(a, b));
+  const locked = games.filter((g) => !mine(g)).sort(bestFirst);
   const startedCount = games.filter((g) => lastPlayed[g.slug] || v.bestByGame[g.slug]).length;
   const clearedTotal = Object.values(summaries).reduce((n, s) => n + s.done, 0);
   const starsTotal = Object.values(summaries).reduce((n, s) => n + s.stars, 0);
@@ -54,35 +54,34 @@ export default async function LibraryPage() {
   const stats = [
     [v.points.toLocaleString(), "points"],
     [`${startedCount} of ${games.length}`, "games played"],
-    [clearedTotal, "levels cleared"],
-    [starsTotal, "stars"],
+    ...(clearedTotal ? [[clearedTotal, "levels cleared"]] : []),
+    ...(starsTotal ? [[starsTotal, "stars"]] : []),
   ];
   const lite = [...games, ...soon].map((g) => ({ slug: g.slug, name: g.name, icon: g.icon, genre: g.genre, style: g.style, tier: g.tier, tierName: g.tierName, status: g.status, isNew: g.isNew, accentColor: g.accentColor, tagline: g.tagline, capsule: g.capsule, free: g.free, underMaintenance: g.underMaintenance }));
 
   return (
     <div className="min-h-screen bg-bgDeep text-textLight">
       <Navbar username={v.username} points={v.points} isAdmin={v.isAdmin} />
-      <main className="st-container pb-16">
-        <PageHeader art="crew" title="Your library" sub={<>{playable.length} {playable.length === 1 ? "game" : "games"} ready to play{v.isAdmin ? " (admin: everything is unlocked)" : ""}.</>} />
-
-        <ul className="st-band mt-6 grid grid-cols-2 md:grid-cols-4 gap-4 px-5 py-5" aria-label="Your numbers">
+      <main className="st-container pt-9 sm:pt-12 pb-20">
+        <h1 className="st-h1" style={{ fontSize: "clamp(2.1rem, 4.4vw, 3.4rem)" }}>Library</h1>
+        <ul className="mt-6 flex flex-wrap gap-x-12 gap-y-5" aria-label="Your numbers">
           {stats.map(([n, l]) => (
             <li key={l}>
-              <p className="st-num text-[1.6rem] leading-none text-accentCyan">{n}</p>
-              <p className="st-muted text-[13px] mt-2">{l}</p>
+              <p className="st-num text-[1.7rem] leading-none text-white">{n}</p>
+              <p className="st-muted text-[14.5px] mt-1.5">{l}</p>
             </li>
           ))}
         </ul>
 
         <div className="mt-12 space-y-12">
-          <Shelf id="games" title="Your games" cols={4}>
+          <Shelf id="games" title="Ready to play" cols={4}>
             {playable.map((g) => <GameCard key={g.slug} game={g} showTier={g.tier !== "free"} progress={progressFor(g)} note={noteFor(g)} href={`/games/${g.slug}?play=1`} />)}
           </Shelf>
 
           <FavShelf games={lite} />
 
           {locked.length > 0 && (
-            <Shelf id="locked" title="Unlock more" note="These need a pass. One pass opens every game in its tier." href="/pricing" hrefLabel="Compare passes" cols={4}>
+            <Shelf id="locked" title="More with a pass" note="One pass opens every game in it." href="/pricing" hrefLabel="See the passes" cols={4}>
               {locked.map((g) => <GameCard key={g.slug} game={g} />)}
             </Shelf>
           )}

@@ -2,9 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import TierBadge from "./TierBadge";
 import Pic from "./Pic";
-import { PlayIcon, LockIcon } from "./Icons";
+import { PlayIcon } from "./Icons";
 
 const SLIDE_MS = 8000;
 
@@ -76,13 +75,14 @@ export default function HeroBanner({ slides }) {
                 <div className="max-w-[720px]" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
                   <h2 className="st-h1 st-hero-name">{s.name}</h2>
                   <p className="mt-4 sm:mt-5 text-[16px] sm:text-[19px] leading-[1.5] text-[#e6ecf8] max-w-[44ch]">{s.tagline}</p>
-                  <div className="mt-6 sm:mt-7 flex flex-wrap items-center gap-3">
-                    <Link prefetch={false} href={s.cta.href} className="st-btn st-btn-primary sm:!h-[54px] sm:!px-8 sm:!text-[17px]" tabIndex={on ? 0 : -1}>
-                      {s.cta.locked ? <LockIcon size={18} /> : <PlayIcon size={18} />} {s.cta.label}
+                  <div className="mt-6 sm:mt-7 flex flex-wrap items-center gap-x-6 gap-y-3.5">
+                    <Link prefetch={false} href={s.cta.href} className="st-btn st-btn-primary !h-[54px] !px-8 !text-[17px]" tabIndex={on ? 0 : -1}>
+                      {s.cta.locked ? null : <PlayIcon size={18} />} {s.cta.label}
                     </Link>
-                    <Link prefetch={false} href={s.details} className="st-btn st-btn-ghost sm:!h-[54px] sm:!px-7 sm:!text-[17px]" tabIndex={on ? 0 : -1}>More about it</Link>
-                    <span className="flex items-center gap-2 sm:ml-2"><TierBadge tier={s.tier} />{s.isNew && <span className="st-flag">New</span>}</span>
+                    <Link prefetch={false} href={s.details} className="st-textlink" tabIndex={on ? 0 : -1}>About the game</Link>
                   </div>
+                  <p className="mt-4 text-[15px] font-semibold" style={{ color: s.color }}>{s.how}</p>
+                
                 </div>
               </div>
             </div>
@@ -98,7 +98,7 @@ export default function HeroBanner({ slides }) {
                 <li key={s.slug}>
                   <button type="button" className="st-thumb" onClick={() => go(k)} aria-current={k === i} aria-label={`Show ${s.name}`}>
                     <span>{k === i && (reduced ? <i /> : <i key={i} className="st-fill" style={{ "--dur": `${SLIDE_MS}ms`, animationPlayState: paused ? "paused" : "running" }} onAnimationEnd={() => setDue(true)} />)}</span>
-                    <span className="block truncate">{s.name}<small className="truncate">{s.genre}</small></span>
+                    <span className="block truncate">{s.name}</span>
                   </button>
                 </li>
               ))}

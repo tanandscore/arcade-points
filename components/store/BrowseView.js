@@ -1,120 +1,80 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import GameCard from "./GameCard";
 import { SearchIcon, CloseIcon } from "./Icons";
-import { GENRES } from "@/lib/catalog";
-import { BANNERS } from "@/lib/banners";
+import { GENRES, TIERS } from "@/lib/catalog";
+import { bestFirst } from "@/lib/banners";
 
-// Search, genre and sort for the browse page. The pass (Free / Power Pass / Legend Pass) is chosen with the tabs above, so it
-// arrives here already decided (`tier`). Everything else lives in this component and is mirrored into the address bar, so a
-// filtered view can be shared or bookmarked.
-const SORTS = [
-  ["recommended", "Recommended"],
-  ["new", "Newest"],
-  ["az", "A to Z"],
-];
+// Every game, with one row of controls: which pass, what kind, search. The choices are kept in the address bar, so a view can be shared.
+const PASSES = [["", "All"], ["free", TIERS.free.name], ["power", TIERS.power.name], ["legend", TIERS.legend.name]];
 
-export default function BrowseView({ games, soon, tier = null, initial = {} }) {
+export default function BrowseView({ games, soon, initial = {} }) {
   const [q, setQ] = useState(initial.q || "");
+  const [tier, setTier] = useState(initial.tier || "");
   const [genre, setGenre] = useState(initial.genre || "");
-  const [sort, setSort] = useState(SORTS.some(([k]) => k === initial.sort) ? initial.sort : "recommended");
+  const [sort, setSort] = useState(initial.sort === "new" || initial.sort === "az" ? initial.sort : "");
 
-  const inTier = (g) => !tier || (tier === "retro" ? !!g.retro : tier === "free" ? g.tier === "free" && !g.retro : g.tier === tier);
-  const pool = useMemo(() => [...games.filter(inTier), ...soon.filter(inTier)], [games, soon, tier]); // eslint-disable-line react-hooks/exhaustive-deps
-  const genres = useMemo(() => GENRES.filter((g) => pool.some((x) => x.genre === g.id)), [pool]);
+  const genres = useMemo(() => GENRES.filter((g) => games.some((x) => x.genre === g.id && (!tier || x.tier === tier))), [games, tier]);
+  useEffect(() => { if (genre && !genres.some((g) => g.id === genre)) setGenre(""); }, [genres, genre]);
+  // a menu link such as /games?tier=power also works while this page is already open
+  useEffect(() => { setTier(initial.tier || ""); setGenre(initial.genre || ""); setSort(initial.sort === "new" || initial.sort === "az" ? initial.sort : ""); }, [initial.tier, initial.genre, initial.sort]);
 
-  // keep the address bar in step (no page load)
   useEffect(() => {
     try {
       const p = new URLSearchParams();
       if (tier) p.set("tier", tier);
       if (genre) p.set("genre", genre);
       if (q.trim()) p.set("q", q.trim());
-      if (sort !== "recommended") p.set("sort", sort);
+      if (sort) p.set("sort", sort);
       const qs = p.toString();
-      window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
     } catch {}
   }, [tier, genre, q, sort]);
 
-  const match = (g) => {
-    if (!inTier(g)) return false;
-    if (genre && g.genre !== genre) return false;
-    const s = q.trim().toLowerCase();
-    if (!s) return true;
-    return [g.name, g.tagline, g.genre, g.style, ...(g.tags || [])].join(" ").toLowerCase().includes(s);
-  };
-  const order = (a, b) => {
-    if (sort === "az") return a.name.localeCompare(b.name);
-    if (sort === "new") return (b.added || "").localeCompare(a.added || "") || a.order - b.order;
-    return (BANNERS[b.slug] ? 1 : 0) - (BANNERS[a.slug] ? 1 : 0) || a.order - b.order; // games with a banner lead
-  };
-  const live = games.filter(match).sort(order);
-  const upcoming = soon.filter(match).sort(order);
-  const filtered = !!(genre || q.trim());
-  const clear = () => { setQ(""); setGenre(""); };
+  const s = q.trim().toLowerCase();
+  const list = games
+    .filter((g) => (!tier || g.tier === tier) && (!genre || g.genre === genre) && (!s || [g.name, g.tagline, g.genre, g.style, ...(g.tags || [])].join(" ").toLowerCase().includes(s)))
+    .sort((a, b) => (sort === "az" ? a.name.localeCompare(b.name) : sort === "new" ? (b.added || "").localeCompare(a.added || "") || a.order - b.order : bestFirst(a, b)));
+  const next = soon.filter((g) => !tier || g.tier === tier);
 
   return (
     <div>
-      <div className="flex flex-col lg:flex-row gap-3 lg:items-center">
-        <label className="relative flex-1 min-w-0">
-          <span className="sr-only">Search games</span>
-          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8d9bb8] pointer-events-none"><SearchIcon size={18} /></span>
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search by name, style or tag"
-            className="h-11 w-full rounded-xl bg-white/[0.07] border border-white/15 pl-11 pr-10 text-[15px] placeholder:text-[#8d9bb8] outline-none focus:border-accentCyan transition-colors"
-          />
-          {q && (
-            <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-[#aab6cf] hover:text-white hover:bg-white/10"><CloseIcon size={16} /></button>
-          )}
-        </label>
-        <label className="flex items-center gap-2.5 text-[13.5px] st-muted shrink-0">
-          Sort by
-          <select value={sort} onChange={(e) => setSort(e.target.value)} className="h-11 rounded-xl bg-white/[0.07] border border-white/15 px-3 text-[14.5px] text-[#f4f7fd] outline-none focus:border-accentCyan">
-            {SORTS.map(([k, l]) => <option key={k} value={k} className="bg-[#131c2e]">{l}</option>)}
-          </select>
-        </label>
-      </div>
-
-      {genres.length > 1 && (
-        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Genre">
-          <button type="button" className="st-chip st-chip-btn !h-9 !px-4 !text-[13.5px]" aria-pressed={!genre} onClick={() => setGenre("")}>All genres</button>
-          {genres.map((g) => (
-            <button key={g.id} type="button" className="st-chip st-chip-btn !h-9 !px-4 !text-[13.5px]" style={{ "--tc": g.color }} aria-pressed={genre === g.id} onClick={() => setGenre(genre === g.id ? "" : g.id)}>
-              {g.id}
-            </button>
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="st-switch" role="group" aria-label="Pass">
+          {PASSES.map(([id, label]) => (
+            <button key={id} type="button" aria-pressed={tier === id} onClick={() => setTier(id)}>{label.replace(" Pass", "")}<span className="hidden sm:inline">{label.endsWith(" Pass") ? "\u00a0Pass" : ""}</span></button>
           ))}
         </div>
-      )}
+        <label className="relative flex-1 basis-[220px] min-w-0">
+          <span className="sr-only">Search games</span>
+          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8d9bb8] pointer-events-none"><SearchIcon size={18} /></span>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" className="st-field w-full pl-11 pr-10" />
+          {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-[#aab6cf] hover:text-white"><CloseIcon size={16} /></button>}
+        </label>
+        <select value={genre} onChange={(e) => setGenre(e.target.value)} className="st-field flex-1 sm:flex-none" aria-label="Kind of game">
+          <option value="">All kinds</option>
+          {genres.map((g) => <option key={g.id} value={g.id}>{g.id}</option>)}
+        </select>
+        <select value={sort} onChange={(e) => setSort(e.target.value)} className="st-field flex-1 sm:flex-none" aria-label="Order">
+          <option value="">Best first</option>
+          <option value="new">Newest</option>
+          <option value="az">A to Z</option>
+        </select>
+      </div>
 
-      <p className="st-muted text-[13.5px] mt-5" aria-live="polite">
-        {live.length} {live.length === 1 ? "game" : "games"} to play now{upcoming.length > 0 ? `, ${upcoming.length} coming soon` : ""}
-        {filtered && <button type="button" onClick={clear} className="st-link ml-3">Clear filters</button>}
-      </p>
-
-      {live.length > 0 ? (
-        <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-5 gap-y-7">
-          {live.map((g, i) => <GameCard key={g.slug} game={g} showTier={!tier} priority={i < 4} />)}
-        </div>
+      <p className="sr-only" aria-live="polite">{list.length} games</p>
+      {list.length > 0 ? (
+        <div className="st-grid mt-7">{list.map((g, i) => <GameCard key={g.slug} game={g} showTier={!tier} priority={i < 6} />)}</div>
       ) : (
-        <div className="st-band mt-4 px-6 py-12 text-center">
-          <p className="st-h3">No games match that.</p>
-          <p className="st-muted text-[14.5px] mt-1.5">Try a different word or pick another genre.</p>
-          {filtered && <button type="button" onClick={clear} className="st-btn st-btn-sm st-btn-ghost mt-5">Clear filters</button>}
+        <div className="py-24 text-center">
+          <p className="st-h2">No games match that</p>
+          <button type="button" onClick={() => { setQ(""); setGenre(""); setTier(""); }} className="st-btn st-btn-ghost mt-5">Show all games</button>
         </div>
       )}
-
-      {upcoming.length > 0 && (
-        <section className="mt-14" aria-labelledby="soon-h">
-          <h2 id="soon-h" className="st-h2">Coming soon</h2>
-          <p className="st-muted text-sm mt-1 mb-4">Announced and on the way. Open one to read about it and add it to your favourites.</p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-5 gap-y-7">
-            {upcoming.map((g) => <GameCard key={g.slug} game={g} showTier={!tier} />)}
-          </div>
-        </section>
+      {next.length > 0 && !s && !genre && (
+        <p className="st-muted mt-10 text-[15px]">On the way: {next.map((g, i) => <span key={g.slug}>{i > 0 && ", "}<Link prefetch={false} href={`/games/${g.slug}`} className="text-white hover:underline underline-offset-4">{g.name}</Link></span>)}</p>
       )}
     </div>
   );

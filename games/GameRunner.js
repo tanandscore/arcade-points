@@ -172,10 +172,9 @@ export default function GameRunner({ demo = false, guest = false, signupHref = "
   if (laptopOnly && deviceOk === false) {
     return (
       <div className="rounded-2xl border border-lineColor p-8 text-center bg-bgPanel max-w-md mx-auto">
-        <div className="text-4xl mb-3">💻</div>
-        <p className="font-pixel text-xs mb-3" style={{ color: accentColor }}>LAPTOP OR DESKTOP ONLY</p>
+        <p className="st-h2 mb-3">Best on a computer</p>
         <p className="text-textDim text-sm mb-5">{name} needs a keyboard, a mouse and a big screen. Open it on a laptop or desktop computer to play.</p>
-        <button onClick={leave} className="font-mono text-[11px] px-5 py-2.5 rounded-md text-bgDeep" style={{ background: accentColor }}>Back to the store</button>
+        <button onClick={leave} className="st-btn st-btn-primary">Back to the store</button>
       </div>
     );
   }
@@ -195,8 +194,8 @@ export default function GameRunner({ demo = false, guest = false, signupHref = "
       <div className="rounded-2xl border p-8 text-center bg-bgPanel max-w-md mx-auto" style={{ borderColor: accentColor }}>
         <p className="font-bold text-lg mb-2" style={{ color: accentColor }}>That was your free demo of {name}</p>
         <p className="text-textDim text-sm mb-5">The Legend Pass unlocks the full game and saves your progress, plus every other game on the site. Your free demo time comes back tomorrow.</p>
-        <a href="/pricing" onClick={() => sendMetric(`/games/${slug}`, "funnel_signup_click", 1)} className="inline-block font-mono text-[12px] font-semibold px-5 py-2.5 rounded-md text-bgDeep mr-2" style={{ background: accentColor }}>See the Legend Pass</a>
-        <button onClick={leave} className="font-mono text-[12px] px-5 py-2.5 rounded-md border border-lineColor text-textDim">Back to the store</button>
+        <a href="/pricing" onClick={() => sendMetric(`/games/${slug}`, "funnel_signup_click", 1)} className="st-btn st-btn-primary mr-2">See the Legend Pass</a>
+        <button onClick={leave} className="st-btn st-btn-ghost">Back to the store</button>
       </div>
     );
   }
@@ -206,18 +205,18 @@ export default function GameRunner({ demo = false, guest = false, signupHref = "
   return (
     <div className="relative">
       {demo && !result && (
-        <p className="mb-2 text-[12.5px] text-textDim font-mono">Free demo: {Math.floor(demoLeft / 60)}:{String(demoLeft % 60).padStart(2, "0")} left. <a href="/pricing" className="underline" style={{ color: accentColor }}>Get the full game</a></p>
+        <p className="mb-2 text-[12.5px] text-textDim">Free demo: {Math.floor(demoLeft / 60)}:{String(demoLeft % 60).padStart(2, "0")} left. <a href="/pricing" className="underline" style={{ color: accentColor }}>Get the full game</a></p>
       )}
       {!result && (
         <div className="flex justify-between mb-3">
-          <button onClick={handleToggleMute} className="font-mono text-[10px] px-3 py-1.5 rounded-md border border-lineColor text-textDim hover:text-textLight hover:bg-bgPanel3 transition-colors" aria-label={muted ? "Unmute sound" : "Mute sound"}>{muted ? "🔇" : "🔊"}</button>
+          <button onClick={handleToggleMute} className="st-btn st-btn-ghost !h-9 !px-3.5 !text-[13.5px]" aria-label={muted ? "Unmute sound" : "Mute sound"}>{muted ? "Sound off" : "Sound on"}</button>
           {!confirmExit ? (
-            <button onClick={() => setConfirmExit(true)} className="font-mono text-[10px] px-3 py-1.5 rounded-md border border-lineColor text-textDim hover:text-textLight hover:bg-bgPanel3 transition-colors">✕ Exit</button>
+            <button onClick={() => setConfirmExit(true)} className="st-btn st-btn-ghost !h-9 !px-3.5 !text-[13.5px]">Exit game</button>
           ) : (
-            <div className="flex items-center gap-2 font-mono text-[10px]">
+            <div className="flex items-center gap-2 text-[13.5px]">
               <span className="text-textDim">Quit this round?</span>
-              <button onClick={leave} className="px-2.5 py-1.5 rounded-md border text-accentMagenta" style={{ borderColor: "#ff3ea5" }}>Yes, exit</button>
-              <button onClick={() => setConfirmExit(false)} className="px-2.5 py-1.5 rounded-md border border-lineColor text-textDim">Keep playing</button>
+              <button onClick={leave} className="st-btn st-btn-primary !h-9 !px-3.5 !text-[13.5px]">Yes, exit</button>
+              <button onClick={() => setConfirmExit(false)} className="st-btn st-btn-ghost !h-9 !px-3.5 !text-[13.5px]">Keep playing</button>
             </div>
           )}
         </div>

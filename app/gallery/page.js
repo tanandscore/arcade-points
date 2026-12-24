@@ -29,10 +29,10 @@ export default async function GalleryPage() {
       <Navbar username={v.username} points={v.points} isAdmin={v.isAdmin} />
 
       <header className="relative overflow-hidden border-b border-lineColor">
-        <img src="/gallery/mb-tokyo-neon.jpg" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover opacity-35" />
+        <img src="/banners/rainhold-2.webp" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover opacity-35" />
         <div className="absolute inset-0 bg-gradient-to-b from-bgDeep/30 via-bgDeep/60 to-bgDeep" />
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-24 text-center">
-          <div className="flex justify-center mb-4"><TierBadge tier="legend" size="lg" /></div>
+          
           <h1 className="st-h1" style={{ fontSize: "clamp(2rem, 5vw, 3.6rem)" }}>Full 3D games, right in your browser</h1>
           <p className="text-[#dbe3f3] text-[15.5px] sm:text-[17px] max-w-2xl mx-auto leading-relaxed mt-4 mb-8">
             The flagship games that come with Legend Pass, plus our newest free 3D games. {total} real screenshots, straight from the games. Nothing to download.
@@ -50,7 +50,7 @@ export default async function GalleryPage() {
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-12 space-y-20">
-        {GALLERY.map((s, idx) => {
+        {GALLERY.filter((s) => bySlug[s.slug]).map((s, idx) => {
           const g = bySlug[s.slug];
           const accent = g?.accentColor || "#ff3ea5";
           return (

@@ -24,7 +24,7 @@
 // Upgrade 46: the pop-up (overlay) mode was refused by Fungies' store ("refused to connect"), so the buttons now simply open
 // Fungies' own checkout page, with our user_id and plan_id added to the link.
 // Upgrade 70: same behaviour, new look — two big buttons (monthly, yearly) in the colour of the pass being bought.
-const withFields = (url, userId, planId) => {
+export const withFields = (url, userId, planId) => {
   if (!url) return "";
   const u = new URL(url); u.searchParams.set("user_id", userId || ""); u.searchParams.set("plan_id", planId || ""); return u.toString();
 };

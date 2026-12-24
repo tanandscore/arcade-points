@@ -4,7 +4,6 @@ import { getGames } from "@/lib/games";
 import { getViewer } from "@/lib/viewer";
 import Navbar from "@/components/Navbar";
 import PageHeader from "@/components/store/PageHeader";
-import CommunityTabs from "@/components/store/CommunityTabs";
 
 export const metadata = {
   title: "What's New",
@@ -30,7 +29,6 @@ export default async function ChangelogPage() {
       <Navbar username={v.username} points={v.points} isAdmin={v.isAdmin} />
       <main className="st-container pb-16">
         <PageHeader art="crew" title="What's new" sub="Real updates to the games and the site, as they ship." />
-        <CommunityTabs active="news" />
 
         <div className="mt-8 max-w-3xl">
           {entries.length === 0 ? (

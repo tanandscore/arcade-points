@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight } from "./Icons";
 
 // A titled row of games that slides sideways. Fingers and trackpads scroll it; the two arrows are for a mouse and only appear when
 // there is something more to see. `w` is the width of one card on a computer, `wm` on a phone.
-export default function Rail({ id, title, note, href, hrefLabel = "See all", w = "300px", wm = "62vw", children }) {
+export default function Rail({ id, title, note, href, hrefLabel = "See all", w = "222px", wm = "40vw", children }) {
   const ref = useRef(null);
   const [edge, setEdge] = useState({ l: true, r: true });
   const look = useCallback(() => {
@@ -28,7 +28,7 @@ export default function Rail({ id, title, note, href, hrefLabel = "See all", w =
           {note && <p className="st-muted text-[15px] mt-1.5 max-w-[64ch]">{note}</p>}
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          {href && <Link href={href} className="st-link text-[14.5px] mr-2">{hrefLabel}</Link>}
+          {href && <Link href={href} className="st-textlink mr-2">{hrefLabel}</Link>}
           {!(edge.l && edge.r) && (
             <span className="hidden md:flex gap-2">
               <button type="button" className="st-arrow" onClick={() => move(-1)} disabled={edge.l} aria-label="Back"><ChevronLeft size={20} /></button>

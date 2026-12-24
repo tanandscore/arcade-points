@@ -1,4 +1,5 @@
-import { BANNERS } from "@/lib/banners";
+import { NO_BOARD } from "@/lib/boards";
+import Shots from "@/components/store/Shots";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabaseServer";
@@ -9,7 +10,6 @@ import CountdownTimer from "@/components/CountdownTimer";
 import GameShare from "@/components/GameShare";
 import GameHero from "@/components/store/GameHero";
 import GameCard from "@/components/store/GameCard";
-import Shelf from "@/components/store/Shelf";
 import FavButton from "@/components/store/Favs";
 import { CheckIcon, PlayIcon } from "@/components/store/Icons";
 import { getGames, getStoreGame, getComingSoon } from "@/lib/games";
@@ -193,18 +193,14 @@ export default async function GamePage({ params, searchParams }) {
     );
   } else if (!user) {
     action = game.free ? (
-      <div className="space-y-3" style={{ "--acc": game.accentColor }}>
-        <Link href={`/signup?next=${enc(playPath)}`} className="st-btn st-btn-primary w-full !h-[54px] !text-[16px]"><PlayIcon size={18} /> Play free</Link>
-        <Link href={`/login?next=${enc(playPath)}`} className="st-btn st-btn-ghost w-full">I already have an account</Link>
-        <p className="st-muted text-[12.5px] leading-relaxed">A free account keeps your scores, stars and saves. It takes about a minute.</p>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3.5">
+        <Link href={`/signup?next=${enc(playPath)}`} className="st-btn st-btn-primary !h-[56px] !px-9 !text-[18px]"><PlayIcon size={19} /> Play free</Link>
+        <Link href={`/login?next=${enc(playPath)}`} className="st-textlink">I have an account</Link>
       </div>
     ) : (
-      <div className="space-y-3" style={{ "--acc": tone }}>
-        <Box title={`Part of ${game.tierName}`} tone={tone}>
-          <p>{game.priceDisplay || game.subscriptionPlanFungiesPriceDisplayMonthly ? `${game.subscriptionPlanFungiesPriceDisplayMonthly || game.priceDisplay} a month. ` : ""}One pass unlocks every {game.tierName} game, including new ones, plus every Free game.</p>
-        </Box>
-        <Link href={`/signup?next=${enc(`/games/${slug}`)}`} className="st-btn st-btn-primary w-full !h-[54px] !text-[16px]">Sign up to unlock</Link>
-        <Link href={`/login?next=${enc(`/games/${slug}`)}`} className="st-btn st-btn-ghost w-full">I already have an account</Link>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3.5">
+        <Link href="/pricing" className="st-btn st-pass !h-[56px] !px-9 !text-[18px]" style={{ "--tc": tone }}>Get {game.tierName}</Link>
+        <Link href={`/login?next=${enc(`/games/${slug}`)}`} className="st-textlink">I have an account</Link>
       </div>
     );
   } else if (tournamentLocked) {
@@ -223,10 +219,8 @@ export default async function GamePage({ params, searchParams }) {
     );
   } else if (!owned) {
     action = (
-      <div className="space-y-4">
-        <Box title={`Part of ${game.tierName}`} tone={tone}>
-          <p>One pass unlocks every {game.tierName} game, including the new ones we add, plus every Free game, for as long as it is active.</p>
-        </Box>
+      <div className="max-w-[420px]">
+        <p className="mb-3 text-[17px] font-semibold text-white">Get {game.tierName} to play</p>
         <FungiesSubscribeButton
           fungiesCheckoutUrlMonthly={game.subscriptionPlanFungiesCheckoutUrlMonthly}
           fungiesCheckoutUrlAnnual={game.subscriptionPlanFungiesCheckoutUrlAnnual}
@@ -250,7 +244,11 @@ export default async function GamePage({ params, searchParams }) {
       { "@type": "ListItem", position: 3, name: game.name, item: `https://tapandscore.com/games/${game.slug}` },
     ],
   };
-  const home = user ? "/dashboard" : "/";
+  const monthly = game.subscriptionPlanFungiesPriceDisplayMonthly || game.priceDisplay;
+  const access = soon ? { text: "Coming soon", color: tone }
+    : game.free ? { text: "Free for everyone", color: tone }
+    : owned && user ? { text: profile?.is_admin ? "Unlocked for you (admin)" : "Included in your pass", color: tone }
+    : { text: `In ${game.tierName}${monthly ? `, ${monthly} a month` : ""}`, color: tone };
 
   return (
     <div className="min-h-screen bg-bgDeep text-textLight">
@@ -258,26 +256,7 @@ export default async function GamePage({ params, searchParams }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       <Navbar username={username} points={totalPoints} isAdmin={profile?.is_admin} />
 
-      <div className="relative">
-      {!soon && (BANNERS[game.slug] || game.capsule) && <div className="st-backdrop" aria-hidden><img src={BANNERS[game.slug]?.src || game.shots?.[0]?.src || game.capsule} alt="" decoding="async" style={{ objectPosition: BANNERS[game.slug]?.pos }} /></div>}
-      <main className="st-container relative z-[1] pt-7 pb-16">
-        <nav aria-label="Breadcrumb" className="text-[13.5px] st-muted flex items-center gap-2 flex-wrap">
-          <Link href={home} className="hover:text-white">Store</Link>
-          <span aria-hidden>/</span>
-          <Link href={`/games?tier=${game.tier}`} className="hover:text-white" style={{ color: tone }}>{game.tierName}</Link>
-          <span aria-hidden>/</span>
-          <span className="text-[#f4f7fd]" aria-current="page">{game.name}</span>
-        </nav>
-
-        <div className="mt-3 mb-5 flex items-center justify-between gap-4 flex-wrap">
-          <h1 className="st-h1" style={{ fontSize: "clamp(2.3rem, 5.4vw, 4.4rem)" }}>{game.name}</h1>
-          {!soon && <FavButton slug={game.slug} name={game.name} />}
-        </div>
-
-        {profile?.is_admin && passPlan && !soon && (
-          <p className="mb-4 text-[13px] text-accentAmber">Admin access: unlocked for you.</p>
-        )}
-
+      <main>
         <GameHero
           game={game}
           canPlay={canPlay}
@@ -287,13 +266,17 @@ export default async function GamePage({ params, searchParams }) {
           loginHref={`/login?next=${enc(playPath)}`}
           autoPlay={autoPlay}
           action={action}
+          access={access}
+          passPrice={monthly}
           best={best}
           cleared={cleared}
           related={related.filter((g) => g.status === "live").slice(0, 2).map((g) => ({ slug: g.slug, name: g.name, icon: g.icon }))}
         />
 
-        <div className="mt-12 grid lg:grid-cols-[minmax(0,1fr)_380px] gap-10 lg:gap-12 items-start">
-          <div className="space-y-10 min-w-0">
+        <div className="st-container pt-10 sm:pt-12 pb-20">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_360px] gap-12 lg:gap-16 items-start">
+          <div className="space-y-14 min-w-0">
+            {!soon && <Shots shots={game.shots || []} name={game.name} />}
             <section aria-labelledby="about-h">
               <h2 id="about-h" className="st-h2 mb-3">About this game</h2>
               <div className="st-prose">
@@ -303,7 +286,7 @@ export default async function GamePage({ params, searchParams }) {
 
             {game.features.length > 0 && (
               <section aria-labelledby="inside-h">
-                <h2 id="inside-h" className="st-h2 mb-4">What&apos;s inside</h2>
+                <h2 id="inside-h" className="st-h2 mb-4">What is inside</h2>
                 <ul className="grid sm:grid-cols-2 gap-x-8 gap-y-3">
                   {game.features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-[15px] leading-snug">
@@ -318,13 +301,13 @@ export default async function GamePage({ params, searchParams }) {
             {game.controls && (
               <section aria-labelledby="controls-h">
                 <h2 id="controls-h" className="st-h2 mb-4">Controls</h2>
-                <div className="st-band overflow-hidden">
+                <div className="overflow-hidden">
                   <table className="w-full text-[14.5px]">
                     <tbody className="divide-y divide-white/10">
                       {game.controls.map(([k, v]) => (
                         <tr key={k}>
-                          <th scope="row" className="text-left font-mono text-[13.5px] font-semibold px-4 py-3 w-[44%] align-top" style={{ color: game.accentColor }}>{k}</th>
-                          <td className="px-4 py-3 text-[#dbe3f3]">{v}</td>
+                          <th scope="row" className="text-left text-[16px] font-semibold text-white pr-4 py-3 w-[40%] align-top">{k}</th>
+                          <td className="py-3 text-[16px] text-[#aab6cf]">{v}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -335,31 +318,30 @@ export default async function GamePage({ params, searchParams }) {
             )}
           </div>
 
-          <div className="space-y-6 min-w-0">
-            {!soon && (
-              <section className="st-panel p-5 sm:p-6" aria-labelledby="board-h">
-                <h2 id="board-h" className="st-h3 mb-3">Top 5 of all time</h2>
+          <div className="space-y-12 min-w-0">
+            {!soon && !NO_BOARD.has(slug) && (
+              <section aria-labelledby="board-h">
+                <h2 id="board-h" className="st-h2 mb-4">Best scores</h2>
                 <Leaderboard game={game.slug} highlightUsername={username} limit={5} />
               </section>
             )}
             {!soon && (
               <section aria-labelledby="share-h">
-                <h2 id="share-h" className="st-h3 mb-3">Challenge a friend</h2>
+                <h2 id="share-h" className="st-h2 mb-4">Challenge a friend</h2>
                 <GameShare name={game.name} slug={game.slug} />
               </section>
             )}
           </div>
         </div>
 
-        {related.length > 0 && (
-          <div className="mt-16">
-            <Shelf title="More like this" cols={4}>
-              {related.map((g) => <GameCard key={g.slug} game={g} />)}
-            </Shelf>
-          </div>
+        {related.some((g) => g.status === "live") && (
+          <section className="mt-20" aria-labelledby="more-h">
+            <h2 id="more-h" className="st-h2 mb-5">More like this</h2>
+            <div className="st-grid">{related.filter((g) => g.status === "live").map((g) => <GameCard key={g.slug} game={g} />)}</div>
+          </section>
         )}
+        </div>
       </main>
-      </div>
     </div>
   );
 }

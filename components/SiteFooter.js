@@ -5,8 +5,8 @@ import CookieSettingsLink from "@/components/CookieSettingsLink";
 const YEAR = new Date().getFullYear();
 
 const COLUMNS = [
-  ["Store", [["Featured", "/"], ["Free games", "/games?tier=free"], ["Power Pass", "/games?tier=power"], ["Legend Pass", "/games?tier=legend"], ["Pricing", "/pricing"]]],
-  ["Community", [["Leaderboard", "/leaderboard"], ["Tournaments", "/tournaments"], ["Hall of Fame", "/hall-of-fame"], ["Game gallery", "/gallery"], ["What's new", "/changelog"]]],
+  ["Play", [["All games", "/games"], ["Free games", "/games?tier=free"], ["Passes and pricing", "/pricing"], ["Tournaments", "/tournaments"]]],
+  ["Players", [["Leaderboard", "/leaderboard"], ["Hall of Fame", "/hall-of-fame"], ["Game gallery", "/gallery"], ["What's new", "/changelog"], ["Send feedback", "/feedback"]]],
   ["Company", [["About", "/about"], ["Contact", "/contact"], ["Terms", "/terms"], ["Privacy", "/privacy"], ["Refund policy", "/refund-policy"], ["Credits", "/credits"]]],
 ];
 

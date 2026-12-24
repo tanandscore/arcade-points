@@ -2,7 +2,8 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import TournamentCountdown from "@/components/TournamentCountdown";
 import PageHeader from "@/components/store/PageHeader";
-import CommunityTabs from "@/components/store/CommunityTabs";
+import SafeImg from "@/components/store/SafeImg";
+import { POSTERS } from "@/lib/banners";
 import RankMark from "@/components/store/RankMark";
 import { hasAnySubscription } from "@/lib/access";
 import { getTournaments, getTournamentStandings, getTournamentWinners, isDuelGame } from "@/lib/tournaments";
@@ -28,8 +29,6 @@ export const metadata = {
 // with "supabaseKey is required."
 export const dynamic = "force-dynamic";
 
-// Times are shown in UTC and say so, so nobody has to guess which time zone a deadline is in.
-const fmtUtc = (iso) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC";
 const fmtDay = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 // Deliberately public, no auth check that blocks access — same
@@ -69,142 +68,114 @@ export default async function TournamentsPage() {
     standingsByTournament[t.id] = await getTournamentStandings(t);
   }
 
+  const live = active.length > 0;
+
   return (
     <div className="min-h-screen bg-bgDeep text-textLight">
       <Navbar username={v.username} points={v.points} isAdmin={v.isAdmin} />
-      <main className="st-container pb-16">
-        <PageHeader art="operationblacksite" title="Tournaments" sub="Weekly and monthly competitive events." />
-        <CommunityTabs active="tournaments" />
+      <main className="st-container pb-20">
+        <PageHeader
+          art="soundingglass"
+          title="Tournaments"
+          sub={live ? `${active.length === 1 ? "One is" : `${active.length} are`} running right now.` : upcoming.length ? "The next one is on its way." : "No tournament is running right now. This is how they work when one starts."}
+          right={!subscribed ? <Link href="/pricing" className="st-btn st-btn-primary">Get a pass to play</Link> : null}
+        />
 
-        <div className="mt-8 max-w-3xl space-y-6">
-          <p className="st-muted text-[14.5px] leading-relaxed">
-            Playing tournament games requires an active Power Pass or Legend Pass subscription. Anyone can browse tournaments and see standings for free.
-          </p>
+        {active.map((t) => <LiveTournament key={t.id} t={t} gameBySlug={gameBySlug} standings={standingsByTournament[t.id]} subscribed={subscribed} me={v.user?.id} />)}
 
-          {active.filter((t) => t.announcement).map((t) => (
-            <div key={t.id} className="animate-announce-pulse rounded-2xl border border-accentAmber/60 bg-accentAmber/10 px-5 py-4 text-center text-[15px] font-semibold text-accentAmber">
-              📣 {t.announcement}
-            </div>
-          ))}
+        {upcoming.length > 0 && (
+          <section className="mt-14" aria-labelledby="next-h">
+            <h2 id="next-h" className="st-h2">Coming up</h2>
+            <ul className="mt-5 grid gap-4 lg:grid-cols-2">
+              {upcoming.map((t) => (
+                <li key={t.id} className="st-panel p-6 sm:p-7 flex flex-wrap items-start justify-between gap-6">
+                  <div className="min-w-0 flex-1 basis-[240px]">
+                    <h3 className="st-h2">{t.name}</h3>
+                    {t.description && <p className="st-muted mt-2 text-[16px]">{t.description}</p>}
+                    <p className="mt-3 text-[15px] font-semibold text-white">{(t.game_slugs || []).map((slug) => gameBySlug[slug]?.name || slug).join(", ")}</p>
+                  </div>
+                  <div><p className="mb-3 text-[14.5px] st-muted">Starts in</p><TournamentCountdown targetIso={t.starts_at} size="md" align="start" /></div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-          {tournaments.length === 0 && (
-            <div className="st-band px-6 py-10 text-center">
-              <p className="st-muted">No tournaments scheduled right now. Check back soon.</p>
-            </div>
-          )}
+        <section className="mt-14" aria-labelledby="how-h">
+          <h2 id="how-h" className="st-h2">How it works</h2>
+          <ol className="mt-5 grid gap-x-10 gap-y-8 md:grid-cols-3">
+            {[
+              ["Have a pass", "Power Pass or Legend Pass lets you enter. Watching the standings is free for everyone."],
+              ["Play the chosen game", "Open it from this page while the clock is running. Play as many times as you like; only your best score counts."],
+              ["Finish on top", "When the clock reaches zero, the best score wins the title and the winner's name stays on this page. There are no cash prizes."],
+            ].map(([h, p], i) => (
+              <li key={h}>
+                <span className="st-num text-[2.6rem] leading-none text-accentCyan">{i + 1}</span>
+                <h3 className="st-h3 mt-3 !text-[1.25rem]">{h}</h3>
+                <p className="st-muted mt-2 text-[16px] leading-relaxed">{p}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-          {active.map((t) => (
-            <TournamentCard key={t.id} tournament={t} gameBySlug={gameBySlug} standings={standingsByTournament[t.id]} subscribed={subscribed} />
-          ))}
-
-          {upcoming.map((t) => (
-            <section key={t.id} className="st-panel p-5 sm:p-6" style={{ boxShadow: "inset 0 3px 0 #ffb703" }}>
-              <span className="st-chip !border-accentAmber/50 !text-accentAmber">Upcoming</span>
-              <h2 className="st-h2 mt-3">{t.name}</h2>
-              {t.description && <p className="st-muted mt-1.5 text-[15px] leading-relaxed">{t.description}</p>}
-              <div className="mt-5">
-                <p className="mb-2 text-[13px] text-[#8d9bb8]">Starts in</p>
-                <TournamentCountdown targetIso={t.starts_at} size="md" align="start" />
-              </div>
-              <p className="mt-5 text-[14px] text-[#aab6cf]">
-                <span className="text-[#8d9bb8]">Games: </span>
-                {(t.game_slugs || []).map((slug) => gameBySlug[slug]?.name || slug).join(", ")}
-              </p>
-            </section>
-          ))}
-
-          {pastForWinners.length > 0 && (
-            <section className="pt-4" aria-label="Past winners">
-              <h2 className="st-h2 mb-3">Past winners</h2>
-              <ul className="st-panel divide-y divide-white/10 overflow-hidden">
-                {pastForWinners.map((t) => {
-                  const winners = getTournamentWinners(standingsByTournament[t.id]);
-                  return (
-                    <li key={t.id} className="px-5 py-4">
-                      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                        <p className="font-semibold text-[#f4f7fd]">{t.name}</p>
-                        <p className="text-[13px] text-[#8d9bb8]">{fmtDay(t.ends_at)}</p>
-                      </div>
-                      {Object.keys(winners).length === 0 ? (
-                        <p className="mt-1.5 text-[14px] text-[#aab6cf]">No scores were recorded.</p>
-                      ) : (
-                        <ul className="mt-2 space-y-1">
-                          {(t.game_slugs || []).map((slug) => {
-                            const w = winners[slug];
-                            if (!w) return null;
-                            const game = gameBySlug[slug];
-                            return (
-                              <li key={slug} className="text-[14px] text-[#aab6cf]">
-                                {game?.icon} {game?.name || slug}: <span className="font-semibold text-accentAmber">{w.username}</span>{" "}
-                                <span className="tabular-nums">({w.value.toLocaleString()})</span>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
-        </div>
+        {pastForWinners.length > 0 && (
+          <section className="mt-14 max-w-3xl" aria-labelledby="past-h">
+            <h2 id="past-h" className="st-h2">Past winners</h2>
+            <ul className="mt-4 divide-y divide-white/10">
+              {pastForWinners.map((t) => {
+                const winners = getTournamentWinners(standingsByTournament[t.id]);
+                const list = (t.game_slugs || []).filter((slug) => winners[slug]);
+                return (
+                  <li key={t.id} className="py-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                    <span><b className="text-[17px] text-white">{t.name}</b><span className="st-muted ml-3 text-[14.5px]">{fmtDay(t.ends_at)}</span></span>
+                    <span className="text-[15.5px] st-muted">
+                      {list.length === 0 ? "No scores" : list.map((slug, i) => <span key={slug}>{i > 0 && ", "}<b style={{ color: "#ffb703" }}>{winners[slug].username}</b> in {gameBySlug[slug]?.name || slug}</span>)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
       </main>
     </div>
   );
 }
 
-// Only ever rendered for active tournaments now — past results are
-// shown via the compact Past Winners list instead, so the ended-vs-
-// live conditional branches this used to carry were removed rather
-// than left in as dead code that would never actually trigger.
-function TournamentCard({ tournament, gameBySlug, standings, subscribed }) {
+// A tournament that is running: how long is left, which game, who leads, and one button.
+function LiveTournament({ t, gameBySlug, standings, subscribed, me }) {
   return (
-    <section className="st-panel p-5 sm:p-6" style={{ boxShadow: "inset 0 3px 0 #3ee6e0" }}>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span className="st-chip !border-accentCyan/50 !text-accentCyan"><i className="mr-1.5 h-2 w-2 animate-pulse rounded-full bg-accentCyan" />Live now</span>
-        <p className="text-[13px] text-[#8d9bb8]">Ends {fmtUtc(tournament.ends_at)}</p>
+    <section className="mt-10 first-of-type:mt-6" aria-label={t.name}>
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+        <div className="min-w-0">
+          <p className="text-[15.5px] font-semibold text-accentCyan flex items-center gap-2"><i className="h-2.5 w-2.5 animate-pulse rounded-full bg-accentCyan" aria-hidden />Live now</p>
+          <h2 className="st-h1 mt-2" style={{ fontSize: "clamp(1.8rem, 3.6vw, 2.8rem)" }}>{t.name}</h2>
+          {(t.announcement || t.description) && <p className="mt-2.5 text-[17px] st-muted max-w-[60ch]">{t.announcement || t.description}</p>}
+        </div>
+        <div><p className="mb-3 text-[14.5px] st-muted">Ends in</p><TournamentCountdown targetIso={t.ends_at} size="lg" align="start" /></div>
       </div>
-      <h2 className="st-h2 mt-3">{tournament.name}</h2>
-      {tournament.description && <p className="st-muted mt-1.5 text-[15px] leading-relaxed">{tournament.description}</p>}
-
-      <div className="mt-5 space-y-4">
-        {(tournament.game_slugs || []).map((slug) => {
-          const game = gameBySlug[slug];
+      <div className="mt-7 grid gap-4 lg:grid-cols-2">
+        {(t.game_slugs || []).map((slug) => {
+          const g = gameBySlug[slug];
           const rows = standings?.[slug] || [];
-          const duel = isDuelGame(slug);
+          const mine = me ? rows.findIndex((r) => r.userId === me) : -1;
           return (
-            // Its own boxed section, not just a text label above the
-            // standings — the game itself, and how to play it, is the
-            // thing a visitor should see clearly and separately from
-            // the results table underneath it.
-            <div key={slug} className="st-band p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-[16px] font-semibold text-[#f4f7fd]">
-                  {game?.icon} {game?.name || slug} <span className="ml-1 text-[13.5px] font-normal text-[#8d9bb8]">{duel ? "most wins" : "high score"}</span>
-                </p>
-                {game && (
-                  subscribed ? (
-                    <Link href={`/games/${slug}?via=tournament`} className="st-btn st-btn-primary st-btn-sm">Play now</Link>
-                  ) : (
-                    <Link href="/pricing" className="st-btn st-btn-ghost st-btn-sm">Get a pass to play</Link>
-                  )
+            <article key={slug} className="st-panel overflow-hidden flex">
+              {g && <div className="relative w-[34%] max-w-[210px] shrink-0 bg-[#1a2540]"><SafeImg src={POSTERS.has(slug) ? `/posters/${slug}.webp` : g.capsule} alt="" className="absolute inset-0 w-full h-full object-cover" fallback={null} /></div>}
+              <div className="min-w-0 flex-1 p-5 sm:p-6 flex flex-col">
+                <h3 className="st-h2">{g?.name || slug}</h3>
+                <p className="st-muted mt-1 text-[14.5px]">{isDuelGame(slug) ? "Most wins takes it" : "Best score takes it"}</p>
+                {rows.length === 0 ? <p className="mt-4 text-[16px] text-white">No scores yet. The first one leads.</p> : (
+                  <ol className="mt-3 space-y-0.5">
+                    {rows.slice(0, 5).map((r, i) => (
+                      <li key={r.userId} className="flex items-center gap-3 py-1 text-[15.5px]"><RankMark rank={i + 1} /><span className="min-w-0 flex-1 truncate font-semibold text-white">{r.username}{i === mine ? " (you)" : ""}</span><span className="tabular-nums st-muted">{r.value.toLocaleString()}</span></li>
+                    ))}
+                  </ol>
                 )}
+                {mine >= 5 && <p className="mt-2 text-[15px] text-accentCyan font-semibold">You are number {mine + 1} with {rows[mine].value.toLocaleString()}</p>}
+                {g && <div className="mt-auto pt-5"><Link href={subscribed ? `/games/${slug}?via=tournament` : "/pricing"} className="st-btn st-btn-primary">{subscribed ? "Play now" : "Get a pass to play"}</Link></div>}
               </div>
-              {rows.length === 0 ? (
-                <p className="mt-3 text-[14px] text-[#aab6cf]">No scores yet. Be the first.</p>
-              ) : (
-                <ol className="mt-3 divide-y divide-white/10">
-                  {rows.slice(0, 10).map((r, i) => (
-                    <li key={r.userId} className="flex items-center gap-3 py-2 text-[14.5px]">
-                      <RankMark rank={i + 1} />
-                      <span className="min-w-0 flex-1 truncate font-semibold text-[#f4f7fd]">{r.username}</span>
-                      <span className="tabular-nums text-[#aab6cf]">{r.value.toLocaleString()}</span>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </div>
+            </article>
           );
         })}
       </div>

@@ -9,9 +9,9 @@ import { CheckIcon } from "@/components/store/Icons";
 //   title/sub  heading and the line under it  footer    the line under the card ("New here? Create a free account")
 //   showcase   false for the quiet pages (check your email, reset password)
 const SHOWCASE = [
-  ["kikoleap", "Kiko Leap", "Free"],
-  ["fluffapult", "Fluffapult", "Free"],
-  ["skylinesiege", "Skyline Siege", "Retro"],
+  ["rainhold", "Rainhold"],
+  ["valoria", "Shadow of Valoria"],
+  ["dustwater", "Dustwater"],
 ];
 
 function Showcase() {
@@ -25,14 +25,12 @@ function Showcase() {
         ))}
       </ul>
       <div className="mt-9 grid max-w-xl grid-cols-3 gap-4" aria-hidden="true">
-        {SHOWCASE.map(([slug, name, tier]) => (
-          <div key={slug}>
-            <div className="st-art">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/capsules/${slug}.jpg`} alt="" loading="lazy" />
-            </div>
-            <p className="st-card-title mt-2.5">{name}</p>
-            <p className="st-card-sub">{tier}</p>
+        {SHOWCASE.map(([slug, name]) => (
+          <div key={slug} className="st-poster">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/posters/${slug}.webp`} alt="" />
+            <span className="st-poster-shade" />
+            <span className="st-poster-text"><b>{name}</b></span>
           </div>
         ))}
       </div>
@@ -45,7 +43,7 @@ export default function AuthFrame({ rightSlot, banner = null, title, sub = null,
     <div className="bg-bgDeep text-textLight">
       <MarqueeBar rightSlot={rightSlot} />
       {banner}
-      <div className="flex items-start sm:items-center" style={{ minHeight: "calc(100vh - 57px)", background: "radial-gradient(ellipse at 50% 0%, #1a2540 0%, #0b1220 62%)" }}>
+      <div className="flex items-start sm:items-center" style={{ minHeight: "calc(100vh - 57px)", background: "#0b1220" }}>
         <div className={`st-container py-12 sm:py-16 ${showcase ? "lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-20" : ""}`}>
           {showcase && <Showcase />}
           <div className="mx-auto w-full max-w-[420px]">
