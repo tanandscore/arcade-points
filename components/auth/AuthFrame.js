@@ -19,7 +19,7 @@ function Showcase() {
     <div className="hidden lg:block">
       <p className="st-h1" style={{ fontSize: "clamp(2.2rem, 3.6vw, 3.1rem)" }}>Big games in your browser.</p>
       <p className="st-muted mt-4 max-w-md text-[17px] leading-relaxed">One free account keeps your levels, stars and scores, so you can carry on from any device.</p>
-      <ul className="mt-6 space-y-2.5 text-[15.5px] text-[#dcd5ff]">
+      <ul className="mt-6 space-y-2.5 text-[15.5px] text-[#d3dcee]">
         {["Free games to start, no card needed", "Power Pass and Legend Pass for bigger adventures", "Leaderboards, achievements and daily challenges"].map((t) => (
           <li key={t} className="flex items-center gap-3"><span className="text-accentCyan"><CheckIcon /></span>{t}</li>
         ))}
@@ -45,7 +45,7 @@ export default function AuthFrame({ rightSlot, banner = null, title, sub = null,
     <div className="bg-bgDeep text-textLight">
       <MarqueeBar rightSlot={rightSlot} />
       {banner}
-      <div className="flex items-start sm:items-center" style={{ minHeight: "calc(100vh - 57px)", background: "radial-gradient(ellipse at 50% 0%, #241154 0%, #12092b 62%)" }}>
+      <div className="flex items-start sm:items-center" style={{ minHeight: "calc(100vh - 57px)", background: "radial-gradient(ellipse at 50% 0%, #1a2540 0%, #0b1220 62%)" }}>
         <div className={`st-container py-12 sm:py-16 ${showcase ? "lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-20" : ""}`}>
           {showcase && <Showcase />}
           <div className="mx-auto w-full max-w-[420px]">

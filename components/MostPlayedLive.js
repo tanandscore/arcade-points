@@ -49,8 +49,8 @@ export default function MostPlayedLive({ initial }) {
             <Link href={`/games/${game.slug}`} className="flex items-center gap-3 px-4 py-3 text-[15px] transition-colors hover:bg-white/5">
               <RankMark rank={i + 1} />
               <span className="text-xl leading-none">{game.icon}</span>
-              <span className="flex-1 truncate font-semibold text-[#f5f0ff]">{game.name}</span>
-              {game.plays > 0 && <span className="text-[13.5px] tabular-nums text-[#c3bbea]">{Number(game.plays).toLocaleString()} plays</span>}
+              <span className="flex-1 truncate font-semibold text-[#f4f7fd]">{game.name}</span>
+              {game.plays > 0 && <span className="text-[13.5px] tabular-nums text-[#aab6cf]">{Number(game.plays).toLocaleString()} plays</span>}
             </Link>
           </li>
         ))}

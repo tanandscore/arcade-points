@@ -56,11 +56,11 @@ export default function ForgotPasswordForm() {
   if (sent) {
     return (
       <AuthFrame rightSlot={loginButton} title="Check your email">
-        <p className="text-[15px] leading-relaxed text-[#dcd5ff]">
-          If an account exists for <strong className="font-semibold text-[#f5f0ff]">{email}</strong>, a password reset link is on
+        <p className="text-[15px] leading-relaxed text-[#d3dcee]">
+          If an account exists for <strong className="font-semibold text-[#f4f7fd]">{email}</strong>, a password reset link is on
           its way. Click it to set a new password. It works on any device, and only once. If you don&apos;t see it in a minute, check your spam folder.
         </p>
-        <p className="mt-4 text-[14px] leading-relaxed text-[#c3bbea]">
+        <p className="mt-4 text-[14px] leading-relaxed text-[#aab6cf]">
           Email shows a code instead of (or as well as) a link?{" "}
           <Link href={`/reset-password?mode=code&email=${encodeURIComponent(email.trim())}`} className="st-link">Enter the code here</Link>
         </p>

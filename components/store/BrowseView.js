@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import GameCard from "./GameCard";
 import { SearchIcon, CloseIcon } from "./Icons";
 import { GENRES } from "@/lib/catalog";
+import { BANNERS } from "@/lib/banners";
 
 // Search, genre and sort for the browse page. The pass (Free / Power Pass / Legend Pass) is chosen with the tabs above, so it
 // arrives here already decided (`tier`). Everything else lives in this component and is mirrored into the address bar, so a
@@ -46,7 +47,7 @@ export default function BrowseView({ games, soon, tier = null, initial = {} }) {
   const order = (a, b) => {
     if (sort === "az") return a.name.localeCompare(b.name);
     if (sort === "new") return (b.added || "").localeCompare(a.added || "") || a.order - b.order;
-    return a.order - b.order;
+    return (BANNERS[b.slug] ? 1 : 0) - (BANNERS[a.slug] ? 1 : 0) || a.order - b.order; // games with a banner lead
   };
   const live = games.filter(match).sort(order);
   const upcoming = soon.filter(match).sort(order);
@@ -58,22 +59,22 @@ export default function BrowseView({ games, soon, tier = null, initial = {} }) {
       <div className="flex flex-col lg:flex-row gap-3 lg:items-center">
         <label className="relative flex-1 min-w-0">
           <span className="sr-only">Search games</span>
-          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#a99fd6] pointer-events-none"><SearchIcon size={18} /></span>
+          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8d9bb8] pointer-events-none"><SearchIcon size={18} /></span>
           <input
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search by name, style or tag"
-            className="h-11 w-full rounded-xl bg-white/[0.07] border border-white/15 pl-11 pr-10 text-[15px] placeholder:text-[#a99fd6] outline-none focus:border-accentCyan transition-colors"
+            className="h-11 w-full rounded-xl bg-white/[0.07] border border-white/15 pl-11 pr-10 text-[15px] placeholder:text-[#8d9bb8] outline-none focus:border-accentCyan transition-colors"
           />
           {q && (
-            <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-[#c3bbea] hover:text-white hover:bg-white/10"><CloseIcon size={16} /></button>
+            <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-[#aab6cf] hover:text-white hover:bg-white/10"><CloseIcon size={16} /></button>
           )}
         </label>
         <label className="flex items-center gap-2.5 text-[13.5px] st-muted shrink-0">
           Sort by
-          <select value={sort} onChange={(e) => setSort(e.target.value)} className="h-11 rounded-xl bg-white/[0.07] border border-white/15 px-3 text-[14.5px] text-[#f5f0ff] outline-none focus:border-accentCyan">
-            {SORTS.map(([k, l]) => <option key={k} value={k} className="bg-[#1d1046]">{l}</option>)}
+          <select value={sort} onChange={(e) => setSort(e.target.value)} className="h-11 rounded-xl bg-white/[0.07] border border-white/15 px-3 text-[14.5px] text-[#f4f7fd] outline-none focus:border-accentCyan">
+            {SORTS.map(([k, l]) => <option key={k} value={k} className="bg-[#131c2e]">{l}</option>)}
           </select>
         </label>
       </div>

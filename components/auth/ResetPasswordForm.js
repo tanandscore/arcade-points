@@ -132,22 +132,22 @@ export default function ResetPasswordForm() {
   if (phase === "done") {
     return (
       <AuthFrame title="Password updated">
-        <p className="text-[15px] text-[#dcd5ff]">Taking you to your dashboard...</p>
+        <p className="text-[15px] text-[#d3dcee]">Taking you to your dashboard...</p>
       </AuthFrame>
     );
   }
   if (phase === "checking") {
     return (
       <AuthFrame title="Checking your link...">
-        <p className="text-[15px] text-[#dcd5ff]">This only takes a moment.</p>
+        <p className="text-[15px] text-[#d3dcee]">This only takes a moment.</p>
       </AuthFrame>
     );
   }
   if (phase === "problem") {
     return (
       <AuthFrame title="This link didn't work">
-        <p className="text-[15px] leading-relaxed text-[#dcd5ff]">{problem}</p>
-        {diag && <p className="mt-3 break-words font-mono text-[11px] text-[#8f86bd]">{diag}</p>}
+        <p className="text-[15px] leading-relaxed text-[#d3dcee]">{problem}</p>
+        {diag && <p className="mt-3 break-words font-mono text-[11px] text-[#8492ad]">{diag}</p>}
         <Link href="/forgot-password" className="st-btn st-btn-primary mt-5 w-full">Request a new link</Link>
         <button type="button" onClick={() => { setError(""); setMode("code"); setPhase("ready"); }} className="st-link mt-4 block w-full text-center text-[14px]">
           My email shows a code
@@ -161,7 +161,7 @@ export default function ResetPasswordForm() {
       <form onSubmit={handleSubmit}>
         {mode === "code" && (
           <>
-            <p className="mb-4 text-[14px] leading-relaxed text-[#c3bbea]">Enter the email address on your account and the code from the reset email.</p>
+            <p className="mb-4 text-[14px] leading-relaxed text-[#aab6cf]">Enter the email address on your account and the code from the reset email.</p>
             <label htmlFor="rp-email" className="st-label">Email</label>
             <input id="rp-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" className="st-input" placeholder="you@example.com" />
             <label htmlFor="rp-code" className="st-label mt-4">Code from the email</label>

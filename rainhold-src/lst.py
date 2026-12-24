@@ -1,0 +1,5 @@
+from moc import *
+import glob
+for f in "16_17 16_35 16_41 16_43 16_51 16_52 16_53 143_01 143_02 143_03 143_04 143_32 143_38 143_42 141_01 141_29 141_31 141_32 141_33 139_12 139_10 102_22 102_23 102_24 102_26 102_27 102_28 102_05 102_06 102_08 102_33 102_03 102_11 102_15 69_01 69_06 69_20 69_24 69_16 69_34 104_06 104_09 104_37 104_53 104_56 127_03 127_04 127_05 127_06 127_09 127_11 127_13 127_15 127_16 127_17 127_19 127_20 35_01 35_17 09_01 09_12 91_29 91_33 139_02 140_06".split():
+    r=retarget(bvh(f)); X=fk(r['G'],r['pel']); p=gaussian_filter1d(r['pel'],12,axis=0); v=np.gradient(p,r['dt'],axis=0); s=np.hypot(v[:,0],v[:,2]); a=X['thigh_l']-X['thigh_r']; y=np.unwrap(np.arctan2(-a[:,2],a[:,0])); mv=np.unwrap(np.arctan2(v[:,0],v[:,2])); rel=np.degrees(np.median(np.abs(np.angle(np.exp(1j*(mv-y))))))
+    print(f,'T%.1f'%(len(p)*r['dt']),'spd %.1f %.1f %.1f'%(s.min(),np.median(s),s.max()),'yaw %.0f'%np.degrees(y[-1]-y[0]),'rel %.0f'%rel,'hip %.2f'%p[:,1].mean(),'foot %.2f'%min(X['foot_l'][:,1].min(),X['foot_r'][:,1].min()))

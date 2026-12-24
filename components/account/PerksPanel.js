@@ -60,7 +60,7 @@ export default function PerksPanel({ isSubscriber, currentAvatarId, currentTheme
           <div className="st-panel p-5" style={{ boxShadow: `inset 0 0 0 2px ${th.accent}, 0 0 24px ${th.glow}` }}>
             <p className="st-muted text-[13px] mb-3">Your look: this is how other players see you.</p>
             <div className="flex items-center gap-3">
-              <div className="w-14 h-14 rounded-full flex items-center justify-center text-3xl bg-bgPanel3 border" style={{ borderColor: av ? av.color : "rgba(169,159,214,0.3)" }}>
+              <div className="w-14 h-14 rounded-full flex items-center justify-center text-3xl bg-bgPanel3 border" style={{ borderColor: av ? av.color : "rgba(150, 168, 205,0.3)" }}>
                 {av ? <span className={av.animationClass} style={{ color: av.color }}>{av.icon}</span> : <span className="text-textDim text-xs">?</span>}
               </div>
               <div>
@@ -87,7 +87,7 @@ export default function PerksPanel({ isSubscriber, currentAvatarId, currentTheme
             onClick={() => save("avatar_id", null, setAvatarId)}
             disabled={saving === "avatar_id"}
             className="w-11 h-11 rounded-full border flex items-center justify-center text-textDim text-[11px] font-semibold disabled:opacity-40"
-            style={{ borderColor: !avatarId ? "#3ee6e0" : "rgba(169,159,214,0.3)" }}
+            style={{ borderColor: !avatarId ? "#3ee6e0" : "rgba(150, 168, 205,0.3)" }}
           >
             None
           </button>
@@ -97,7 +97,7 @@ export default function PerksPanel({ isSubscriber, currentAvatarId, currentTheme
               onClick={() => save("avatar_id", a.id, setAvatarId)}
               disabled={saving === "avatar_id"}
               className="w-11 h-11 rounded-full border flex items-center justify-center text-lg disabled:opacity-40"
-              style={{ borderColor: avatarId === a.id ? a.color : "rgba(169,159,214,0.3)" }}
+              style={{ borderColor: avatarId === a.id ? a.color : "rgba(150, 168, 205,0.3)" }}
             >
               <span className={a.animationClass} style={{ color: a.color }}>
                 {a.icon}
@@ -116,7 +116,7 @@ export default function PerksPanel({ isSubscriber, currentAvatarId, currentTheme
               onClick={() => save("theme_id", t.id, setThemeId)}
               disabled={saving === "theme_id"}
               className="px-3.5 py-2 rounded-lg border text-[13px] font-semibold disabled:opacity-40 flex items-center gap-2"
-              style={{ borderColor: themeId === t.id ? t.accent : "rgba(169,159,214,0.3)", color: t.accent }}
+              style={{ borderColor: themeId === t.id ? t.accent : "rgba(150, 168, 205,0.3)", color: t.accent }}
             >
               <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: t.accent }} />
               {t.name}
@@ -132,7 +132,7 @@ export default function PerksPanel({ isSubscriber, currentAvatarId, currentTheme
             onClick={() => save("cosmetic_badge", null, setBadgeId)}
             disabled={saving === "cosmetic_badge"}
             className="px-3.5 py-2 rounded-lg border text-[13px] font-semibold text-textDim disabled:opacity-40"
-            style={{ borderColor: !badgeId ? "#3ee6e0" : "rgba(169,159,214,0.3)" }}
+            style={{ borderColor: !badgeId ? "#3ee6e0" : "rgba(150, 168, 205,0.3)" }}
           >
             None
           </button>
@@ -142,7 +142,7 @@ export default function PerksPanel({ isSubscriber, currentAvatarId, currentTheme
               onClick={() => save("cosmetic_badge", b.id, setBadgeId)}
               disabled={saving === "cosmetic_badge"}
               className="px-3.5 py-2 rounded-lg border text-[13px] font-semibold text-textLight disabled:opacity-40"
-              style={{ borderColor: badgeId === b.id ? "#3ee6e0" : "rgba(169,159,214,0.3)" }}
+              style={{ borderColor: badgeId === b.id ? "#3ee6e0" : "rgba(150, 168, 205,0.3)" }}
             >
               {b.icon} {b.label}
             </button>

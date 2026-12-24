@@ -54,7 +54,7 @@ export default function SubscriptionBox({ subscription, planId, planName, userId
     <div>
       {subscription.cancel_at_period_end ? (
         <>
-          <p className="text-[14.5px] text-[#f5f0ff]">Your subscription is cancelled and won&apos;t renew.</p>
+          <p className="text-[14.5px] text-[#f4f7fd]">Your subscription is cancelled and won&apos;t renew.</p>
           {periodEndLabel && (
             <p className="text-[13.5px] text-accentCyan mt-1.5">
               You still have full access until <span className="text-textLight">{periodEndLabel}</span>.
@@ -74,7 +74,7 @@ export default function SubscriptionBox({ subscription, planId, planName, userId
         </>
       ) : (
         <>
-          <p className="text-[14.5px] text-[#f5f0ff] leading-relaxed">
+          <p className="text-[14.5px] text-[#f4f7fd] leading-relaxed">
             {periodEndLabel ? (
               <>Active. Renews automatically on <span className="font-semibold">{periodEndLabel}</span>.</>
             ) : (
@@ -95,7 +95,7 @@ export default function SubscriptionBox({ subscription, planId, planName, userId
           <p className="st-muted text-[12.5px] mt-2.5">Opens Fungies, our payment partner, where your invoices and payment method live.</p>
           {confirming && (
             <div className="mt-4 rounded-xl p-4" style={{ background: "rgba(255,62,165,.08)", boxShadow: "inset 0 0 0 1px rgba(255,62,165,.35)" }}>
-              <p className="text-[13.5px] text-[#e6e0ff] leading-relaxed">
+              <p className="text-[13.5px] text-[#dbe3f3] leading-relaxed">
                 You&apos;ll keep access until {periodEndLabel || "the end of your current billing period"}. There is no refund for the remaining days,
                 but nothing more will be charged after that.
               </p>

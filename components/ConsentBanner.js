@@ -27,8 +27,8 @@ export default function ConsentBanner() {
           <Link href="/privacy#cookies" className="text-accentCyan underline">Details</Link>
         </p>
         <div className="flex gap-2 shrink-0">
-          <button type="button" onClick={() => choose(false)} className="font-mono text-[11px] px-4 py-2.5 rounded-md border border-lineColor text-textLight hover:bg-bgPanel3">Essential only</button>
-          <button type="button" onClick={() => choose(true)} className="font-mono text-[11px] px-4 py-2.5 rounded-md bg-accentCyan text-bgDeep font-bold">Allow analytics</button>
+          <button type="button" onClick={() => choose(false)} className="st-btn st-btn-sm st-btn-ghost">Essential only</button>
+          <button type="button" onClick={() => choose(true)} className="st-btn st-btn-sm st-btn-primary">Allow analytics</button>
         </div>
       </div>
     </div>

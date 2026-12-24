@@ -4,6 +4,8 @@ import BrowseView from "@/components/store/BrowseView";
 import { getGames, getComingSoon } from "@/lib/games";
 import { getViewer } from "@/lib/viewer";
 import { TIERS } from "@/lib/catalog";
+import { PageBanner } from "@/components/store/WideBanner";
+import { ART } from "@/lib/banners";
 
 export const metadata = {
   title: "Browse games",
@@ -27,18 +29,15 @@ export default async function BrowsePage({ searchParams }) {
       ? "Our free 3D games. Play right away. No card, no catch."
       : tier === "power"
       ? "Bigger, deeper games with bosses and many levels. Power Pass also includes every Free game."
-      : "The four flagship 3D games. Legend Pass also includes every Power Pass and Free game. Laptop or desktop."
+      : "The flagship 3D games. Legend Pass also includes every Power Pass and Free game. Laptop or desktop."
     : "Everything on Tap & Score, from quick free games to full 3D flagships.";
 
   return (
     <div className="min-h-screen bg-bgDeep text-textLight">
       <Navbar username={v.username} points={v.points} isAdmin={v.isAdmin} />
-      <main className="st-container pt-1 pb-16">
-        <StoreTabs active={tier || "all"} home={v.user ? "/dashboard" : "/"} />
-        <header className="mt-5 mb-7">
-          <h1 className="st-h1" style={{ fontSize: "clamp(1.9rem, 4vw, 2.8rem)", color: t ? t.color : undefined }}>{heading}</h1>
-          <p className="st-muted mt-2 text-[15.5px] max-w-[62ch]">{blurb}</p>
-        </header>
+      <main className="st-container pb-16">
+        <PageBanner art={{ free: ART.starbreak, power: ART.crew, legend: ART.operationblacksite, retro: ART.retro }[tier] || ART.dustwater} title={heading} sub={blurb} />
+        <div className="-mt-4 mb-5"><StoreTabs active={tier || "all"} home={v.user ? "/dashboard" : "/"} /></div>
         <BrowseView
           key={tier || "all"}
           games={games.map(lite)}

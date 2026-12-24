@@ -46,7 +46,7 @@ export default async function PublicProfilePage({ params }) {
         <div className="max-w-4xl">
           <section
             className="st-panel p-5 sm:p-7"
-            style={theme ? { borderColor: theme.accent, borderWidth: 2, background: "#1d1046", boxShadow: `0 0 24px ${theme.glow}` } : undefined}
+            style={theme ? { borderColor: theme.accent, borderWidth: 2, background: "#131c2e", boxShadow: `0 0 24px ${theme.glow}` } : undefined}
           >
             <div className="flex flex-wrap items-center justify-between gap-5">
               <div className="flex min-w-0 items-center gap-4">
@@ -82,14 +82,14 @@ export default async function PublicProfilePage({ params }) {
               </div>
               <div className="text-right">
                 <p className="st-h2 text-accentCyan">Level {profile.xp.level}</p>
-                <p className="text-[13px] tabular-nums text-[#a99fd6]">{profile.xp.xp.toLocaleString()} XP</p>
+                <p className="text-[13px] tabular-nums text-[#8d9bb8]">{profile.xp.xp.toLocaleString()} XP</p>
               </div>
             </div>
             <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/10">
               <div className="h-full rounded-full bg-accentCyan" style={{ width: `${Math.round(profile.xp.progress * 100)}%` }} />
             </div>
             {isOwnProfile && (
-              <p className="mt-3 flex flex-wrap items-center gap-x-3 text-[13.5px] text-[#a99fd6]">
+              <p className="mt-3 flex flex-wrap items-center gap-x-3 text-[13.5px] text-[#8d9bb8]">
                 This is how your profile looks to other players.
                 <Link href="/account" className="st-link">Edit your account</Link>
               </p>
@@ -100,7 +100,7 @@ export default async function PublicProfilePage({ params }) {
             {stats.map(([label, value]) => (
               <li key={label} className="st-band col-span-1 px-4 py-4 max-sm:last:col-span-2">
                 <p className="st-h2 tabular-nums" style={{ fontSize: "1.3rem" }}>{value}</p>
-                <p className="mt-1 text-[13px] text-[#c3bbea]">{label}</p>
+                <p className="mt-1 text-[13px] text-[#aab6cf]">{label}</p>
               </li>
             ))}
           </ul>

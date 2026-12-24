@@ -1,0 +1,2 @@
+set -e; cd /home/claude/rain/web; npx esbuild src/main.js --bundle --minify --format=esm --outfile=public/main.js 2>&1 | grep -iE "error|warn" -A8 || true
+B=$(cd public; cat city.bin city.json anim.* story.json staff.json vo.* c/tam.glb c/bram.glb c/ilse.glb c/warden.glb c/stoker.glb c/reckoner.glb | wc -c); V=$(cat public/main.js public/city.bin public/c/*.glb index.src.html | md5sum | cut -c1-8); sed "s/@B@/$B/;s/@V@/$V/g" index.src.html > public/index.html; echo bytes $B v $V

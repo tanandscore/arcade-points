@@ -109,8 +109,8 @@ export default function SignupForm() {
   if (checkEmail) {
     return (
       <AuthFrame title="Check your email" sub="One more step before you can play.">
-        <p className="text-[15px] leading-relaxed text-[#dcd5ff]">
-          We sent a confirmation link to <strong className="font-semibold text-[#f5f0ff]">{email}</strong>. Click it, then come back and log in.
+        <p className="text-[15px] leading-relaxed text-[#d3dcee]">
+          We sent a confirmation link to <strong className="font-semibold text-[#f4f7fd]">{email}</strong>. Click it, then come back and log in.
         </p>
         <Link href={loginHref} className="st-btn st-btn-primary mt-5 w-full">Go to log in</Link>
       </AuthFrame>
@@ -165,7 +165,7 @@ export default function SignupForm() {
           className="st-input"
           placeholder="At least 6 characters"
         />
-        <label htmlFor="su-country" className="st-label mt-4">Country <span className="font-normal text-[#a99fd6]">(shown on leaderboards)</span></label>
+        <label htmlFor="su-country" className="st-label mt-4">Country <span className="font-normal text-[#8d9bb8]">(shown on leaderboards)</span></label>
         <select
           id="su-country"
           value={country}
@@ -182,11 +182,11 @@ export default function SignupForm() {
             </option>
           ))}
         </select>
-        <label className="mt-5 flex cursor-pointer items-start gap-3 text-[13.5px] leading-snug text-[#c3bbea]">
+        <label className="mt-5 flex cursor-pointer items-start gap-3 text-[13.5px] leading-snug text-[#aab6cf]">
           <input type="checkbox" checked={ageOk} onChange={(e) => setAgeOk(e.target.checked)} className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-[#3ee6e0]" />
           <span>I am at least {MIN_AGE} years old.</span>
         </label>
-        <label className="mt-3 flex cursor-pointer items-start gap-3 text-[13.5px] leading-snug text-[#c3bbea]">
+        <label className="mt-3 flex cursor-pointer items-start gap-3 text-[13.5px] leading-snug text-[#aab6cf]">
           <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-[#3ee6e0]" />
           <span>I agree to the <Link href="/terms" target="_blank" className="st-link">Terms of Service</Link> and have read the <Link href="/privacy" target="_blank" className="st-link">Privacy Policy</Link>.</span>
         </label>

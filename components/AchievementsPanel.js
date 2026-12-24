@@ -35,27 +35,27 @@ export default function AchievementsPanel({ username }) {
       <div className="grid sm:grid-cols-2 gap-3">
         {achievements.map((a) => {
           const unlocked = !!a.unlockedAt;
-          const tierColor = TIER_COLORS[a.tier] || "#a99fd6";
+          const tierColor = TIER_COLORS[a.tier] || "#8d9bb8";
           return (
             <div
               key={a.id}
               className="rounded-2xl p-4 flex gap-3.5 items-start"
               style={{
-                boxShadow: `inset 0 0 0 1px ${unlocked ? `${tierColor}99` : "rgba(169,159,214,0.22)"}`,
+                boxShadow: `inset 0 0 0 1px ${unlocked ? `${tierColor}99` : "rgba(150, 168, 205,0.22)"}`,
                 background: unlocked ? "rgba(255,255,255,0.045)" : "transparent",
                 opacity: unlocked ? 1 : 0.6,
               }}
             >
               <div
                 className="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0"
-                style={{ background: unlocked ? `${tierColor}22` : "rgba(169,159,214,0.1)" }}
+                style={{ background: unlocked ? `${tierColor}22` : "rgba(150, 168, 205,0.1)" }}
               >
                 {unlocked ? a.icon : "🔒"}
               </div>
               <div className="min-w-0">
                 <p className="text-[15px] font-semibold text-textLight leading-snug">{a.name}</p>
                 <p className="st-muted text-[13px] mt-0.5 leading-snug">{a.description}</p>
-                <div className="flex items-center gap-x-2.5 gap-y-1 mt-2 flex-wrap text-[12px] text-[#a99fd6]">
+                <div className="flex items-center gap-x-2.5 gap-y-1 mt-2 flex-wrap text-[12px] text-[#8d9bb8]">
                   <span className="capitalize font-semibold px-2 py-0.5 rounded-full" style={{ color: tierColor, boxShadow: `inset 0 0 0 1px ${tierColor}66` }}>
                     {a.tier}
                   </span>

@@ -1,0 +1,5 @@
+import {strip,ev,b,s} from './strip.mjs'; import fs from 'fs';
+const C={a:[0,1.9,-3,0,2.4,-40,55],b:[4.2,1.6,-20,-6,2.6,-34,55],c:[0,2.2,-74,1,3,-98,50],d:[33,1.9,-43,50,3.2,-62,60],e:[46,1.6,-46,46,5,-60,55],f:[96,2.1,-6,96,2.8,-40,60],g:[90,1.5,-26,86,2.4,-46,58],h:[144,1.8,-4,144,1.7,-40,62],i:[206,2,-10,230,3,-30,62],j:[230,1.8,-44,230,5,-20,65]};
+for(const k of(process.argv[2]||'a,b,c,d,e,f,g,h,i,j').split(',')){ const d=await ev(async([c,k])=>{ mk([]); RH.G.party=[]; mk([['tam',0,-40,0]]); if(RH.W.map!='under'){RH.G.mode='cine';await RH.setMap('under');} RH.U.uDawn.value=0; RH.U.uGain.value=+(window.GN||2.4); const p=RH.G.party[0]; if(p){const L=Math.hypot(c[3]-c[0],c[5]-c[2]);p.x=c[0]+(c[3]-c[0])/L*4;p.z=c[2]+(c[5]-c[2])/L*4;p.yaw=2;p.place();} cs(c); await RH.step(6); return document.querySelector('canvas').toDataURL('image/jpeg',.92); },[C[k],k]); fs.writeFileSync(`/tmp/u_${k}.jpg`,Buffer.from(d.split(',')[1],'base64')); }
+console.log(await ev(()=>JSON.stringify([window.oops,window.err,RH.R.info.render])));
+await b.close();s.close();

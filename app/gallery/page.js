@@ -34,7 +34,7 @@ export default async function GalleryPage() {
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-24 text-center">
           <div className="flex justify-center mb-4"><TierBadge tier="legend" size="lg" /></div>
           <h1 className="st-h1" style={{ fontSize: "clamp(2rem, 5vw, 3.6rem)" }}>Full 3D games, right in your browser</h1>
-          <p className="text-[#e6e0ff] text-[15.5px] sm:text-[17px] max-w-2xl mx-auto leading-relaxed mt-4 mb-8">
+          <p className="text-[#dbe3f3] text-[15.5px] sm:text-[17px] max-w-2xl mx-auto leading-relaxed mt-4 mb-8">
             The flagship games that come with Legend Pass, plus our newest free 3D games. {total} real screenshots, straight from the games. Nothing to download.
           </p>
           <div className="flex flex-wrap justify-center gap-3" style={{ "--acc": "#ff3ea5" }}>
@@ -59,7 +59,7 @@ export default async function GalleryPage() {
                 <div className="max-w-2xl">
                   <p className="text-[14px] font-semibold mb-1.5" style={{ color: accent }}>{s.kicker}</p>
                   <h2 className="st-h1 mb-3" style={{ fontSize: "clamp(1.7rem, 3.2vw, 2.4rem)" }}>{g?.icon} {g?.name || s.slug}</h2>
-                  <p className="text-[#e6e0ff] text-[15px] sm:text-[16px] leading-relaxed">{s.blurb}</p>
+                  <p className="text-[#dbe3f3] text-[15px] sm:text-[16px] leading-relaxed">{s.blurb}</p>
                   <div className="flex flex-wrap gap-2 mt-4">
                     {s.points.map((t) => <span key={t} className="st-chip">{t}</span>)}
                   </div>
@@ -74,7 +74,7 @@ export default async function GalleryPage() {
 
         <section className="st-panel p-8 sm:p-12 text-center" style={{ boxShadow: "inset 0 0 0 1px rgba(255,62,165,.4)" }}>
           <h2 className="st-h1" style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)" }}>Play all four</h2>
-          <p className="text-[#e6e0ff] text-[15.5px] max-w-xl mx-auto leading-relaxed mt-3 mb-6">
+          <p className="text-[#dbe3f3] text-[15.5px] max-w-xl mx-auto leading-relaxed mt-3 mb-6">
             One Legend Pass unlocks every flagship game, plus every Power Pass and Free game. Best on a laptop or desktop. Cancel any time.
           </p>
           <Link href="/pricing" className="st-btn st-btn-primary" style={{ "--acc": "#ff3ea5" }}>See Legend Pass{price ? `, ${price} a month` : ""}</Link>

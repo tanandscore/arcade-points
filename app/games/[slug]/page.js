@@ -1,3 +1,4 @@
+import { BANNERS } from "@/lib/banners";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { createServerSupabase } from "@/lib/supabaseServer";
@@ -257,17 +258,19 @@ export default async function GamePage({ params, searchParams }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       <Navbar username={username} points={totalPoints} isAdmin={profile?.is_admin} />
 
-      <main className="st-container pt-5 pb-16">
+      <div className="relative">
+      {!soon && (BANNERS[game.slug] || game.capsule) && <div className="st-backdrop" aria-hidden><img src={BANNERS[game.slug]?.src || game.shots?.[0]?.src || game.capsule} alt="" decoding="async" style={{ objectPosition: BANNERS[game.slug]?.pos }} /></div>}
+      <main className="st-container relative z-[1] pt-7 pb-16">
         <nav aria-label="Breadcrumb" className="text-[13.5px] st-muted flex items-center gap-2 flex-wrap">
           <Link href={home} className="hover:text-white">Store</Link>
           <span aria-hidden>/</span>
           <Link href={`/games?tier=${game.tier}`} className="hover:text-white" style={{ color: tone }}>{game.tierName}</Link>
           <span aria-hidden>/</span>
-          <span className="text-[#f5f0ff]" aria-current="page">{game.name}</span>
+          <span className="text-[#f4f7fd]" aria-current="page">{game.name}</span>
         </nav>
 
         <div className="mt-3 mb-5 flex items-center justify-between gap-4 flex-wrap">
-          <h1 className="st-h1" style={{ fontSize: "clamp(2rem, 4.4vw, 3.1rem)" }}>{game.name}</h1>
+          <h1 className="st-h1" style={{ fontSize: "clamp(2.3rem, 5.4vw, 4.4rem)" }}>{game.name}</h1>
           {!soon && <FavButton slug={game.slug} name={game.name} />}
         </div>
 
@@ -305,7 +308,7 @@ export default async function GamePage({ params, searchParams }) {
                   {game.features.map((f) => (
                     <li key={f} className="flex items-start gap-2.5 text-[15px] leading-snug">
                       <span className="mt-[3px] shrink-0" style={{ color: game.accentColor }}><CheckIcon size={16} /></span>
-                      <span className="text-[#e6e0ff]">{f}</span>
+                      <span className="text-[#dbe3f3]">{f}</span>
                     </li>
                   ))}
                 </ul>
@@ -321,13 +324,13 @@ export default async function GamePage({ params, searchParams }) {
                       {game.controls.map(([k, v]) => (
                         <tr key={k}>
                           <th scope="row" className="text-left font-mono text-[13.5px] font-semibold px-4 py-3 w-[44%] align-top" style={{ color: game.accentColor }}>{k}</th>
-                          <td className="px-4 py-3 text-[#e6e0ff]">{v}</td>
+                          <td className="px-4 py-3 text-[#dbe3f3]">{v}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-                {game.touchControls && <p className="st-muted text-[14px] mt-3"><span className="font-semibold text-[#f5f0ff]">On a phone or tablet:</span> {game.touchControls}</p>}
+                {game.touchControls && <p className="st-muted text-[14px] mt-3"><span className="font-semibold text-[#f4f7fd]">On a phone or tablet:</span> {game.touchControls}</p>}
               </section>
             )}
           </div>
@@ -356,6 +359,7 @@ export default async function GamePage({ params, searchParams }) {
           </div>
         )}
       </main>
+      </div>
     </div>
   );
 }

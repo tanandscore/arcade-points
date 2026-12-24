@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { TIERS, TIER_ORDER } from "@/lib/catalog";
 import FungiesSubscribeButton from "@/components/account/FungiesSubscribeButton";
-import { CheckIcon, ArrowRight } from "./Icons";
+import { CheckIcon } from "./Icons";
 
 const PERKS = {
   free: ["Cloud saves on every device", "Leaderboards, daily challenges and streaks"],
@@ -11,8 +11,8 @@ const PERKS = {
 const LEAD = { free: null, power: "Everything in Free", legend: "Everything in Power Pass" };
 const TAGLINE = {
   free: "Start playing in seconds. No card, no catch.",
-  power: "Bigger, deeper 2D games with levels, bosses and cloud saves.",
-  legend: "The four flagship games: full 3D racing, shooting and strategy.",
+  power: "Bigger adventures with stories, bosses and cloud saves.",
+  legend: "The flagship games: 3D racing, shooting and strategy.",
 };
 
 // The full side-by-side comparison for the pricing page. Server component: it only needs data, no hooks.
@@ -54,7 +54,7 @@ export default function PassCompare({ games, soon, plans, userId = null, current
             <p className="st-muted text-sm mt-1 min-h-[1.25rem]">
               {id === "free" ? "No card needed." : plan?.annual ? `or ${plan.annual} a year` : "Cancel any time."}
             </p>
-            <p className="mt-4 text-[15px] leading-relaxed text-[#e6e0ff]">{TAGLINE[id]}</p>
+            <p className="mt-4 text-[15px] leading-relaxed text-[#dbe3f3]">{TAGLINE[id]}</p>
 
             <div className="mt-5 pt-5 border-t border-white/10 flex-1">
               {LEAD[id] && (
@@ -63,16 +63,17 @@ export default function PassCompare({ games, soon, plans, userId = null, current
                 </p>
               )}
               <ul className="space-y-2.5">
-                {live.map((g) => (
+                {live.slice(0, 10).map((g) => (
                   <li key={g.slug}>
-                    <Link href={`/games/${g.slug}`} className="flex items-center gap-2.5 text-[14.5px] hover:underline underline-offset-4">
+                    <Link prefetch={false} href={`/games/${g.slug}`} className="flex items-center gap-2.5 text-[14.5px] hover:underline underline-offset-4">
                       <span className="w-6 text-center" aria-hidden>{g.icon}</span>
                       <span className="font-semibold">{g.name}</span>
                       <span className="st-muted text-[12.5px] ml-auto shrink-0">{g.style}</span>
                     </Link>
                   </li>
                 ))}
-                {upcoming.map((g) => (
+                {live.length > 10 && <li><Link href={`/games?tier=${id}`} className="st-link text-[14.5px] pl-[34px]">and {live.length - 10} more</Link></li>}
+                {upcoming.slice(0, live.length > 10 ? 0 : 2).map((g) => (
                   <li key={g.slug} className="flex items-center gap-2.5 text-[14.5px] opacity-60">
                     <span className="w-6 text-center" aria-hidden>{g.icon}</span>
                     <span className="font-semibold">{g.name}</span>
@@ -110,52 +111,12 @@ export default function PassCompare({ games, soon, plans, userId = null, current
                   accent={t.color}
                 />
               ) : (
-                <Link href={`/signup${nextQuery}`} className="st-btn st-btn-primary w-full">Sign up to get {t.name}</Link>
+                <Link href={`/signup${nextQuery}`} className="st-btn st-pass w-full" style={{ "--tc": t.color }}>Sign up to get {t.name}</Link>
               )}
             </div>
           </section>
         );
       })}
     </div>
-  );
-}
-
-// The small version shown at the bottom of the store home: only the passes the player does not have yet, one slim row each.
-export function PassBand({ tier = null, plans, counts }) {
-  const offers = ["power", "legend"].filter((id) => TIERS[id].rank > (tier ? TIERS[tier].rank : -1));
-  if (!offers.length) return null;
-  const line = {
-    power: (c) => `${c.power || "More"} deeper 2D games with bosses, levels and cloud saves. Includes every Free game.`,
-    legend: (c) => `${c.legend || 4} flagship 3D games: street racing, tactical shooting and two strategy epics. Includes everything else.`,
-  };
-  return (
-    <section aria-label="Passes" className="space-y-4">
-      {offers.map((id) => {
-        const t = TIERS[id];
-        const plan = plans?.[id];
-        return (
-          <Link
-            key={id}
-            href="/pricing"
-            className="st-panel group p-5 sm:p-6 flex flex-wrap items-center gap-x-6 gap-y-3 transition-transform hover:-translate-y-0.5"
-            style={{ boxShadow: `inset 0 0 0 1px ${t.color}55` }}
-          >
-            <div className="min-w-0 flex-1 basis-[260px]">
-              <h3 className="st-h2" style={{ color: t.color }}>{t.name}</h3>
-              <p className="st-muted text-[14.5px] leading-relaxed mt-1.5 max-w-[56ch]">{line[id](counts)}</p>
-            </div>
-            <div className="flex items-center gap-4 shrink-0">
-              {plan?.monthly && (
-                <p className="text-right leading-tight">
-                  <span className="block st-h2">{plan.monthly}</span>
-                  <span className="st-muted text-xs">per month</span>
-                </p>
-              )}
-              <span className="st-link text-sm inline-flex items-center gap-1.5">Compare <ArrowRight size={14} /></span>
-            </div>
-          </Link>
-        );
-      })}
-    </section>
   );
 }

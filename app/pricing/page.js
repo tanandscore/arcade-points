@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
+import PageHeader from "@/components/store/PageHeader";
 import PassCompare from "@/components/store/PassCompare";
 import { getGames, getComingSoon, getPassPlans } from "@/lib/games";
 import { getViewer } from "@/lib/viewer";
@@ -23,14 +24,8 @@ export default async function PricingPage() {
   return (
     <div className="min-h-screen bg-bgDeep text-textLight">
       <Navbar username={v.username} points={v.points} isAdmin={v.isAdmin} />
-      <main className="st-container pt-9 pb-16">
-        <header className="max-w-3xl">
-          <h1 className="st-h1" style={{ fontSize: "clamp(2rem, 4.4vw, 3.1rem)" }}>Choose how far you want to go</h1>
-          <p className="st-muted mt-3 text-[16px] leading-relaxed">
-            Start free, then add a pass when you want bigger games. Subscriptions renew monthly or yearly. See our{" "}
-            <Link href="/refund-policy" className="st-link">refund and cancellation policy</Link>.
-          </p>
-        </header>
+      <main className="st-container pb-16">
+        <PageHeader art="valoria" title="Choose how far you want to go" sub={<>Start free, then add a pass when you want bigger games. Subscriptions renew monthly or yearly. See our{" "} <Link href="/refund-policy" className="st-link">refund and cancellation policy</Link>.</>} />
 
         <div className="mt-9">
           <PassCompare games={games} soon={soon} plans={plans} userId={v.user?.id || null} current={v.isAdmin ? "legend" : v.tier} />

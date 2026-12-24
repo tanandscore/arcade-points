@@ -43,7 +43,7 @@ export default function MaintenanceClient({ from }) {
   return (
     <div>
       <div className="st-band mb-5 mt-6 px-4 py-3.5 text-left" style={{ borderColor: "rgba(62,230,224,0.35)", background: "rgba(62,230,224,0.08)" }}>
-        <p className="text-[14px] leading-relaxed text-[#dcd5ff]">
+        <p className="text-[14px] leading-relaxed text-[#d3dcee]">
           Your game progress is saved. You&apos;ll be taken right back to what you were doing the moment we&apos;re back.
           Games with save support pick up exactly where you left off.
         </p>
@@ -51,7 +51,7 @@ export default function MaintenanceClient({ from }) {
       <button type="button" onClick={checkStatus} disabled={checking} className="st-btn st-btn-ghost st-btn-sm">
         {checking ? "Checking..." : "Check now"}
       </button>
-      <p className="mt-3 text-[13px] text-[#a99fd6]">
+      <p className="mt-3 text-[13px] text-[#8d9bb8]">
         {error ? "Couldn't reach the server. We'll keep trying automatically." : "Checking automatically every 15 seconds."}
       </p>
     </div>

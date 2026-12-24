@@ -17,8 +17,7 @@ export default function StoreTabs({ active = "featured", home = "/" }) {
   return (
     <nav aria-label="Store sections" className="st-tabs">
       {tabs.map((t) => (
-        <Link key={t.id} href={t.href} className="st-tab" aria-current={active === t.id ? "page" : undefined} style={t.color ? { "--tc": t.color } : undefined}>
-          {t.color && <i aria-hidden />}
+        <Link key={t.id} href={t.href} className="st-tab" aria-current={active === t.id ? "page" : undefined}>
           {t.label}
         </Link>
       ))}

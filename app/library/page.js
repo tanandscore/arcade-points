@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
+import PageHeader from "@/components/store/PageHeader";
 import GameCard from "@/components/store/GameCard";
 import Shelf from "@/components/store/Shelf";
 import FavShelf from "@/components/store/FavShelf";
@@ -61,9 +62,8 @@ export default async function LibraryPage() {
   return (
     <div className="min-h-screen bg-bgDeep text-textLight">
       <Navbar username={v.username} points={v.points} isAdmin={v.isAdmin} />
-      <main className="st-container pt-7 pb-16">
-        <h1 className="st-h1" style={{ fontSize: "clamp(1.9rem, 4vw, 2.8rem)" }}>Your library</h1>
-        <p className="st-muted mt-2 text-[15.5px]">{playable.length} {playable.length === 1 ? "game" : "games"} ready to play{v.isAdmin ? " (admin: everything is unlocked)" : ""}.</p>
+      <main className="st-container pb-16">
+        <PageHeader art="crew" title="Your library" sub={<>{playable.length} {playable.length === 1 ? "game" : "games"} ready to play{v.isAdmin ? " (admin: everything is unlocked)" : ""}.</>} />
 
         <ul className="st-band mt-6 grid grid-cols-2 md:grid-cols-4 gap-4 px-5 py-5" aria-label="Your numbers">
           {stats.map(([n, l]) => (

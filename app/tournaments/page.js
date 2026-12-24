@@ -72,8 +72,8 @@ export default async function TournamentsPage() {
   return (
     <div className="min-h-screen bg-bgDeep text-textLight">
       <Navbar username={v.username} points={v.points} isAdmin={v.isAdmin} />
-      <main className="st-container pt-9 pb-16">
-        <PageHeader title="Tournaments" sub="Weekly and monthly competitive events." />
+      <main className="st-container pb-16">
+        <PageHeader art="operationblacksite" title="Tournaments" sub="Weekly and monthly competitive events." />
         <CommunityTabs active="tournaments" />
 
         <div className="mt-8 max-w-3xl space-y-6">
@@ -103,11 +103,11 @@ export default async function TournamentsPage() {
               <h2 className="st-h2 mt-3">{t.name}</h2>
               {t.description && <p className="st-muted mt-1.5 text-[15px] leading-relaxed">{t.description}</p>}
               <div className="mt-5">
-                <p className="mb-2 text-[13px] text-[#a99fd6]">Starts in</p>
+                <p className="mb-2 text-[13px] text-[#8d9bb8]">Starts in</p>
                 <TournamentCountdown targetIso={t.starts_at} size="md" align="start" />
               </div>
-              <p className="mt-5 text-[14px] text-[#c3bbea]">
-                <span className="text-[#a99fd6]">Games: </span>
+              <p className="mt-5 text-[14px] text-[#aab6cf]">
+                <span className="text-[#8d9bb8]">Games: </span>
                 {(t.game_slugs || []).map((slug) => gameBySlug[slug]?.name || slug).join(", ")}
               </p>
             </section>
@@ -122,11 +122,11 @@ export default async function TournamentsPage() {
                   return (
                     <li key={t.id} className="px-5 py-4">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                        <p className="font-semibold text-[#f5f0ff]">{t.name}</p>
-                        <p className="text-[13px] text-[#a99fd6]">{fmtDay(t.ends_at)}</p>
+                        <p className="font-semibold text-[#f4f7fd]">{t.name}</p>
+                        <p className="text-[13px] text-[#8d9bb8]">{fmtDay(t.ends_at)}</p>
                       </div>
                       {Object.keys(winners).length === 0 ? (
-                        <p className="mt-1.5 text-[14px] text-[#c3bbea]">No scores were recorded.</p>
+                        <p className="mt-1.5 text-[14px] text-[#aab6cf]">No scores were recorded.</p>
                       ) : (
                         <ul className="mt-2 space-y-1">
                           {(t.game_slugs || []).map((slug) => {
@@ -134,7 +134,7 @@ export default async function TournamentsPage() {
                             if (!w) return null;
                             const game = gameBySlug[slug];
                             return (
-                              <li key={slug} className="text-[14px] text-[#c3bbea]">
+                              <li key={slug} className="text-[14px] text-[#aab6cf]">
                                 {game?.icon} {game?.name || slug}: <span className="font-semibold text-accentAmber">{w.username}</span>{" "}
                                 <span className="tabular-nums">({w.value.toLocaleString()})</span>
                               </li>
@@ -163,7 +163,7 @@ function TournamentCard({ tournament, gameBySlug, standings, subscribed }) {
     <section className="st-panel p-5 sm:p-6" style={{ boxShadow: "inset 0 3px 0 #3ee6e0" }}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className="st-chip !border-accentCyan/50 !text-accentCyan"><i className="mr-1.5 h-2 w-2 animate-pulse rounded-full bg-accentCyan" />Live now</span>
-        <p className="text-[13px] text-[#a99fd6]">Ends {fmtUtc(tournament.ends_at)}</p>
+        <p className="text-[13px] text-[#8d9bb8]">Ends {fmtUtc(tournament.ends_at)}</p>
       </div>
       <h2 className="st-h2 mt-3">{tournament.name}</h2>
       {tournament.description && <p className="st-muted mt-1.5 text-[15px] leading-relaxed">{tournament.description}</p>}
@@ -180,8 +180,8 @@ function TournamentCard({ tournament, gameBySlug, standings, subscribed }) {
             // the results table underneath it.
             <div key={slug} className="st-band p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-[16px] font-semibold text-[#f5f0ff]">
-                  {game?.icon} {game?.name || slug} <span className="ml-1 text-[13.5px] font-normal text-[#a99fd6]">{duel ? "most wins" : "high score"}</span>
+                <p className="text-[16px] font-semibold text-[#f4f7fd]">
+                  {game?.icon} {game?.name || slug} <span className="ml-1 text-[13.5px] font-normal text-[#8d9bb8]">{duel ? "most wins" : "high score"}</span>
                 </p>
                 {game && (
                   subscribed ? (
@@ -192,14 +192,14 @@ function TournamentCard({ tournament, gameBySlug, standings, subscribed }) {
                 )}
               </div>
               {rows.length === 0 ? (
-                <p className="mt-3 text-[14px] text-[#c3bbea]">No scores yet. Be the first.</p>
+                <p className="mt-3 text-[14px] text-[#aab6cf]">No scores yet. Be the first.</p>
               ) : (
                 <ol className="mt-3 divide-y divide-white/10">
                   {rows.slice(0, 10).map((r, i) => (
                     <li key={r.userId} className="flex items-center gap-3 py-2 text-[14.5px]">
                       <RankMark rank={i + 1} />
-                      <span className="min-w-0 flex-1 truncate font-semibold text-[#f5f0ff]">{r.username}</span>
-                      <span className="tabular-nums text-[#c3bbea]">{r.value.toLocaleString()}</span>
+                      <span className="min-w-0 flex-1 truncate font-semibold text-[#f4f7fd]">{r.username}</span>
+                      <span className="tabular-nums text-[#aab6cf]">{r.value.toLocaleString()}</span>
                     </li>
                   ))}
                 </ol>

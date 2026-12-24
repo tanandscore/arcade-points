@@ -1,3 +1,4 @@
+import Logo from "@/components/store/Logo";
 import { createServerSupabase } from "@/lib/supabaseServer";
 import MaintenanceClient from "@/components/MaintenanceClient";
 
@@ -21,7 +22,7 @@ export default async function MaintenancePage({ searchParams }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-bgDeep px-4 text-textLight">
       <div className="max-w-sm text-center">
-        <p className="st-logo" style={{ fontSize: 14 }}>TAP<b>&amp;</b>SCORE</p>
+        <p className="st-logo" style={{ fontSize: 14 }}><Logo /></p>
         <h1 className="st-h1 mt-6" style={{ fontSize: "2rem" }}>We&apos;ll be right back</h1>
         <p className="st-muted mt-3 text-[15.5px] leading-relaxed">{message}</p>
         <MaintenanceClient from={from} />

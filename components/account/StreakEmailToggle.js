@@ -30,7 +30,7 @@ export default function StreakEmailToggle({ initialOptOut }) {
       <p className="st-muted text-[13.5px] mt-1.5 leading-relaxed">
         Get an email when your streak is about to break so you don&apos;t lose it by accident.
       </p>
-      <label className="flex items-center gap-3 mt-4 text-[14.5px] text-[#f5f0ff] cursor-pointer">
+      <label className="flex items-center gap-3 mt-4 text-[14.5px] text-[#f4f7fd] cursor-pointer">
         <input type="checkbox" checked={!optOut} disabled={saving} onChange={handleToggle} className="w-[18px] h-[18px] accent-[#3ee6e0]" />
         Email me when my streak is at risk
       </label>

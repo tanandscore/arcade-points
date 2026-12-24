@@ -46,7 +46,7 @@ export default function DeploymentGuard() {
 
   return (
     <div className="st-panel fixed bottom-20 left-1/2 z-[60] w-[92vw] max-w-sm -translate-x-1/2 p-4 shadow-2xl md:bottom-4" style={{ borderColor: "rgba(62,230,224,0.5)" }} role="status">
-      <p className="mb-3 text-[14px] leading-relaxed text-[#f5f0ff]">
+      <p className="mb-3 text-[14px] leading-relaxed text-[#f4f7fd]">
         A newer version of the site is ready. Finish what you&apos;re doing, then refresh whenever you like.
       </p>
       <div className="flex gap-2">

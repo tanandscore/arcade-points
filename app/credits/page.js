@@ -88,6 +88,16 @@ const GAME_ART = [
   ["Low Poly Classical Column (CC BY 4.0)", "chmonya200 (sketchfab.com/chmonya200)", "Wrath of Olympus: ruins"],
   ["Roman Greco Temple Aged (CC BY 4.0)", "mdsz13 (sketchfab.com/shaz13)", "Wrath of Olympus: the small temples"],
   ["Venus of Milo game asset (CC BY 4.0)", "Alfon L.B (sketchfab.com/alchocospartan)", "Wrath of Olympus: the statues"],
+  ["BS-V1 Cyborg; Suzan (CC BY 4.0, adapted)", "Blue Spirit (sketchfab.com)", "Rainhold: Tam and Ilse"],
+  ["Balthazar; Sci-Fi Officer; Robot Unit; Your ex-wife's new husband (CC BY 4.0, adapted)", "Jungle Jim (sketchfab.com)", "Rainhold: Bram, the wardens and other characters"],
+  ["Steampunk Spider (CC BY 4.0, adapted)", "_surovic_ (sketchfab.com)", "Rainhold: the spider machine"],
+  ["Alice; Man In Coat; The Morser 16; Little Rusty Steampunk Robot-assistant (CC BY 4.0, adapted)", "Don Adam, Saitam, anonDutch, Moonlightlll (sketchfab.com)", "Rainhold: characters and machines"],
+  ["Futuristic cable car; T200 Dieselpunk Mech; Drone Steampank; Sci-Fi Robotic Hound (CC BY 4.0, adapted)", "Nazareno_rojas, Valentin Winkelmann, verka, zaina (sketchfab.com)", "Rainhold: the cable car and machines"],
+  ["Carla Rigged 001; Steampunk Styled Combat Diving Suit; Crab tank WIP; Wooden Boat (CC BY 4.0, adapted)", "Renderpeople, HighPolyDensity, TBONE Creates, donnichols (sketchfab.com)", "Rainhold: characters, the undercity boss and boats"],
+  ["HALDREON The Halo of the Forsworn (CC BY 4.0, adapted and rigged)", "Atahan3D (sketchfab.com)", "Rainhold: the Precentor and his sword"],
+  ["Kingslayer Assassin - Dark Fantasy (CC BY 4.0, adapted and rigged)", "Pigcraft (sketchfab.com)", "Rainhold: the monks of the Choir"],
+  ["Angel statue (CC BY 4.0, adapted)", "AK STUDIO (sketchfab.com)", "Rainhold: statues in the Choir"],
+  ["Mixamo and Quaternius animations; Poly Haven surfaces (CC0); Kokoro speech model (Apache 2.0)", "Adobe, Quaternius, Poly Haven, hexgrad", "Rainhold: movement, surfaces and voices"],
   ["Colt Navy 1851 (CC BY 4.0), Henry Lever-Action Rifle (CC BY 4.0)", "iedalton, Zverev Kirill (sketchfab.com)", "Dustwater: revolver and rifle"],
   ["Title Midnight, Rigged and Animated Western Horse (CC BY 4.0, simplified and recoloured)", "Hoodbooger420 (sketchfab.com/Hoodbooger420)", "Dustwater: the horses"],
   ["Microsoft Rocketbox avatars and animations (MIT licence, Copyright (c) 2020 Microsoft)", "Microsoft (github.com/microsoft/Microsoft-Rocketbox)", "Dustwater: townsfolk and their movement"],
@@ -276,9 +286,9 @@ export default function CreditsPage() {
         <ul className="mt-4 space-y-3">
           {WORKS.map(([title, author, inGame]) => (
             <li key={title} className="st-band p-4">
-              <p className="text-[15px] font-semibold text-[#f5f0ff]">{title}</p>
+              <p className="text-[15px] font-semibold text-[#f4f7fd]">{title}</p>
               <p className="text-[14px] mt-0.5">by {author}</p>
-              <p className="text-[13.5px] mt-1 text-[#a99fd6]">In the game: {inGame}</p>
+              <p className="text-[13.5px] mt-1 text-[#8d9bb8]">In the game: {inGame}</p>
             </li>
           ))}
         </ul>
@@ -288,9 +298,9 @@ export default function CreditsPage() {
         <ul className="mt-4 space-y-3">
           {SOLDIERS.map(([title, author, inGame]) => (
             <li key={title} className="st-band p-4">
-              <p className="text-[15px] font-semibold text-[#f5f0ff]">{title}</p>
+              <p className="text-[15px] font-semibold text-[#f4f7fd]">{title}</p>
               <p className="text-[14px] mt-0.5">by {author}</p>
-              <p className="text-[13.5px] mt-1 text-[#a99fd6]">In the game: {inGame}</p>
+              <p className="text-[13.5px] mt-1 text-[#8d9bb8]">In the game: {inGame}</p>
             </li>
           ))}
         </ul>
@@ -300,9 +310,9 @@ export default function CreditsPage() {
         <ul className="mt-4 space-y-3">
           {GUNS.map(([title, author, inGame]) => (
             <li key={title} className="st-band p-4">
-              <p className="text-[15px] font-semibold text-[#f5f0ff]">{title}</p>
+              <p className="text-[15px] font-semibold text-[#f4f7fd]">{title}</p>
               <p className="text-[14px] mt-0.5">by {author}</p>
-              <p className="text-[13.5px] mt-1 text-[#a99fd6]">In the game: {inGame}</p>
+              <p className="text-[13.5px] mt-1 text-[#8d9bb8]">In the game: {inGame}</p>
             </li>
           ))}
         </ul>
@@ -312,9 +322,9 @@ export default function CreditsPage() {
         <ul className="mt-4 space-y-3">
           {PROPS.map(([title, author, inGame]) => (
             <li key={title} className="st-band p-4">
-              <p className="text-[15px] font-semibold text-[#f5f0ff]">{title}</p>
+              <p className="text-[15px] font-semibold text-[#f4f7fd]">{title}</p>
               <p className="text-[14px] mt-0.5">by {author}</p>
-              <p className="text-[13.5px] mt-1 text-[#a99fd6]">In the game: {inGame}</p>
+              <p className="text-[13.5px] mt-1 text-[#8d9bb8]">In the game: {inGame}</p>
             </li>
           ))}
         </ul>
@@ -324,9 +334,9 @@ export default function CreditsPage() {
         <ul className="mt-4 space-y-3">
           {GAME_ART.map(([title, author, inGame]) => (
             <li key={title} className="st-band p-4">
-              <p className="text-[15px] font-semibold text-[#f5f0ff]">{title}</p>
+              <p className="text-[15px] font-semibold text-[#f4f7fd]">{title}</p>
               <p className="text-[14px] mt-0.5">by {author}</p>
-              <p className="text-[13.5px] mt-1 text-[#a99fd6]">In the game: {inGame}</p>
+              <p className="text-[13.5px] mt-1 text-[#8d9bb8]">In the game: {inGame}</p>
             </li>
           ))}
         </ul>

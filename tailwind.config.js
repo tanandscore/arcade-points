@@ -19,23 +19,23 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ink: "#0c0620",
+        ink: "#08101d",
         gold: "#ffc233",
-        bgDeep: "#12092b",
-        bgPanel: "#1d1046",
-        bgPanel2: "#241154",
-        bgPanel3: "#2a1560",
+        bgDeep: "#0b1220",
+        bgPanel: "#131c2e",
+        bgPanel2: "#1a2540",
+        bgPanel3: "#22304f",
         accentAmber: "#ffb703",
         accentCyan: "#3ee6e0",
         accentMagenta: "#ff3ea5",
-        textLight: "#f5f0ff",
-        textDim: "#c3bbea",
-        lineColor: "rgba(169,159,214,0.22)",
+        textLight: "#f4f7fd",
+        textDim: "#aab6cf",
+        lineColor: "rgba(150, 168, 205,0.22)",
       },
       fontFamily: {
         pixel: ["'Press Start 2P'", "cursive"],
-        display: ["'Bricolage Grotesque'", "'Space Grotesk'", "sans-serif"],
-        body: ["'Space Grotesk'", "sans-serif"],
+        display: ["Archivo", "'Space Grotesk'", "sans-serif"],
+        body: ["Archivo", "'Space Grotesk'", "sans-serif"],
         mono: ["'JetBrains Mono'", "monospace"],
       },
       // Two additions for the animated-avatar catalog (lib/avatars.js)

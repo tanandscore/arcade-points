@@ -28,8 +28,8 @@ export default async function ChangelogPage() {
   return (
     <div className="min-h-screen bg-bgDeep text-textLight">
       <Navbar username={v.username} points={v.points} isAdmin={v.isAdmin} />
-      <main className="st-container pt-9 pb-16">
-        <PageHeader title="What's new" sub="Real updates to the games and the site, as they ship." />
+      <main className="st-container pb-16">
+        <PageHeader art="crew" title="What's new" sub="Real updates to the games and the site, as they ship." />
         <CommunityTabs active="news" />
 
         <div className="mt-8 max-w-3xl">
@@ -43,7 +43,7 @@ export default async function ChangelogPage() {
                 <li key={entry.id} className="st-band px-5 py-5 sm:px-6">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <h2 className="st-h3" style={{ fontSize: "1.15rem" }}>{entry.title}</h2>
-                    <time dateTime={entry.published_at} className="shrink-0 text-[13px] text-[#a99fd6]">{fmtDate(entry.published_at)}</time>
+                    <time dateTime={entry.published_at} className="shrink-0 text-[13px] text-[#8d9bb8]">{fmtDate(entry.published_at)}</time>
                   </div>
                   {entry.game_slug && <span className="st-chip mt-2.5">{nameOf[entry.game_slug] || entry.game_slug}</span>}
                   <p className="st-muted mt-2.5 whitespace-pre-line text-[15px] leading-relaxed">{entry.body}</p>

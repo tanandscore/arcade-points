@@ -20,7 +20,7 @@ export default async function LegalPage({ title, lead, updated, toc, children })
         <header className="max-w-3xl">
           <h1 className="st-h1" style={{ fontSize: "clamp(2rem, 4.2vw, 2.9rem)" }}>{title}</h1>
           {lead && <div className="st-muted mt-3 text-[16px] leading-relaxed">{lead}</div>}
-          {updated && <p className="mt-3 text-[13.5px] text-[#a99fd6]">Last updated {updated}</p>}
+          {updated && <p className="mt-3 text-[13.5px] text-[#8d9bb8]">Last updated {updated}</p>}
         </header>
 
         {toc ? (

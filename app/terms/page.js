@@ -35,7 +35,7 @@ export default function TermsPage() {
           content appearing on Tap &amp; Score are the original work of, and exclusive property of, Tap &amp; Score,
           except where explicitly licensed from a third party.
         </p>
-        <p className="font-semibold text-[#f5f0ff]">
+        <p className="font-semibold text-[#f4f7fd]">
           No part of this Service — including but not limited to its games, code, designs, or written content —
           may be copied, reproduced, distributed, publicly displayed, modified, reverse-engineered, or used to
           create derivative works, in whole or in part, without our prior written permission.

@@ -21,7 +21,7 @@ export default function DailyQuest({ className = "" }) {
       </div>
       {m.streak > 0 && <p className="text-[14px] font-semibold text-accentAmber">{m.streak} day{m.streak === 1 ? "" : "s"} in a row</p>}
       <div className="flex-1 min-w-[220px] flex items-center justify-between gap-3 flex-wrap">
-        <p className="text-[14px]"><span className="font-semibold">Today&apos;s quest:</span> <span className="text-[#e6e0ff]">{quest.text}</span> <span className="st-muted">{done ? "Done" : `${have} of ${quest.need}`} · +{quest.xp} XP</span></p>
+        <p className="text-[14px]"><span className="font-semibold">Today&apos;s quest:</span> <span className="text-[#dbe3f3]">{quest.text}</span> <span className="st-muted">{done ? "Done" : `${have} of ${quest.need}`} · +{quest.xp} XP</span></p>
         {!done && <Link href={go} className="st-btn st-btn-sm st-btn-primary">Do it now</Link>}
       </div>
     </section>

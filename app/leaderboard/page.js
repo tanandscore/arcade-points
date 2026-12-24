@@ -31,7 +31,7 @@ export const metadata = {
 const RANGES = [
   { key: "top10", label: "Top 10", start: 0, end: 10, accent: "#ffb703" },
   { key: "next40", label: "11th – 50th", start: 10, end: 50, accent: "#3ee6e0" },
-  { key: "rest", label: `51st – ${LEADERBOARD_DISPLAY_LIMIT}th`, start: 50, end: LEADERBOARD_DISPLAY_LIMIT, accent: "#a99fd6" },
+  { key: "rest", label: `51st – ${LEADERBOARD_DISPLAY_LIMIT}th`, start: 50, end: LEADERBOARD_DISPLAY_LIMIT, accent: "#8d9bb8" },
 ];
 
 // the boards one game has: its own, plus any extra boards inside it (Midnight Burn: Mumbai Drift and Tokyo Drift)
@@ -77,8 +77,8 @@ export default async function LeaderboardPage({ searchParams }) {
   return (
     <div className="min-h-screen bg-bgDeep text-textLight">
       <Navbar username={v.username} points={v.points} isAdmin={v.isAdmin} />
-      <main className="st-container pt-9 pb-16">
-        <PageHeader
+      <main className="st-container pb-16">
+        <PageHeader art="starbreak"
           title="Leaderboard"
           sub={activeGame === "overall" ? "Total points across every game." : `Best scores in ${title}.`}
         />
@@ -127,13 +127,13 @@ export default async function LeaderboardPage({ searchParams }) {
                               <CountryTag code={row.country} />
                               {row.isPremium && <PremiumBadge />}
                               {canLink ? (
-                                <Link href={`/players/${encodeURIComponent(row.username)}`} className="truncate font-semibold text-[#f5f0ff] hover:underline">{row.username}</Link>
+                                <Link href={`/players/${encodeURIComponent(row.username)}`} className="truncate font-semibold text-[#f4f7fd] hover:underline">{row.username}</Link>
                               ) : (
-                                <span className="truncate font-semibold text-[#f5f0ff]">{row.username}</span>
+                                <span className="truncate font-semibold text-[#f4f7fd]">{row.username}</span>
                               )}
                               {isMe && <span className="st-chip ml-2 !h-5 !px-2 !text-[11px]">You</span>}
                             </span>
-                            <span className="font-semibold tabular-nums" style={{ color: rank <= 3 ? "#ffb703" : "#f5f0ff" }}>{row.total.toLocaleString()}</span>
+                            <span className="font-semibold tabular-nums" style={{ color: rank <= 3 ? "#ffb703" : "#f4f7fd" }}>{row.total.toLocaleString()}</span>
                           </li>
                         );
                       })}

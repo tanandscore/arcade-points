@@ -10,5 +10,5 @@ export default function RankMark({ rank }) {
       </span>
     );
   }
-  return <span className="inline-block w-7 shrink-0 text-center text-[14px] tabular-nums text-[#a99fd6]" aria-label={`Rank ${rank}`}>{rank}</span>;
+  return <span className="inline-block w-7 shrink-0 text-center text-[14px] tabular-nums text-[#8d9bb8]" aria-label={`Rank ${rank}`}>{rank}</span>;
 }

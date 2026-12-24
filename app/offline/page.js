@@ -1,3 +1,4 @@
+import Logo from "@/components/store/Logo";
 export const metadata = {
   title: "You're offline",
   robots: { index: false, follow: false },
@@ -13,7 +14,7 @@ export default function OfflinePage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-bgDeep px-4 text-textLight">
       <div className="max-w-sm text-center">
-        <p className="st-logo" style={{ fontSize: 14 }}>TAP<b>&amp;</b>SCORE</p>
+        <p className="st-logo" style={{ fontSize: 14 }}><Logo /></p>
         <h1 className="st-h1 mt-6" style={{ fontSize: "2rem" }}>You&apos;re offline</h1>
         <p className="st-muted mt-3 text-[15.5px] leading-relaxed">
           This page hasn&apos;t been loaded before, so there&apos;s nothing saved for it yet. Pages you&apos;ve already visited,

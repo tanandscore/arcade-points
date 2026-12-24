@@ -122,7 +122,7 @@ export default async function AccountPage({ searchParams }) {
 
         <section className="st-panel mt-6 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-8" aria-label="Your level">
           <div className="flex items-center gap-4 min-w-0">
-            <span className="w-16 h-16 rounded-full flex items-center justify-center font-display font-extrabold text-[26px] text-[#0c0620] shrink-0" style={{ background: "linear-gradient(135deg,#3ee6e0,#ff3ea5)" }} aria-hidden>{initial}</span>
+            <span className="w-16 h-16 rounded-full flex items-center justify-center font-display font-extrabold text-[26px] text-[#08101d] shrink-0" style={{ background: "linear-gradient(135deg,#3ee6e0,#ff3ea5)" }} aria-hidden>{initial}</span>
             <div className="min-w-0">
               <p className="st-h2 truncate">{username}</p>
               <Link href={`/players/${encodeURIComponent(profile?.username || "")}`} className="st-link text-[13.5px]">View your public profile</Link>
@@ -189,7 +189,7 @@ export default async function AccountPage({ searchParams }) {
                           />
                         ) : bonusAppliesHere ? (
                           <>
-                            <p className="text-[14.5px] text-[#f5f0ff] leading-relaxed">
+                            <p className="text-[14.5px] text-[#f4f7fd] leading-relaxed">
                               You have temporary {t.name} access until{" "}
                               <span className="font-semibold">{new Date(profile.bonus_subscription_until).toLocaleString("en-IN")}</span>.
                             </p>
@@ -198,7 +198,7 @@ export default async function AccountPage({ searchParams }) {
                           </>
                         ) : (
                           <>
-                            <p className="text-[14.5px] text-[#f5f0ff] mb-4">You are not subscribed to {t.name}.</p>
+                            <p className="text-[14.5px] text-[#f4f7fd] mb-4">You are not subscribed to {t.name}.</p>
                             {buy}
                           </>
                         )}

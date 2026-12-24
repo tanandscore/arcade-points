@@ -19,9 +19,9 @@ function html(link, code) {
     <h1 style="font-size:20px;margin:0 0 14px;color:#ffffff;">Reset your password</h1>
     <p style="font-size:14px;line-height:1.6;color:#c9c2e6;margin:0 0 22px;">Someone asked to reset the password for your Tap &amp; Score account. If that was you, press the button to choose a new one. The link works once and stops working after about an hour.</p>
     <p style="margin:0 0 24px;"><a href="${link}" style="display:inline-block;background:#3ee6e0;color:#0d0d16;padding:13px 26px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;">Choose a new password</a></p>
-    <p style="font-size:12px;line-height:1.6;color:#8d84b5;margin:0 0 6px;">Button not working? Copy this address into your browser:</p>
-    <p style="font-size:11px;word-break:break-all;color:#8d84b5;margin:0 0 18px;">${link}</p>
-    <p style="font-size:12px;color:#8d84b5;margin:0;">If you didn't ask for this, you can safely ignore this email — your password stays the same.</p>
+    <p style="font-size:12px;line-height:1.6;color:#8492ad;margin:0 0 6px;">Button not working? Copy this address into your browser:</p>
+    <p style="font-size:11px;word-break:break-all;color:#8492ad;margin:0 0 18px;">${link}</p>
+    <p style="font-size:12px;color:#8492ad;margin:0;">If you didn't ask for this, you can safely ignore this email — your password stays the same.</p>
   </div>
   <p style="max-width:460px;margin:16px auto 0;font-size:11px;color:#6b6485;text-align:center;">Tap &amp; Score · tapandscore.com · Questions? info@tapandscore.com</p>
 </body></html>`;

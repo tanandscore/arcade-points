@@ -48,13 +48,13 @@ function Table({ head, rows, widths = [], boldFirst = true }) {
     <>
       <div className="hidden md:block st-band overflow-hidden mt-4">
         <table className="w-full text-left text-[13.5px] leading-snug">
-          <thead className="bg-white/5 text-[#f5f0ff]">
+          <thead className="bg-white/5 text-[#f4f7fd]">
             <tr>{head.map((h, i) => <th key={h} className={`px-4 py-3 font-semibold ${widths[i] || ""}`}>{h}</th>)}</tr>
           </thead>
           <tbody>
             {rows.map((r, i) => (
               <tr key={i} className="border-t border-white/10 align-top">
-                {r.map((c, j) => <td key={j} className={`px-4 py-3 ${j === 0 && boldFirst ? "font-semibold text-[#f5f0ff]" : ""}`}>{c}</td>)}
+                {r.map((c, j) => <td key={j} className={`px-4 py-3 ${j === 0 && boldFirst ? "font-semibold text-[#f4f7fd]" : ""}`}>{c}</td>)}
               </tr>
             ))}
           </tbody>
@@ -63,11 +63,11 @@ function Table({ head, rows, widths = [], boldFirst = true }) {
       <div className="md:hidden mt-4 space-y-3">
         {rows.map((r, i) => (
           <div key={i} className="st-band p-4">
-            <p className={`text-[14.5px] leading-snug ${boldFirst ? "font-semibold text-[#f5f0ff]" : ""}`}>{r[0]}</p>
+            <p className={`text-[14.5px] leading-snug ${boldFirst ? "font-semibold text-[#f4f7fd]" : ""}`}>{r[0]}</p>
             <dl className="mt-2.5 space-y-2.5 text-[14px] leading-relaxed">
               {r.slice(1).map((c, j) => (
                 <div key={j}>
-                  <dt className="text-[12.5px] font-semibold text-[#a99fd6]">{head[j + 1]}</dt>
+                  <dt className="text-[12.5px] font-semibold text-[#8d9bb8]">{head[j + 1]}</dt>
                   <dd>{c}</dd>
                 </div>
               ))}
@@ -88,7 +88,7 @@ export default function PrivacyPage() {
       lead={
         <>
           This page explains, in plain words, what personal information Tap &amp; Score collects, why, who sees it, how long we keep it, and what you can do about it — wherever in the world you live.
-          The short version: we collect only what we need to run your account and games, we <strong className="font-semibold text-[#f5f0ff]">never sell or share your data for advertising</strong>, and you can download or delete your data yourself any time from{" "}
+          The short version: we collect only what we need to run your account and games, we <strong className="font-semibold text-[#f4f7fd]">never sell or share your data for advertising</strong>, and you can download or delete your data yourself any time from{" "}
           <Link href="/account" className={A}>Account Settings</Link>.
         </>
       }

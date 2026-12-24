@@ -62,8 +62,8 @@ export default function FeaturedCarousel({ slides }) {
       onKeyDown={(e) => { if (e.key === "ArrowRight") { e.preventDefault(); next(); } else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); } }}
     >
       <div
-        className="relative overflow-hidden rounded-[20px] min-h-[470px] sm:min-h-[500px] lg:min-h-[470px] bg-[#150a35]"
-        style={{ boxShadow: `0 0 0 1px rgba(190,180,255,.16), 0 30px 70px -40px ${slides[i].accentColor}` }}
+        className="relative overflow-hidden rounded-[20px] min-h-[470px] sm:min-h-[500px] lg:min-h-[470px] bg-[#0d1526]"
+        style={{ boxShadow: `0 0 0 1px rgba(160, 180, 220,.16), 0 30px 70px -40px ${slides[i].accentColor}` }}
         onTouchStart={(e) => { touch.current = e.touches[0].clientX; setHold(true); }}
         onTouchEnd={(e) => {
           const x0 = touch.current; touch.current = null; setHold(false);
@@ -89,17 +89,17 @@ export default function FeaturedCarousel({ slides }) {
               ) : (
                 <SafeImg src={s.capsule} loading={k === 0 ? "eager" : "lazy"} decoding="async" draggable="false" className="absolute inset-0 w-full h-full object-cover" fallback={<DrawnArt accent={s.accentColor} icon={s.icon} size={96} />} />
               )}
-              <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(14,7,34,.94) 0%, rgba(14,7,34,.7) 34%, rgba(14,7,34,.08) 70%, rgba(14,7,34,0) 100%), linear-gradient(0deg, rgba(14,7,34,.82) 0%, rgba(14,7,34,0) 46%)" }} />
+              <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(8, 13, 24,.94) 0%, rgba(8, 13, 24,.7) 34%, rgba(8, 13, 24,.08) 70%, rgba(8, 13, 24,0) 100%), linear-gradient(0deg, rgba(8, 13, 24,.82) 0%, rgba(8, 13, 24,0) 46%)" }} />
               <div className="absolute inset-x-0 bottom-0 p-6 pb-10 sm:p-10 sm:pb-12 max-w-[680px]">
                 <div className="flex items-center gap-2 mb-3.5">
                   <TierBadge tier={s.tier} size="lg" />
                   {s.isNew && <span className="st-flag" style={{ height: 28, fontSize: 13, padding: "0 12px" }}>New</span>}
                 </div>
                 <h2 className="st-h1" style={{ fontSize: "clamp(2.1rem, 5vw, 3.7rem)" }}>{s.name}</h2>
-                <p className="mt-3 text-[15.5px] sm:text-[17px] leading-relaxed text-[#e6e0ff] max-w-[46ch]">{s.tagline}</p>
+                <p className="mt-3 text-[15.5px] sm:text-[17px] leading-relaxed text-[#dbe3f3] max-w-[46ch]">{s.tagline}</p>
                 {s.pitch?.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-2">
-                    {s.pitch.slice(0, 3).map((t) => <span key={t} className="st-chip" style={{ background: "rgba(10,5,32,.55)" }}>{t}</span>)}
+                    {s.pitch.slice(0, 3).map((t) => <span key={t} className="st-chip" style={{ background: "rgba(6, 10, 20,.55)" }}>{t}</span>)}
                   </div>
                 )}
                 <div className="mt-6 flex flex-wrap gap-3" style={{ "--acc": s.accentColor }}>
@@ -150,7 +150,7 @@ export default function FeaturedCarousel({ slides }) {
                   onClick={() => go(k)}
                   aria-current={active}
                   className="w-full h-full flex items-center gap-3 rounded-2xl p-2.5 text-left transition-colors"
-                  style={{ background: active ? "rgba(255,255,255,.1)" : "rgba(255,255,255,.035)", boxShadow: active ? `inset 0 0 0 1.5px ${s.accentColor}` : "inset 0 0 0 1px rgba(190,180,255,.1)" }}
+                  style={{ background: active ? "rgba(255,255,255,.1)" : "rgba(255,255,255,.035)", boxShadow: active ? `inset 0 0 0 1.5px ${s.accentColor}` : "inset 0 0 0 1px rgba(160, 180, 220,.1)" }}
                 >
                   <span className="st-art !rounded-lg shrink-0 w-[104px]" style={{ boxShadow: "none" }}>
                     <SafeImg src={s.capsule} loading="lazy" decoding="async" draggable="false" fallback={<DrawnArt accent={s.accentColor} icon={s.icon} size={26} />} />

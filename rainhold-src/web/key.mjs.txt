@@ -1,0 +1,13 @@
+import {strip,ev,b,s} from './strip.mjs'; import fs from 'fs';
+// name: map, gain, cast [kind,x,y,yaw,clip,time], cam
+const S={
+ hero:['city',0,[['tam',2.2,42,.25,'W_Over',.42],['bram',.5,44.2,.1,'',0],['ilse',3.9,44.6,.2,'',0]],[.6,1.05,-37.6,.3,2.0,-46,46]],
+ hero2:['city',0,[['tam',1.7,42,.3,'',0],['bram',3.2,43.4,.1,'',0],['ilse',.5,43.6,.3,'',0]],[.2,1.15,-38.2,.2,1.75,-46,44]],
+ storm:['city',0,[['tam',1.6,42,.5,'W_Spin',.35]],[0,.9,-38.8,.2,1.6,-46,48]],
+ ice:['choir',2.2,[['tam',226,24,1.2,'W_Over',.4],['prec',228.6,25.6,-1.6,'',0]],[224.2,1.1,-19.6,226.6,1.75,-27,46]],
+ nave:['choir',2.2,[['tam',116,20,3.14,'',0],['bram',117.6,19,3.14,'',0],['ilse',114.6,18.6,3.14,'',0]],[116.6,1.5,-13.5,116.2,3.6,-40,58]],
+ warden:['city',0,[['tam',1.2,42,1.4,'W_Side',.3],['captain',3.2,42.6,-1.5,'',0],['warden',4.6,45,-1.4,'',0]],[.4,1.1,-38,1.9,1.5,-45,46]],
+ close:['city',0,[['tam',1.0,42,.3,'',0]],[.6,1.62,-40.5,.55,1.62,-42.2,40]]
+};
+for(const k of(process.argv[2]||Object.keys(S).join()).split(',')){ try{ const [map,gn,cast,cam]=S[k]; const d=await ev(async([map,gn,cast,cam])=>{ for(const c of cast)if(['prec','monk'].includes(c[0])){await RH.loadChar('prec');await RH.loadChar('psword');} mk([]);RH.G.party=[];mk([['tam',0,-40,0]]); if(RH.W.map!=map){RH.G.mode='cine';await RH.setMap(map);} if(gn){RH.U.uDawn.value=0;RH.U.uGain.value=gn;} mk(cast.map(c=>[c[0],c[1],c[2],c[3]])); const all=[...RH.G.party,...RH.G.foes]; const by=k=>all.find(e=>e.k==k); cs(cam); document.body.classList.add('cine'); await RH.step(20,1/30,true); for(const c of cast)if(c[4])by(c[0]).start({c:c[4],h:[],end:3,t0:0},null); const n=Math.round((cast.find(c=>c[4])||[0,0,0,0,0,.2])[5]*30); cs(cam); RH.G.sharp=1; await RH.step(n,1/30,true); cs(cam); await RH.step(3,1/120); return document.querySelector('canvas').toDataURL('image/jpeg',.93); },[map,gn,cast,cam]); fs.writeFileSync(`/tmp/k_${k}.jpg`,Buffer.from(d.split(',')[1],'base64')); console.log(k); }catch(e){console.log(k,(e.message||'').slice(0,200));} }
+console.log(await ev(()=>JSON.stringify([window.oops,window.err2]))); await b.close();s.close();

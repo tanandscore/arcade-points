@@ -21,8 +21,8 @@ export default async function HallOfFamePage() {
   return (
     <div className="min-h-screen bg-bgDeep text-textLight">
       <Navbar username={v.username} points={v.points} isAdmin={v.isAdmin} />
-      <main className="st-container pt-9 pb-16">
-        <PageHeader
+      <main className="st-container pb-16">
+        <PageHeader art="choir"
           title="Hall of Fame"
           sub={`Reserved for players who've earned ${HALL_OF_FAME_THRESHOLD.toLocaleString()}+ lifetime points across every game they've ever played. Not a single-session score, a career total.`}
         />
@@ -45,9 +45,9 @@ export default async function HallOfFamePage() {
                   <span className="flex min-w-0 flex-1 items-center">
                     <CountryTag code={m.country} />
                     {m.username ? (
-                      <Link href={`/players/${encodeURIComponent(m.username)}`} className="truncate font-semibold text-[#f5f0ff] hover:underline">{m.username}</Link>
+                      <Link href={`/players/${encodeURIComponent(m.username)}`} className="truncate font-semibold text-[#f4f7fd] hover:underline">{m.username}</Link>
                     ) : (
-                      <span className="truncate font-semibold text-[#f5f0ff]">player</span>
+                      <span className="truncate font-semibold text-[#f4f7fd]">player</span>
                     )}
                   </span>
                   <span className="font-semibold tabular-nums text-accentAmber">{(Number(m.lifetime_points) || 0).toLocaleString()}</span>

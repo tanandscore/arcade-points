@@ -95,7 +95,7 @@ export default function Leaderboard({ game, highlightUsername, limit = 10 }) {
         <div
           key={`${r.username}-${i}`}
           className="flex items-center justify-between gap-3 py-2 border-b border-white/10 last:border-0"
-          style={{ color: r.username === highlightUsername ? "#ffb703" : "#f5f0ff" }}
+          style={{ color: r.username === highlightUsername ? "#ffb703" : "#f4f7fd" }}
         >
           <span className="flex items-center gap-3 min-w-0">
             <span className="w-6 shrink-0">{MEDAL[i] ? <span className="text-base">{MEDAL[i]}</span> : <span className="text-textDim font-mono text-xs">#{i + 1}</span>}</span>

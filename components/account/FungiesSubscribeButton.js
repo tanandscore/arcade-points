@@ -62,7 +62,7 @@ export default function FungiesSubscribeButton({
         <Option href={withFields(fungiesCheckoutUrlMonthly, userId, planId)} price={priceDisplayMonthly} per="per month" primary accent={accent} />
         <Option href={withFields(fungiesCheckoutUrlAnnual, userId, planId)} price={priceDisplayAnnual} per="per year" accent={accent} />
       </div>
-      <p className="text-[12px] text-[#a99fd6]">Secure checkout by Fungies. Cancel any time.</p>
+      <p className="text-[12px] text-[#8d9bb8]">Secure checkout by Fungies. Cancel any time.</p>
       {!fungiesCheckoutUrlMonthly && !fungiesCheckoutUrlAnnual && (
         <p className="text-accentMagenta text-xs">
           {planName} isn&apos;t set up for checkout yet. The checkout links are missing in the subscription_plans table.

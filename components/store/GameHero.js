@@ -78,8 +78,8 @@ export default function GameHero({ game, canPlay, demo = false, guest = false, s
     <div ref={top} className="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-5 lg:gap-6 items-start" style={{ "--acc": game.accentColor }}>
       <div className="min-w-0">
         <div
-          className="relative rounded-2xl overflow-hidden aspect-video bg-[#150a35]"
-          style={{ boxShadow: `0 0 0 1px rgba(190,180,255,.16), 0 40px 80px -52px ${game.accentColor}` }}
+          className="relative rounded-2xl overflow-hidden aspect-video bg-[#0d1526]"
+          style={{ boxShadow: `0 0 0 1px rgba(160, 180, 220,.16), 0 40px 80px -52px ${game.accentColor}` }}
           role="group"
           aria-roledescription="gallery"
           aria-label={`${game.name} pictures`}
@@ -87,7 +87,7 @@ export default function GameHero({ game, canPlay, demo = false, guest = false, s
         >
           {soon ? <Capsule game={game} /> : <Shot shot={shot} game={game} priority />}
           {!soon && (
-            <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(0deg, rgba(14,7,34,.7) 0%, rgba(14,7,34,0) 38%)" }} />
+            <div className="absolute inset-0 pointer-events-none" style={{ background: "linear-gradient(0deg, rgba(8, 13, 24,.7) 0%, rgba(8, 13, 24,0) 38%)" }} />
           )}
           {canPlay && !soon && (
             <button
@@ -96,16 +96,16 @@ export default function GameHero({ game, canPlay, demo = false, guest = false, s
               aria-label={`Play ${game.name}`}
               className="group absolute inset-0 flex flex-col items-center justify-center gap-3 focus-visible:outline-none"
             >
-              <span className="w-[76px] h-[76px] rounded-full flex items-center justify-center text-[#0c0620] transition-transform duration-200 group-hover:scale-110 group-focus-visible:scale-110" style={{ background: game.accentColor, boxShadow: `0 18px 50px -12px ${game.accentColor}` }}>
+              <span className="w-[76px] h-[76px] rounded-full flex items-center justify-center text-[#08101d] transition-transform duration-200 group-hover:scale-110 group-focus-visible:scale-110" style={{ background: game.accentColor, boxShadow: `0 18px 50px -12px ${game.accentColor}` }}>
                 <PlayIcon size={32} />
               </span>
-              <span className="st-chip !h-7 !text-[13px] font-semibold" style={{ background: "rgba(10,5,32,.7)" }}>Plays right here in your browser</span>
+              <span className="st-chip !h-7 !text-[13px] font-semibold" style={{ background: "rgba(6, 10, 20,.7)" }}>Plays right here in your browser</span>
             </button>
           )}
           {soon && (
             <div className="absolute left-4 bottom-4"><span className="st-flag" style={{ height: 28, fontSize: 13, padding: "0 12px" }}>Coming soon</span></div>
           )}
-          {shot?.cap && !soon && <span className={`absolute left-4 bottom-4 st-chip${canPlay ? " pointer-events-none" : ""}`} style={{ background: "rgba(10,5,32,.7)" }}>{shot.cap}</span>}
+          {shot?.cap && !soon && <span className={`absolute left-4 bottom-4 st-chip${canPlay ? " pointer-events-none" : ""}`} style={{ background: "rgba(6, 10, 20,.7)" }}>{shot.cap}</span>}
           {n > 1 && (
             <>
               <button type="button" onClick={() => go(i - 1)} aria-label="Previous picture" className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full hidden sm:flex items-center justify-center bg-black/45 hover:bg-black/70 text-white transition-colors"><ChevronLeft size={20} /></button>
@@ -124,7 +124,7 @@ export default function GameHero({ game, canPlay, demo = false, guest = false, s
                   aria-label={`Show picture ${k + 1}${s.cap ? `: ${s.cap}` : ""}`}
                   aria-current={k === i}
                   className="st-art !rounded-lg w-full block"
-                  style={{ boxShadow: k === i ? `0 0 0 2px ${game.accentColor}` : "0 0 0 1px rgba(190,180,255,.14)", opacity: k === i ? 1 : 0.7 }}
+                  style={{ boxShadow: k === i ? `0 0 0 2px ${game.accentColor}` : "0 0 0 1px rgba(160, 180, 220,.14)", opacity: k === i ? 1 : 0.7 }}
                 >
                   <Shot shot={s} game={game} />
                 </button>
@@ -141,7 +141,7 @@ export default function GameHero({ game, canPlay, demo = false, guest = false, s
       </div>
 
       <aside className="st-panel p-5 sm:p-6" aria-label={`About ${game.name}`}>
-        <p className="text-[16px] leading-relaxed text-[#e6e0ff]">{game.tagline}</p>
+        <p className="text-[16px] leading-relaxed text-[#dbe3f3]">{game.tagline}</p>
 
         {stats.length > 0 && (
           <ul className="mt-5 grid gap-3" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0, 1fr))` }}>
@@ -184,7 +184,7 @@ export default function GameHero({ game, canPlay, demo = false, guest = false, s
                 <div className="mt-4 text-[13.5px] st-muted space-y-2">
                   {cleared && cleared.total > 0 && cleared.done > 0 && (
                     <div>
-                      <div className="flex justify-between"><span>Levels cleared</span><span className="font-semibold text-[#f5f0ff]">{cleared.done} of {cleared.total}</span></div>
+                      <div className="flex justify-between"><span>Levels cleared</span><span className="font-semibold text-[#f4f7fd]">{cleared.done} of {cleared.total}</span></div>
                       <div className="mt-1.5 h-1.5 rounded-full bg-white/10 overflow-hidden"><i className="block h-full rounded-full" style={{ width: `${Math.min(100, (cleared.done / cleared.total) * 100)}%`, background: game.accentColor }} /></div>
                     </div>
                   )}

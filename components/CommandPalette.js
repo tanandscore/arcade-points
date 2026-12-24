@@ -57,7 +57,7 @@ export default function CommandPalette({ games }) {
 
   return (
     <div className="fixed inset-0 z-[90] bg-black/65 flex items-start justify-center pt-[10vh] px-4" onClick={() => setOpen(false)} role="dialog" aria-modal="true" aria-label="Search games and pages">
-      <div className="w-full max-w-xl rounded-2xl border border-white/15 bg-[#1d1046] shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-xl rounded-2xl border border-white/15 bg-[#131c2e] shadow-2xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
         <input
           ref={inp}
           value={q}
@@ -69,7 +69,7 @@ export default function CommandPalette({ games }) {
           }}
           placeholder="Search games and pages"
           aria-label="Search games and pages"
-          className="w-full bg-transparent px-5 py-4 text-[16px] outline-none border-b border-white/10 placeholder:text-[#a99fd6]"
+          className="w-full bg-transparent px-5 py-4 text-[16px] outline-none border-b border-white/10 placeholder:text-[#8d9bb8]"
         />
         <ul className="max-h-[22rem] overflow-y-auto p-1.5">
           {items.map((it, n) => (
@@ -78,15 +78,15 @@ export default function CommandPalette({ games }) {
                 <span className="w-7 text-center text-lg shrink-0" aria-hidden>{it.icon || "›"}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-semibold truncate">{it.label}</span>
-                  <span className="block text-[12.5px] text-[#a99fd6] truncate">{it.sub}</span>
+                  <span className="block text-[12.5px] text-[#8d9bb8] truncate">{it.sub}</span>
                 </span>
                 {it.tier && it.tier !== "free" && <span className="text-[11.5px] font-bold shrink-0" style={{ color: TIERS[it.tier].color }}>{TIERS[it.tier].name}</span>}
               </button>
             </li>
           ))}
-          {!items.length && <li className="px-4 py-5 text-sm text-[#a99fd6]">Nothing matches that.</li>}
+          {!items.length && <li className="px-4 py-5 text-sm text-[#8d9bb8]">Nothing matches that.</li>}
         </ul>
-        <p className="px-5 py-2.5 text-[12px] text-[#a99fd6] border-t border-white/10">Arrow keys to move, Enter to open, Esc to close</p>
+        <p className="px-5 py-2.5 text-[12px] text-[#8d9bb8] border-t border-white/10">Arrow keys to move, Enter to open, Esc to close</p>
       </div>
     </div>
   );

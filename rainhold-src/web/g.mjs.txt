@@ -1,0 +1,5 @@
+import {b,s,open,p} from './t.mjs';import fs from 'fs';
+await open('index.html?t=1&q='+(process.env.Q||'high'));
+export const ev=(f,a)=>p.evaluate(f,a); export const cap=async n=>{const d=await ev(()=>document.querySelector('canvas').toDataURL('image/jpeg',.9));fs.writeFileSync('/tmp/g_'+n+'.jpg',Buffer.from(d.split(',')[1],'base64'));console.log('cap',n);}; export const full=async n=>{await p.screenshot({path:'/tmp/g_'+n+'.jpg',type:'jpeg',quality:88,timeout:60000});console.log('full',n)};
+export const st=()=>ev(()=>JSON.stringify({m:RH.G.mode,step:RH.G.step,f:RH.G.foes.map(e=>e.k+':'+Math.round(e.hp)),p:RH.G.party.map(e=>[e.k,Math.round(e.hp),+e.x.toFixed(1),+e.z.toFixed(1),+e.ch.toFixed(1)].join(' ')),obj:document.getElementById('obj').textContent,e:window.err2}));
+export {p,b,s};

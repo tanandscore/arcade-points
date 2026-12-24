@@ -53,7 +53,7 @@ export default function FeedbackForm() {
       />
       <div className="mt-1.5 flex items-start justify-between gap-3 text-[13px]">
         <p className="min-h-[1.25rem] text-accentMagenta" aria-live="polite">{error}</p>
-        <p className="shrink-0 tabular-nums text-[#a99fd6]">{message.length} / 2000</p>
+        <p className="shrink-0 tabular-nums text-[#8d9bb8]">{message.length} / 2000</p>
       </div>
       <button
         type="submit"

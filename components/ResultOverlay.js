@@ -53,7 +53,7 @@ export default function ResultOverlay({
   }, []);
 
   return (
-    <div className="ap-pop-in fixed inset-0 flex items-center justify-center z-40 bg-[rgba(18,9,43,0.9)] overflow-hidden">
+    <div className="ap-pop-in fixed inset-0 flex items-center justify-center z-40 bg-[rgba(11, 18, 32,0.9)] overflow-hidden">
       {(celebrating || isNewBest) && <ConfettiBurst />}
       <div
         className="rounded-xl border p-8 text-center max-w-sm w-full mx-4 bg-bgPanel relative z-10"

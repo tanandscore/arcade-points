@@ -1,0 +1,5 @@
+import {strip,ev,b,s} from './strip.mjs'; import fs from 'fs';
+const C={a:[0,1.9,-2,0,2.6,-40,58],b:[2.6,1.5,-26,-6,2.0,-52,55],c:[0,2.0,-90,0,6,-113,55],d:[116,1.7,-2,116,5,-60,60],e:[103,1.5,-44,128,4,-70,60],f:[116,2,-60,116,5,-88,55],g:[224,1.9,-4,224,3,-44,62],h:[206,3,-40,240,1,-10,60],i:[300,2.4,-4,300,1.2,-60,62],j:[18,16,-20,0,0,-60,60]};
+for(const k of(process.argv[2]||'a,b,c,d,e,f,g,h,i,j').split(',')){ const d=await ev(async([c,k])=>{ mk([]); RH.G.party=[]; mk([['tam',0,-40,0]]); if(RH.W.map!='choir'){RH.G.mode='cine';await RH.setMap('choir');} RH.U.uDawn.value=0; RH.U.uGain.value=+(window.GN||2.4); const p=RH.G.party[0]; if(p){const L=Math.hypot(c[3]-c[0],c[5]-c[2]);p.x=c[0]+(c[3]-c[0])/L*4;p.z=c[2]+(c[5]-c[2])/L*4;p.yaw=2;p.place();} cs(c); await RH.step(6); return document.querySelector('canvas').toDataURL('image/jpeg',.92); },[C[k],k]); fs.writeFileSync(`/tmp/v_${k}.jpg`,Buffer.from(d.split(',')[1],'base64')); }
+console.log(await ev(()=>JSON.stringify([window.oops,window.err,RH.R.info.render])));
+await b.close();s.close();

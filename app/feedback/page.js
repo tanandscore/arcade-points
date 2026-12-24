@@ -16,8 +16,8 @@ export default async function FeedbackPage() {
   return (
     <div className="min-h-screen bg-bgDeep text-textLight">
       <Navbar username={v.username} points={v.points} isAdmin={v.isAdmin} />
-      <main className="st-container pt-9 pb-16">
-        <PageHeader
+      <main className="st-container pb-16">
+        <PageHeader art="dustwater"
           title="Send feedback"
           sub="Bugs, ideas, or anything on your mind. This goes straight to us, privately. It's never shown to other players or published anywhere."
         />

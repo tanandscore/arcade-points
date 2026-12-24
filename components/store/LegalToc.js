@@ -41,9 +41,9 @@ export default function LegalToc({ items }) {
     <>
       {/* phone and tablet */}
       <details className="group lg:hidden st-band mt-8">
-        <summary className="flex items-center justify-between gap-3 cursor-pointer list-none px-4 py-3 text-[14.5px] font-semibold text-[#f5f0ff] [&::-webkit-details-marker]:hidden">
+        <summary className="flex items-center justify-between gap-3 cursor-pointer list-none px-4 py-3 text-[14.5px] font-semibold text-[#f4f7fd] [&::-webkit-details-marker]:hidden">
           On this page
-          <span className="text-[#c3bbea] transition-transform group-open:rotate-180"><ChevronDown /></span>
+          <span className="text-[#aab6cf] transition-transform group-open:rotate-180"><ChevronDown /></span>
         </summary>
         <ul className="grid sm:grid-cols-2 gap-x-6 px-4 pb-3 text-[14.5px]">
           {items.map(([id, label]) => (
@@ -51,7 +51,7 @@ export default function LegalToc({ items }) {
               <a
                 href={`#${id}`}
                 onClick={(e) => e.currentTarget.closest("details")?.removeAttribute("open")}
-                className="block py-2 text-[#c3bbea] hover:text-white"
+                className="block py-2 text-[#aab6cf] hover:text-white"
               >
                 {label}
               </a>
@@ -63,14 +63,14 @@ export default function LegalToc({ items }) {
       {/* desktop */}
       <nav aria-label="On this page" className="hidden lg:block">
         <div className="sticky top-[88px]">
-          <p className="mb-3 text-[13px] font-semibold text-[#a99fd6]">On this page</p>
+          <p className="mb-3 text-[13px] font-semibold text-[#8d9bb8]">On this page</p>
           <ul className="border-l border-white/10">
             {items.map(([id, label]) => (
               <li key={id}>
                 <a
                   href={`#${id}`}
                   aria-current={active === id ? "location" : undefined}
-                  className="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-[14px] leading-snug text-[#c3bbea] transition-colors hover:text-white aria-[current=location]:border-[#3ee6e0] aria-[current=location]:font-semibold aria-[current=location]:text-white"
+                  className="-ml-px block border-l-2 border-transparent py-1.5 pl-4 text-[14px] leading-snug text-[#aab6cf] transition-colors hover:text-white aria-[current=location]:border-[#3ee6e0] aria-[current=location]:font-semibold aria-[current=location]:text-white"
                 >
                   {label}
                 </a>

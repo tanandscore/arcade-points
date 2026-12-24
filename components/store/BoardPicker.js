@@ -22,7 +22,7 @@ function List({ groups, active, hrefFor }) {
                 <Link
                   href={hrefFor(it.key)}
                   aria-current={active === it.key ? "page" : undefined}
-                  className="block rounded-lg px-3 py-2 text-[14px] leading-snug text-[#c3bbea] transition-colors hover:bg-white/5 hover:text-white aria-[current=page]:bg-white/10 aria-[current=page]:font-semibold aria-[current=page]:text-white"
+                  className="block rounded-lg px-3 py-2 text-[14px] leading-snug text-[#aab6cf] transition-colors hover:bg-white/5 hover:text-white aria-[current=page]:bg-white/10 aria-[current=page]:font-semibold aria-[current=page]:text-white"
                 >
                   {it.label}
                 </Link>
@@ -40,8 +40,8 @@ export default function BoardPicker({ groups, active, activeLabel, hrefFor }) {
     <>
       <details className="group st-band lg:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[14.5px] [&::-webkit-details-marker]:hidden">
-          <span><span className="text-[#c3bbea]">Board: </span><span className="font-semibold text-[#f5f0ff]">{activeLabel}</span></span>
-          <span className="text-[#c3bbea] transition-transform group-open:rotate-180"><ChevronDown /></span>
+          <span><span className="text-[#aab6cf]">Board: </span><span className="font-semibold text-[#f4f7fd]">{activeLabel}</span></span>
+          <span className="text-[#aab6cf] transition-transform group-open:rotate-180"><ChevronDown /></span>
         </summary>
         <div className="max-h-[60vh] overflow-y-auto px-2 pb-3">
           <List groups={groups} active={active} hrefFor={hrefFor} />
