@@ -81,14 +81,14 @@ export default function Navbar({ username, points, isAdmin }) {
 
           <div className="flex-1" />
 
-          <button type="button" className="st-search hidden xl:flex" onClick={openSearch} aria-label="Search games and pages">
+          <button type="button" className="st-search hidden xl:flex !min-w-[190px]" onClick={openSearch} aria-label="Search games and pages">
             <SearchIcon size={16} /> <span>Search</span> <kbd>/</kbd>
           </button>
           <button type="button" aria-label="Search games and pages" onClick={openSearch} className="xl:hidden w-10 h-10 rounded-xl flex items-center justify-center text-[#aab6cf] hover:text-white hover:bg-white/10"><SearchIcon size={20} /></button>
 
           {username ? (
             <>
-              <Link href="/account" className="hidden sm:inline-flex items-center h-9 px-3 rounded-lg bg-white/[0.07] hover:bg-white/[0.12] transition-colors text-[14px] font-bold tabular-nums text-accentAmber" title="Your total points">
+              <Link href="/account" className="hidden sm:inline-flex shrink-0 whitespace-nowrap items-center h-9 px-3 rounded-lg bg-white/[0.07] hover:bg-white/[0.12] transition-colors text-[14px] font-bold tabular-nums text-accentAmber" title="Your total points">
                 {(points || 0).toLocaleString()} points
               </Link>
               <div className="relative" ref={meRef}>
