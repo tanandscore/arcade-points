@@ -7,6 +7,7 @@ import GameRunner from "@/games/GameRunner";
 import FavButton from "./Favs";
 import SafeImg from "./SafeImg";
 import { BANNERS, POSTERS } from "@/lib/banners";
+import { UPDATES } from "@/lib/updates";
 import { PlayIcon } from "./Icons";
 
 // The top of a game page: the game's art across the whole screen, its name, one sentence, one big button and one line that says what it
@@ -87,6 +88,7 @@ export default function GameHero({ game, canPlay, demo = false, guest = false, s
               <div className="mt-2 h-1.5 rounded-full bg-white/15 overflow-hidden"><i className="block h-full bg-white" style={{ width: `${Math.min(100, (cleared.done / cleared.total) * 100)}%` }} /></div>
             </div>
           ) : best > 0 ? <p className="mt-3 text-[15.5px] text-white">Your best: <b className="tabular-nums">{best.toLocaleString()}</b></p> : null}
+          {UPDATES[game.slug] && <p className="mt-6 max-w-[52ch] border-l-[3px] pl-4 text-[16px] leading-relaxed text-[#dbe3f3]" style={{ borderColor: "#ffffff" }}><b className="block text-white">New update coming</b>{UPDATES[game.slug]}</p>}
           {!soon && <div className="mt-5"><FavButton slug={game.slug} name={game.name} /></div>}
         </div>
         {!wide && poster && <div className="hidden lg:block w-[300px] shrink-0"><div className="st-poster !cursor-default"><img src={poster} alt="" /></div></div>}

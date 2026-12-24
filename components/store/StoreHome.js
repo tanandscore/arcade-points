@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TIERS, tierCovers } from "@/lib/catalog";
+import { UPDATES } from "@/lib/updates";
 import { BANNERS, HERO, bestFirst } from "@/lib/banners";
 import HeroBanner from "./HeroBanner";
 import GameCard from "./GameCard";
@@ -27,7 +28,7 @@ export function buildSlides(games, viewer, plans) {
     if (canPlay(viewer, g) || g.free) { cta = { label: viewer ? "Play now" : "Play free", href: play }; how = g.free ? "Free for everyone" : "Included in your pass"; }
     else if (g.tier === "legend") { cta = { label: "Try free for 10 minutes", href: play }; how = price("legend", "Legend Pass"); }
     else { cta = { label: `Get ${g.tierName}`, href: "/pricing", locked: true }; how = price("power", "Power Pass"); }
-    return { slug: g.slug, name: g.name, tier: g.tier, genre: g.style || g.genre, tagline: g.tagline, how, color: TIERS[g.tier].color, art: BANNERS[g.slug] || { src: g.capsule, small: g.capsule, pos: "50% 50%" }, cta, details: `/games/${g.slug}` };
+    return { slug: g.slug, name: g.name, tier: g.tier, genre: g.style || g.genre, tagline: g.tagline, update: !!UPDATES[g.slug], how, color: TIERS[g.tier].color, art: BANNERS[g.slug] || { src: g.capsule, small: g.capsule, pos: "50% 50%" }, cta, details: `/games/${g.slug}` };
   });
 }
 

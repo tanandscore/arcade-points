@@ -81,7 +81,7 @@ export default function HeroBanner({ slides }) {
                     </Link>
                     <Link prefetch={false} href={s.details} className="st-textlink" tabIndex={on ? 0 : -1}>About the game</Link>
                   </div>
-                  <p className="mt-4 text-[15px] font-semibold" style={{ color: s.color }}>{s.how}</p>
+                  <p className="mt-4 text-[15px] font-semibold" style={{ color: s.color }}>{s.how}{s.update && <span className="ml-5 text-white">New update coming</span>}</p>
                 
                 </div>
               </div>
