@@ -50,9 +50,11 @@ export default function Navbar({ username, points, isAdmin }) {
   const [over, setOver] = useState(true);
   useEffect(() => {
     const f = () => setOver(window.scrollY < 60);
-    f();
+    const bar = () => { const e = document.documentElement; e.style.setProperty("--sb", `${Math.max(0, window.innerWidth - e.clientWidth)}px`); };
+    f(); bar();
     window.addEventListener("scroll", f, { passive: true });
-    return () => window.removeEventListener("scroll", f);
+    window.addEventListener("resize", bar);
+    return () => { window.removeEventListener("scroll", f); window.removeEventListener("resize", bar); };
   }, []);
   const bannerPage = pathname === "/" || pathname === "/dashboard";
 

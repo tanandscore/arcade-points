@@ -10,6 +10,7 @@
 :root {
   --bg-deep: #0b1220;
   --page: 1400px;
+  --half: calc(50vw - var(--sb, 0px) / 2); /* half the visible page; --sb is the scrollbar's width, set by the top bar */
 }
 @media (min-width: 1700px) { :root { --page: 1680px; } }
 
@@ -283,7 +284,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .st-banner { position: relative; display: block; overflow: hidden; border-radius: 16px; background: #131c2e; isolation: isolate; min-height: clamp(300px, 32vw, 460px); }
 .st-banner-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 13, 24, 0.94) 0%, rgba(8, 13, 24, 0.74) 34%, rgba(8, 13, 24, 0.05) 74%); }
 .st-banner-body { position: relative; z-index: 1; min-height: inherit; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(24px, 4vw, 60px); max-width: 720px; }
-.st-pagebanner { position: relative; width: 100vw; margin-inline: calc(50% - 50vw); min-height: clamp(210px, 23vw, 330px); display: flex; align-items: flex-end; border-radius: 0; margin-bottom: 34px; }
+.st-pagebanner { position: relative; width: calc(var(--half) * 2); margin-inline: calc(50% - var(--half)); min-height: clamp(210px, 23vw, 330px); display: flex; align-items: flex-end; border-radius: 0; margin-bottom: 34px; }
 .st-pagebanner .st-banner-shade { background: linear-gradient(0deg, #0b1220 0%, rgba(11, 18, 32, 0) 62%), linear-gradient(90deg, rgba(8, 13, 24, 0.9) 0%, rgba(8, 13, 24, 0.6) 40%, rgba(8, 13, 24, 0.12) 80%); }
 @media (max-width: 767px) {
   .st-banner { min-height: 440px; }
@@ -293,7 +294,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 }
 
 /* a row of games you slide sideways; it runs to the edge of the screen */
-.st-rail { --gut: 18px; display: grid; grid-auto-flow: column; grid-auto-columns: var(--w, 300px); gap: 18px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; margin-inline: calc(50% - 50vw); padding: 6px max(var(--gut), calc(50vw - var(--page, 1400px) / 2 + var(--gut))); scroll-padding-inline: max(var(--gut), calc(50vw - var(--page, 1400px) / 2 + var(--gut))); }
+.st-rail { --gut: 18px; display: grid; grid-auto-flow: column; grid-auto-columns: var(--w, 300px); gap: 18px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; margin-inline: calc(50% - var(--half)); padding: 6px max(var(--gut), calc(var(--half) - var(--page, 1400px) / 2 + var(--gut))); scroll-padding-inline: max(var(--gut), calc(var(--half) - var(--page, 1400px) / 2 + var(--gut))); }
 .st-rail::-webkit-scrollbar { display: none; }
 .st-rail > * { scroll-snap-align: start; min-width: 0; }
 @media (min-width: 640px) { .st-rail { --gut: 28px; } }
