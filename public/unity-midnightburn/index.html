@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Midnight Burn (Unity)</title>
+<title>Midnight Burn</title>
 <style>
   html, body { margin: 0; height: 100%; background: #05060d; overflow: hidden; font-family: system-ui, sans-serif; color: #e8ecff; }
   #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #05060d; }
@@ -34,7 +34,7 @@
 <script>
   var fill = document.getElementById("fill"), msg = document.getElementById("msg"), err = document.getElementById("err");
 
-  var expected = {"wasm.bin.0":4428034,"wasm.bin.1":4428034,"data.bin.0":5813454,"data.bin.1":5813455,"data.bin.2":5813455,"data.bin.3":5813455,"data.bin.4":5813455,"data.bin.5":5813455};
+  var expected = {"data.bin.0":5813455,"data.bin.1":5813455,"data.bin.2":5813455,"data.bin.3":5813455,"data.bin.4":5813455,"data.bin.5":5789074,"wasm.bin.0":4428034,"wasm.bin.1":4356308};
   var PARTS = { data: 6, wasm: 2 }, TOTAL = PARTS.data + PARTS.wasm, done = 0;
   var retry = document.getElementById("retry"), objectUrls = [], failed = false;
   retry.onclick = function () { window.location.reload(); };
@@ -42,7 +42,7 @@
 
   var readBytes=0, totalBytes=Object.values(expected).reduce((a,b)=>a+b,0);
   var disk = (async function(){
-    try { return await caches.open('midnight-core-v83'); } catch(e) { return null; }
+    try { return await caches.open('midnight-core-v84'); } catch(e) { return null; }
   })();
   async function download(url) {
     var cache=await disk;
@@ -151,14 +151,14 @@
         codeUrl: urls.wasm,
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Tap and Score",
-        productName: "Midnight Burn (Unity)",
+        productName: "Midnight Burn",
         productVersion: "0.1.0",
         devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5)
       }, function (p) { fill.style.width = (50 + Math.round(p * 50)) + "%"; if (p >= 0.9) msg.textContent = "Lighting the streets..."; });
     })
     .then(function () { releaseFiles(); document.getElementById("loading").style.display = "none"; })
     .catch(function (e) {
-      failed = true; disk.then(function(c){if(c)caches.delete("midnight-core-v83").catch(function(){});}); releaseFiles(); retry.hidden = false; document.getElementById("bar").style.display = "none";
+      failed = true; disk.then(function(c){if(c)caches.delete("midnight-core-v84").catch(function(){});}); releaseFiles(); retry.hidden = false; document.getElementById("bar").style.display = "none";
       msg.textContent = "The game could not start in this browser.";
       err.style.display = "block"; err.textContent = String(e).slice(0, 200);
     });

@@ -18,7 +18,7 @@ export default function MidnightBurnUnity({ onExit }) {
     <div style={box} data-unity-midnightburn-root>
       <iframe
         src="/unity-midnightburn/index.html"
-        title="Midnight Burn (Unity)"
+        title="Midnight Burn"
         allow="fullscreen; autoplay"
         style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0, display: "block" }}
       />

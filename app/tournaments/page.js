@@ -75,7 +75,7 @@ export default async function TournamentsPage() {
       <Navbar username={v.username} points={v.points} isAdmin={v.isAdmin} />
       <main className="st-container pb-20">
         <PageHeader
-          art="soundingglass"
+          art="glass"
           title="Tournaments"
           sub={live ? `${active.length === 1 ? "One is" : `${active.length} are`} running right now.` : upcoming.length ? "The next one is on its way." : "No tournament is running right now. This is how they work when one starts."}
           right={!subscribed ? <Link href="/pricing" className="st-btn st-btn-primary">Get a pass to play</Link> : null}

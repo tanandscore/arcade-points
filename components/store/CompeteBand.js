@@ -27,7 +27,7 @@ export default function CompeteBand({ board = [], tournament = null }) {
           <div className="mt-auto pt-6"><Link href="/leaderboard" className="st-btn st-btn-ghost">See the full board</Link></div>
         </div>
         <div className="st-panel relative overflow-hidden isolate p-6 sm:p-8 flex flex-col min-h-[330px]">
-          <img src={ART.soundingglass.small} alt="" loading="lazy" decoding="async" className="absolute inset-0 -z-20 w-full h-full object-cover" style={{ objectPosition: "60% 50%" }} />
+          <img src={ART.glass.small} alt="" loading="lazy" decoding="async" className="absolute inset-0 -z-20 w-full h-full object-cover" style={{ objectPosition: "60% 50%" }} />
           <span className="absolute inset-0 -z-10" style={{ background: "linear-gradient(90deg, rgba(11,18,32,.94) 0%, rgba(11,18,32,.78) 45%, rgba(11,18,32,.2) 100%)" }} />
           <h3 className="st-h2">Tournaments</h3>
           <p className="mt-2 max-w-[38ch] text-[16px] leading-relaxed text-[#dbe3f3]">Play the chosen game before the clock runs out. The best score wins the title.</p>
