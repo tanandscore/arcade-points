@@ -1,0 +1,71 @@
+=== pt_in
+Overseer Grell: New ones! Fresh ones! Look at the arms on that! Get them a pick.
+Isolde: We are not here to work.
+Overseer Grell: Nobody is, my love. That is why we have gates.
+Sorrel: The gate. Brannoc, the gate!
+Brannoc: Aye. I heard it. It went clang.
+!do quest.main.out,flag.pt_in
+=== pt_hob
+Marl: Do not swing so hard. You will only have to do it again. Nothing down here ever gets finished.
+? What are you digging for? | | | pt_marl_1
+? How many of you are there? | | do:flag.marl_n | pt_marl_2
+? We are getting out. Will you help? | flag.marl_n | do:flag.marl_yes,quest.free.free | pt_marl_3
+? Keep your head down. | | | pt_marl_4
+=== pt_marl_1
+Marl: The first bell. They broke her up and threw her down here, four hundred years ago. The Queen wants all of her. We have found an ear, and most of the lip. Every time somebody touches a big piece, he falls down, and we get a quiet night.
+<- pt_hob
+=== pt_marl_2
+Marl: Three hundred and some. We used to lose a few every week. The roof, mostly. It was sad, but it was a way out. Now they go back in the next morning, flat as they are.
+<- pt_hob
+=== pt_marl_3
+Marl: There was a woman who said that last week. They have her on the wheel. She is still saying it. If you can get to her, the rest will come. They will not come for me. I am only the one who told them it was not so bad.
+!do flag.marl_told
+=== pt_marl_4
+Marl: It is the ceiling, mostly. You have to keep your head down.
+=== pt_f1
+Overseer Grell: Oi! No talking on the shift! Lads, put those five on the short chain.
+!do fight.pt_f1
+=== pt_wheel
+Joss: Do not stop it. Do not stop the wheel. If it stops, the pumps stop, and the bottom gallery fills up, and there are sixty people in the bottom gallery.
+Brannoc: How long have you been on it, lass?
+Joss: What day is it?
+? Take her place on the wheel. | | do:flag.wheel,bond.Brannoc,xp.180 | pt_wheel_a
+? Break the wheel. Run. | | do:flag.wheelbreak,xp.120 | pt_wheel_b
+=== pt_wheel_a
+Brannoc: Budge up. I have dug six hundred graves with this back. It can push a wheel for an hour. Go and get them out. Go on. I shall sing something.
+Joss: Why would you do that?
+Brannoc: I owe a few people, lass. I am working through the list.
+!do quest.free.wheel
+=== pt_wheel_b
+Joss: No! There are sixty...
+Isolde: Then we had better be quick.
+!do quest.free.quick
+=== pt_gallery
+Sorrel: It is all water down there. I can see their lamps. They are still burning. How are they still burning?
+Wren: Stop looking and pull!
+!do fight.pt_f2
+=== pt_free
+Joss: That is all of them. That is every one. I counted them twice.
+Sorrel: Count again. There is always one more. Trust me on this.
+Joss: There was a boy, asleep behind the pump. How did you know?
+Sorrel: Because last time there was not.
+!do flag.pt_sixty,xp.260,bond.Sorrel
+=== pt_forge
+Nettle: This is what they were finding. Look at the size of her. She was three times as big as ours.
+Isolde: It is stamped. A maker's mark. An S and a hand.
+Overseer Grell: Sellick. Best founders in the kingdom, Sellick. The old girl herself comes on Thursdays to weigh it. Pays by the pound. And she pays double for the bits that hum.
+Overseer Grell: You three are humming.
+!do fight.pt_boss
+=== pt_won
+Marl: He told me once that he used to be a cook.
+Joss: The gate is open. It is raining. I had forgotten that it does that.
+Nettle: They put the first bell here so that nobody would ever hear her again. And somebody is putting her back together.
+Isolde: The Crown is. That was the Crown's seal on the order. I know it well. I have had it on forty-one letters.
+Wren: Forty-two.
+!do flag.pits_done,open.stones,xp.480,item.lip,chapter
+=== pt_camp
+Isolde: The hand that killed me. I have been thinking.
+Nettle: You said it was a good cut.
+Isolde: It was. Left to right, under the ear. I only ever taught that to one person. She was twelve, and she fetched my water.
+Wren: What was her name?
+Isolde: I never asked. Is that not a dreadful thing? I never once asked.

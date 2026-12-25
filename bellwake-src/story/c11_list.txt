@@ -1,0 +1,52 @@
+=== wd_b2
+Wren: That was the Widow-Maker. There is a price on her. There is a price on her sons as well, but it is not very much.
+Sorrel: Who pays it?
+Wren: The pedlar. He has a list. He crosses them off, and he never looks pleased.
+Brannoc: What does he want them for?
+Wren: I asked him that. He said, "For company."
+!do gold.40,item.w1,xp.140
+=== wx_b2
+Nettle: Long Meg. She was a wedding guest, once. She has been trying to find the church ever since.
+Isolde: And the suitors?
+Nettle: She kept asking them the way.
+Wren: That is two on the pedlar's list.
+!do gold.45,item.w2,xp.160
+=== cv_b2
+Sorrel: He is still beating time. Look at his hand.
+Nettle: They rehearsed for eleven years. Nobody ever came to hear them.
+Sorrel: We came.
+Nettle: Yes. I think that he knew it, right at the end. He was smiling.
+!do gold.50,item.w1,xp.180
+=== rt_b2
+Isolde: The thirty-second guest. He arrived a day early, and Corvane had nothing ready.
+Wren: So he waited?
+Isolde: He was very well brought up.
+!do gold.55,item.w2,xp.200
+=== pt_b2
+Brannoc: He has it all written down. Every man's name, and what he owed. A shilling. Two shillings. A loaf.
+Sorrel: What are you doing with that lamp?
+Brannoc: Nothing. I am holding it near the book. My hand is not what it was.
+!do gold.60,item.w1,xp.220
+=== st_b2
+Wren: A tenth sister. Everybody says nine.
+Nettle: We used to say that there was a girl who counted the stones, and got ten. And whoever counted ten had to stay.
+Wren: I have only ever counted eight.
+Nettle: Good. Do not count them again.
+!do gold.65,item.w2,xp.240
+=== or_b2
+Sorrel: He has got the key to the wine. He has been guarding it from the thirsty for three weeks.
+Isolde: Is there any wine?
+Sorrel: No. I do not think that anybody had ever told him.
+!do gold.70,item.w1,xp.260
+=== sa_b2
+Wren: That was a parrot?
+Isolde: I believe that it had been a parrot.
+Brannoc: What was it saying? All the way through, it was saying something.
+Nettle: "Land." It was only saying "land".
+!do gold.75,item.w2,xp.280
+=== rg_b2
+Isolde: He let the fire go out, on the night they poured the last bell. That is all he did. He fell asleep.
+Sorrel: How old was he?
+Isolde: It says fourteen.
+Sorrel: Then he can sleep now. Give me your coat, Wren. No, the good one.
+!do gold.80,item.w1,xp.300

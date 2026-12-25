@@ -1,0 +1,98 @@
+=== rg_in
+Maud Sellick: Home. Mind the slag. My grandmother poured the Last Bell in that yard, on the coldest night of the year. They used the first bell for the bronze. Nobody tells you that. It is the same metal. It is only a question of what you ask it for.
+Wren: So they are not sisters. They are the same bell.
+Maud Sellick: Are you the same girl who shot an apple off your brother?
+Wren: No. I miss him more now.
+Maud Sellick: There you are, then.
+!do quest.main.forge,flag.rg_in
+=== rg_f1
+Isolde: The Queen's men got here before us. They are pulling up the floor.
+Maud Sellick: That is a four hundred year old floor! Hit them for me, dear. The tall one first.
+!do fight.rg_f1
+=== rg_mould
+Maud Sellick: Here is the mould. And here is the order book. My grandmother's, my mother's, mine. Every hook, every pin. Do you want the page? I will not show it to you unless you ask me.
+? [Isolde] Show me. | | do:flag.rg_page | rg_mould_a
+? [Sorrel] I do not want to know. | | do:bond.Sorrel | rg_mould_b
+=== rg_mould_a
+Isolde: "One lifting hook, long. For B. Tull, sexton, Hallow. Paid in full. Would not take a cup of tea."
+Sorrel: Stop it. Stop reading.
+-> rg_mould_e
+=== rg_mould_b
+Isolde: You do already, Sorrel. That is why you do not want to.
+-> rg_mould_e
+=== rg_mould_e
+Nettle: Where is he?
+Wren: He was right behind us. He was carrying my bag.
+!do quest.main.find,flag.rg_gone
+=== rg_f2
+Wren: Here is my bag. He has put my apple in it. He has polished it.
+Nettle: Quiet. The ground is moving. The old slag heaps. All the ones who died here pouring bells. They have heard three pieces in the one place, and they think that it is time.
+!do fight.rg_f2
+=== rg_brannoc
+Brannoc: That is far enough. Sit down. Please. I am going to say it all in one go, and if any of you is nice to me, I shall not manage it.
+Brannoc: She coughed all winter. She was so loud, Elspeth. She was loud right up until she was not. They let me ring the bell for her myself. And I pulled it, and I felt her go. Do you know what I thought? I thought, I have just done that. That was my own two hands.
+Brannoc: And I thought that if there was no bell, she would not have to go. So I bought a hook. And a seal. She had taught me my letters, so I wrote three. I needed three people that the bell would not be looking for. A witch that the river had. An axe that nobody would mourn. A girl who was going to burn anyway. I broke the tongue in three, and I hid it where nobody would ever dig.
+Isolde: In us.
+Brannoc: In you. And I went home. And I waited for her to come in at the door. And everybody's came. The whole village's. Every dead thing in Harrow got up, and she did not. Because she had already been rung, you see. By me. I was one winter too late.
+Sorrel: You had us killed.
+Brannoc: Aye.
+Sorrel: You gave me your bread.
+Brannoc: Aye. I did not think that you would get up. I did not think that you would have names.
+? [Nettle] I am so angry, and I am so sorry for you. | | do:flag.br_forgive,bond.Nettle | rg_br_a
+? [Isolde] Stand up, gravedigger. There is a word for this. | | do:flag.br_judge,bond.Isolde | rg_br_b
+? [Sorrel] I burned three houses. I know what it is like. | bond.Sorrel.2 | do:flag.br_forgive,flag.br_sorrel,bond.Sorrel | rg_br_c
+=== rg_br_a
+Brannoc: I told you. I told you not to be nice.
+-> rg_br_e
+=== rg_br_b
+Brannoc: There is, lass. I would not mind hearing it.
+Isolde: Guilty. And I find that I do not have the axe for it. I have had this neck in front of me for two hundred miles, and I keep noticing that it needs a scarf.
+-> rg_br_e
+=== rg_br_c
+Sorrel: You keep the fire going. That is all. You keep it going, every night, for whoever is left. It does not make it better. But they are warm.
+Brannoc: Aye. Aye, all right.
+-> rg_br_e
+=== rg_br_e
+Nettle: Listen. All of you. The pieces. They are not humming any more. They are breathing in.
+Maud Sellick: Oh dear. That is the slag. That is all the bronze that ever went wrong in this yard. She is trying to pour herself.
+Wren: Who is?
+Maud Sellick: The bell, dear. She has been listening to you since Hallow. She would like a word.
+!do fight.rg_boss
+=== rg_won
+Nettle: She is gone back into the ground. She said something. Did you hear it?
+Isolde: I heard a bell.
+Nettle: She said, "Ask them." That is all. Not ring, not do not ring. "Ask them."
+Sorrel: Ask who?
+Nettle: Everybody. She wants us to ask everybody. Every single one of the dead. Whether they are ready.
+Wren: That is thousands of people.
+Isolde: Then we had better get started.
+Brannoc: You will not want me along.
+? He comes with us. He has a lot of people to say sorry to. | | do:flag.br_stay,bond.Brannoc,bond.Sorrel | rg_end_a
+? He stays here, and he keeps the forge. | | do:flag.br_left | rg_end_b
+? [Wren] Can we vote? I should like to vote. | | do:flag.br_stay,bond.Wren | rg_end_c
+=== rg_end_a
+Brannoc: That will take me the rest of my life.
+Sorrel: Good.
+-> rg_end
+=== rg_end_b
+Brannoc: That is fair. That is more than fair. There is a kettle. If you are ever passing.
+Sorrel: I will write to you. You had better write back. I know that you can.
+-> rg_end
+=== rg_end_c
+Wren: All those who want to keep the terrible old man. One. Two. Three. Nettle, that is your foot, that does not count. Four.
+Isolde: I abstained.
+Wren: You nodded.
+Isolde: I was looking at my boots.
+-> rg_end
+=== rg_end
+Maud Sellick: There are nine more towers between here and the sea. There used to be a bell in every one. If you want to ask the whole kingdom a question, that is how you would do it.
+Isolde: Nine towers.
+Wren: Well. I had nothing on this week.
+Nettle: Come along, then. It has stopped raining.
+!do flag.act1,xp.900,end
+=== rg_camp
+Maud Sellick: I met the first bell once. I was six. My grandmother let me put my hand on a piece of her.
+Wren: What did it feel like?
+Maud Sellick: Like when you walk into a room, and everybody has just stopped talking about you.
+Isolde: Did it frighten you?
+Maud Sellick: No, dear. I thought that it was shy.

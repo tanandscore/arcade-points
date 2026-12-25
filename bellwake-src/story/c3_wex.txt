@@ -1,0 +1,137 @@
+=== wx_gate
+Reeve Osric: Welcome to Wexmere. Mind the puddles. We have had a little damp.
+Sorrel: There is a fish on your roof.
+Reeve Osric: There has always been a fish on that roof.
+Nettle: Oh, you poor people. You do not know.
+Reeve Osric: Know what, dear? It is market day. It is always market day. Will you stay for the fair?
+Brannoc: He is wet through. They are all wet through, and nobody is saying it.
+? Your village drowned, Reeve. | | do:flag.wx_told | wx_gate_t
+? We would love to stay for the fair. | | do:bond.Nettle | wx_gate_s
+=== wx_gate_t
+Reeve Osric: That is a very unkind thing to say to a man in front of his own turnips.
+Isolde: He heard you. Look at his hands.
+Reeve Osric: Good day. Good day to you.
+-> wx_gate_e
+=== wx_gate_s
+Reeve Osric: Splendid. There will be a pie. There is always a pie. Nobody ever seems to eat it.
+-> wx_gate_e
+=== wx_gate_e
+Nettle: The sluice above the mill was opened in the night. Somebody did this. And somebody in this street is lying about it, because one of these hearts is going much too fast for a dead one.
+Wren: A murder where everybody got murdered. I love it here.
+!do quest.main.sluice,flag.wx_in
+=== wx_ada
+Widow Ada: Eels. Fresh eels. They come right to the door now. I do not even have to go to the river.
+? Do you remember the night of the flood? | | do:flag.ada1 | wx_ada_1
+? Who had the key to the sluice? | flag.ada1 | do:flag.key_ada | wx_ada_2
+? Good day to you. | | | wx_ada_x
+=== wx_ada_1
+Widow Ada: There was no flood. My Tam came in with wet boots, that is all. Wet to the knee. And he sat on my bed and said, Mother, move up. He is forty. He has not done that since he was six.
+<- wx_ada
+=== wx_ada_2
+Widow Ada: The Reeve has one. The miller has one. And the priest used to, before he started listening to that hole in the cliff.
+<- wx_ada
+=== wx_ada_x
+Widow Ada: Mind how you go, love. It is slippy.
+=== wx_tam
+Tam: Do not tell Mother.
+? Tell her what? | | | wx_tam_1
+? You were wet before the water came. Why? | flag.ada1 | do:flag.tam1 | wx_tam_2
+? We will leave you be. | | | wx_tam_x
+=== wx_tam_1
+Tam: That we are dead. She has just got the stall how she likes it.
+<- wx_tam
+=== wx_tam_2
+Tam: I was at the sluice. I saw the light and I went up. The gate was open already. I tried to wind it shut. I had both hands on the wheel and it would not turn, because somebody had put an iron bar through it. A long one. With a hook on the end.
+Wren: A boat hook. Or a bell rope hook.
+<- wx_tam
+=== wx_tam_x
+Tam: Thank you. For keeping your voice down.
+=== wx_miller
+Gorse the Miller: I did not do it, and if I did, I had every right.
+? That is an odd way to begin. | | do:flag.mill1 | wx_mill_1
+? Where is your sluice key? | | do:flag.key_mill | wx_mill_2
+? A bar was put through the wheel. Yours? | flag.tam1 | do:flag.mill_bar | wx_mill_3
+? We are done here. | | | wx_mill_x
+=== wx_mill_1
+Gorse the Miller: The Reeve owes me eleven years of rent on that race. I said I would drown the lot of them. I said it in the tavern, in front of everybody. I say it every year. It is practically a carol.
+<- wx_miller
+=== wx_mill_2
+Gorse the Miller: On its nail. Look. Dry as a sermon.
+<- wx_miller
+=== wx_mill_3
+Gorse the Miller: That is no mill iron. Mill iron is square. That is church iron. You want to talk to Father Leam. He went up to live with the Listeners in the cliff, the very next morning. Funny time to find God.
+<- wx_miller
+=== wx_mill_x
+Gorse the Miller: Good. I have flour to dry.
+=== wx_child
+Pip: Do you want to see a dead person?
+Sorrel: Go on then.
+Pip: It is me!
+Sorrel: That is very good. That is a very good joke.
+Pip: Nobody else laughs at it. Can I show you my house? There is something in the cellar. It bumps.
+!do quest.pip.cellar,flag.pip
+=== wx_cellar
+Pip: It is behind the barrels. It says my name, but it says it wrong.
+Isolde: Stay behind me.
+Pip: That is what my papa said.
+!do fight.wx_f2
+=== wx_cellar2
+Sorrel: Pip. Was that your papa?
+Pip: He went back in for me. I was already out. He keeps going back in.
+Sorrel: Listen to me. You see this fire? I can keep a fire all night and never let it hurt anybody. I could keep it here, on the step, so that he can see you are outside. Would that help?
+Pip: He would stop looking?
+Sorrel: He would stop looking.
+!do flag.pip_done,xp.220,bond.Sorrel,item.pipcharm
+=== wx_market
+Brannoc: Here they come. The whole street. What did we say?
+Wren: You said "drowned".
+Reeve Osric: These people are spreading a rumour. They say that we are dead. I ask you, neighbours. Does this look like a dead village?
+Nettle: He is frightened. If they stop pretending, they will have to feel it.
+!do fight.wx_f1
+=== wx_leam
+Isolde: The priest's house. Bed made. Books packed. And look here. Church iron, with a hook. The bar is gone, and so is one of its brothers.
+Nettle: There is a letter. Read it to me.
+Isolde: "It sings under the mill wheel. It has sung since the night it was thrown in. I cannot reach it for the water. God forgive me, if the sluice were open for a single hour, the race would run dry and I could simply bend down and pick it up."
+Sorrel: He did not mean to drown them. He wanted to empty the race.
+Wren: He opened it the wrong way.
+Nettle: He killed two hundred people by turning a wheel left.
+!do flag.leam,quest.main.reeve,xp.200
+=== wx_reeve
+Reeve Osric: You have been in the priest's house.
+? He opened the sluice. It was an accident. You knew. | flag.leam | do:flag.reeve_knows | wx_reeve_1
+? You do not have to hold the whole village up by yourself. | bond.Nettle.2 | do:flag.reeve_peace | wx_reeve_2
+=== wx_reeve_1
+Reeve Osric: I woke up on the bottom of my own street. I walked about in the dark, knocking on doors. And they opened. And they said, good morning, Reeve, is it market day? What was I going to say to them? What would you have said?
+Brannoc: I would have said yes.
+Reeve Osric: Then help me, or get out of my way. Because if she tells them one more time, they will break, and I will not be the one to sweep them up.
+? They deserve the truth. | | do:flag.wx_truth,fight.wx_boss | wx_reeve_t
+? Let them have their market day. | | do:flag.wx_lie,fight.wx_boss2 | wx_reeve_l
+=== wx_reeve_2
+Reeve Osric: I am so tired. Do you know that I count them? Every night. Two hundred and four. As if one of them might drown.
+Nettle: Sit down with me. We will count them together, and then you can sleep.
+!do flag.wx_kind,xp.420,bond.Nettle
+-> wx_won
+=== wx_reeve_t
+Reeve Osric: Then I am sorry. I am so very sorry. Neighbours! To me!
+=== wx_reeve_l
+Wren: Lovely thought. Only, the water has other ideas. Look at the pond.
+Reeve Osric: That is not one of mine. I have never seen that before in my life.
+Nettle: It came in with the flood. It has been eating the ones who wander off at night. That is why he counts.
+=== wx_won
+Brannoc: It has gone quiet. A proper quiet, not the other sort.
+Reeve Osric: Two hundred and four.
+Nettle: The wheel. Under the wheel. Can you hear it? It is so close that my teeth hurt.
+Isolde: There is nothing here. Only a hole in the mud, the shape of a hand. Somebody got here first.
+Wren: The priest. Off to his cliff, with a pocket full of bell.
+Brannoc: He never should have. That tongue was never meant to be picked at.
+Isolde: Who told you it was a tongue that he found?
+Brannoc: What else would it be, lass?
+!do flag.wex_done,open.caves,xp.350,chapter
+=== wx_camp
+Sorrel: I had a village once. I had three of them, actually.
+Wren: What happened?
+Sorrel: I was the fire-keeper. I kept the fire. And then, one night, it kept itself.
+Nettle: Is that how you died?
+Sorrel: No. I choked on a plum.
+Nettle: You smell of smoke, Sorrel. Not of plums.
+Sorrel: It was a smoked plum. Go to sleep.

@@ -1,0 +1,104 @@
+=== or_in
+Sister Agate: You must be quiet. We have forty-one living souls in this house, and every one of them is asleep.
+Sorrel: Living? Actually living?
+Sister Agate: Warm. Breathing. They came here because it has walls. And the Inquisitor came here because it has them.
+Isolde: Hale is here?
+Sister Agate: He is in the chapter house. He is asking people questions. He has a machine for it. He says that he can hear a person's sins if they shout loudly enough.
+!do quest.main.hale,flag.or_in
+=== or_agate
+? How long can you hold this place? | | | or_ag_1
+? Who are the forty-one? | | do:flag.or41 | or_ag_2
+? Do you need anything? | flag.or41 | do:quest.herbs.herbs,flag.or_h | or_ag_3
+? Rest while you can, sister. | | | or_ag_4
+=== or_ag_1
+Sister Agate: Until tonight. They have smelled us. You will have seen them, on the road. All the ones who are hungry for it. For warmth. They do not mean any harm. They only want to stand very, very close.
+<- or_agate
+=== or_ag_2
+Sister Agate: Six families, two pedlars, a choir, and a man who will not say. There is a baby. Nobody in the kingdom has had a baby since the bell stopped. I do not know if we are allowed to be happy.
+<- or_agate
+=== or_ag_3
+Sister Agate: Feverwort. It grows by the old infirmary wall. But there is something living in the infirmary, and I use the word "living" loosely.
+<- or_agate
+=== or_ag_4
+Sister Agate: I will rest when I am dead. That used to be a joke.
+=== or_herb
+Wren: Feverwort. Smells like feet. This is the stuff.
+Nettle: And that is what has been eating it. Do not make any sudden prayers.
+!do fight.or_f2
+=== or_herb2
+Sister Agate: You got it. You are bleeding. Is that your blood?
+Sorrel: Some of it. How is the baby?
+Sister Agate: Her fever has gone down. Her mother wants to know your name, so that she can use it.
+Sorrel: My name? No. No, she should not. Tell her... tell her that it is Wren.
+Wren: Oh! I accept.
+!do xp.280,bond.Sorrel,item.sash,flag.herb_done
+=== or_hale
+Inquisitor Hale: Isolde Varn. The Crown's own axe. I signed for your funeral. It was a very moving bill.
+Isolde: Hale. What is that machine?
+Inquisitor Hale: It listens. Everybody lies, Isolde, but nobody lies when they are ringing. I have had two hundred people in this chair, and I have written every word of it down. I am going to find the one who killed the bell.
+? You sent the letters. | flag.letter | do:flag.hale_l | or_hale_1
+? What have you found out? | | do:flag.hale_f | or_hale_2
+? Let these people go. | | | or_hale_3
+? [Isolde] Who had my seal? | flag.spade | do:flag.hale_s | or_hale_4
+=== or_hale_1
+Inquisitor Hale: I? I am a clerk, madam. I do not send letters. I file them. There are three in my ledger. The witch, the axe, and the fire girl. The same paper, the same ink. The hand is large and careful, like that of a man who learned to write late. A man who was taught by his wife.
+Brannoc: It is close in here. Is nobody else finding it close?
+<- or_hale
+=== or_hale_2
+Inquisitor Hale: That it was done from inside the tower. The rope was not cut. The tongue was unhooked by somebody who knew which pin to pull. Not a soldier. A workman. Somebody handy.
+<- or_hale
+=== or_hale_3
+Inquisitor Hale: They are the last warm witnesses in Harrow. When they go cold, their evidence goes with them. You should be thanking me for hurrying.
+-> or_hale_x
+=== or_hale_4
+Inquisitor Hale: Your water girl. She sold it to a gravedigger for a silver penny. I have it here. "To a gravedigger, one penny." I asked her which. She said that she never asked his name. I believe she learned that from you.
+<- or_hale
+=== or_hale_x
+Sister Agate: Inquisitor! The gate! They are at the gate!
+Inquisitor Hale: How many?
+Sister Agate: All of them!
+!do quest.main.siege,flag.siege
+=== or_siege
+Isolde: Listen to me. Nobody has to win. We only have to still be here when the sun comes up. The dead do not like the morning. They remember what it was for.
+Wren: How long until dawn?
+Isolde: Longer than you would like.
+!do fight.or_f1
+=== or_siege2
+Sorrel: They are not stopping. Isolde, they are not stopping!
+Isolde: Then we go to the second wall. Slowly. If you run, they will all see that you are warm. Walk. Hold hands if you have to.
+!do fight.or_f3
+=== or_dawn
+Nettle: There. Look at the window. It has gone grey.
+Sister Agate: They are sitting down. All of them. They are just sitting down in the grass.
+Inquisitor Hale: Very touching. And now, if the choir would return to the chair.
+Isolde: No.
+Inquisitor Hale: I beg your pardon?
+Isolde: I have said that word forty-one times in my head, to forty-one people. I thought I would find out what it sounded like.
+!do fight.or_boss
+=== or_won
+Inquisitor Hale: Page two hundred and six. I had it. I had very nearly got it. Read him page two hundred and six.
+Isolde: "The gravedigger of Hallow. Wife, Elspeth. Died in the winter, of a cough. He rang the Last Bell for her himself. He would not let go of the rope. It took four men."
+Brannoc: Well. There it is. That is my whole life, in four lines.
+Nettle: Brannoc. You are shaking.
+Brannoc: I am old. It is morning. Shut the book.
+? [Isolde] Shut the book. | | do:flag.shut,bond.Brannoc,bond.Brannoc | or_won_a
+? [Isolde] Turn the page. | | do:flag.turned | or_won_b
+=== or_won_a
+Isolde: It is only a ledger. Hale was wrong about a great many people.
+Brannoc: Thank you, lass.
+Isolde: Do not thank me. I marked the page.
+-> or_won_e
+=== or_won_b
+Isolde: The next page has been cut out. Neatly. With something flat, and rather heavy.
+Wren: Like a spade?
+Brannoc: Or a knife. Or a ruler. Or a good firm biscuit.
+-> or_won_e
+=== or_won_e
+Sister Agate: There is a rider at the gate. A live one, or he used to be. He has a letter with a gold edge. The Queen has heard about the bell that walks on six legs. She would like to see it.
+!do flag.orrin_done,open.salt,xp.560,item.ledger,chapter
+=== or_camp
+Sorrel: They named the baby Wren.
+Wren: I know. I have been crying about it for an hour. I am going to teach her how to steal a hat.
+Sorrel: I had it in my hands, you know. A baby, wrapped in a sheet. I got her out. I went back for the other one. There were three houses on fire, and I had lit them. I only wanted them to be warm. It was such a cold night.
+Nettle: Sorrel. That was not a plum.
+Sorrel: No. It was not a plum.

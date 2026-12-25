@@ -1,0 +1,139 @@
+=== wd_l
+Wren: There is a lamp here. Lit. In the middle of a wood.
+Nettle: There is a name on the glass. "Peg Harrow, washerwoman. Nobody was with her."
+Sorrel: Somebody trimmed that wick this morning.
+Isolde: Then somebody dead has been walking about with a pair of scissors.
+Brannoc: Things are coming out of the trees. They like the light.
+? Keep the lamp burning. | | do:fight.wd_l | wd_l1
+? Blow it out, and they will go away. | | do:bond.Isolde | wd_l3
+=== wd_l1
+Nettle: Stand round it. Nobody goes to sleep tonight in the dark. Not Peg.
+=== wd_l2
+Sorrel: Still lit. I burnt my sleeve, but it is still lit.
+Wren: There is a mark under the name. "T. Wick. First of nine."
+Brannoc: Nine. Well. I suppose that we know what we are doing for the rest of the month.
+!do quest.lamps.lampgo,bond.Sorrel,item.w1,gold.40
+=== wd_l3
+Nettle: No. I will not do that. She waited on her own for long enough.
+? You are right. Stand round it. | | do:fight.wd_l,bond.Nettle | wd_l1
+=== wx_l
+Nettle: Another lamp. "Dan Tully, eel man. He was calling, but it was market day, and it was loud."
+Isolde: He writes a good plain sentence, your lamplighter.
+Brannoc: I knew Dan Tully. He owed me a pig.
+Sorrel: The oil is still warm. We have missed him by an hour.
+Wren: We have not missed those, though.
+!do fight.wx_l
+=== wx_l2
+Brannoc: You can keep the pig, Dan.
+Nettle: "T. Wick. Second of nine."
+Isolde: Tobias Wick. I have it. Parish lamplighter, forty-four years. He is in the ledger, on the first night.
+Sorrel: In what way is he in the ledger?
+Isolde: In the way that people are.
+!do flag.tobias,bond.Brannoc,item.w2,gold.45
+=== cv_l
+Sorrel: Third lamp. In a cave full of men who have cut their own tongues out.
+Nettle: "Brother Aumbry. He changed his mind, and he had nothing to say it with."
+Wren: Oh, I do not like that one.
+Isolde: No. You are not meant to.
+Nettle: They are coming to put it out. It is the only thing down here that says a word.
+!do fight.cv_l
+=== cv_l2
+Wren: Why does he do it? He is dead. Nobody pays him.
+Brannoc: I dug graves for thirty years. Nobody pays you for the last one of the day, either. You still do it straight.
+Wren: That is the most that you have ever said.
+Brannoc: It was a long day.
+!do bond.Brannoc,item.w1,gold.50
+=== rt_l
+Isolde: The lamp is on the back stairs, where the servants go. "Annie Dace, scullery. It was her birthday."
+Sorrel: He might have left that part out.
+Isolde: I would not have.
+Nettle: Somebody has been trying to scratch the name off the glass. Here they are now.
+!do fight.rt_l
+=== rt_l2
+Sorrel: How old was she?
+Isolde: It does not say. It only says that it was her birthday.
+Sorrel: I will make her a cake. When we stop. I can not cook, but I can certainly set fire to things.
+Wren: "T. Wick. Fourth of nine." He is slowing down. The wick is crooked.
+!do bond.Sorrel,item.w2,gold.55
+=== pt_l
+Brannoc: A lamp, at the bottom of a quarry. Fifth one.
+Nettle: "Shift nine. All of them. I did not have enough glass for the names."
+Wren: Listen. You can hear them trying to remember what the names were.
+Isolde: I have the shift book. Hold the light steady, and I will read them out. All of it. It will take some time.
+!do fight.pt_l
+=== pt_l2
+Isolde: Peter Slate. Thomas Slate. Thomas Slate the younger. And one who is only down as "boy".
+Nettle: Then he is Boy. Say it like a name.
+Isolde: Boy.
+Brannoc: That is a good name. I have heard much worse.
+!do bond.Isolde,item.w1,gold.60
+=== st_l
+Nettle: Oh.
+Sorrel: What does it say?
+Nettle: "Nettle, of the Nine Sisters. In the pool. She was not alone. They only stood there."
+Wren: He lit one for you.
+Nettle: That was before I got up again. Well. He was not to know.
+? We will keep it burning. | | do:bond.Nettle,fight.st_l | st_l1
+? You could blow this one out. | | do:fight.st_l | st_l3
+=== st_l1
+Nettle: Yes. I believe that I should like that.
+=== st_l3
+Nettle: I could. But it is rather nice, to have been noticed.
+=== st_l2
+Nettle: "T. Wick. Sixth of nine." He walked right up here with those knees, in the dark, to write one line about me.
+Sorrel: It is a good line.
+Nettle: It is a bit long.
+!do item.w2,gold.65,flag.nettlelamp
+=== or_l
+Wren: This one is not lit.
+Isolde: "The soldier at the north wall. I could not find out his name. I am sorry. I am running out of oil."
+Brannoc: Give me that flask. No, the good oil.
+Sorrel: That is lamp oil or a very large explosion, Brannoc. We only have the one.
+? Fill the lamp. | | do:fight.or_l,flag.lampoil,bond.Brannoc | or_l1
+? We need the oil more than he does. | | do:fight.or_l | or_l3
+=== or_l1
+Brannoc: There. Now stand back. Every hungry thing on this hill has just seen that.
+=== or_l3
+Brannoc: He has got mine, then. I never see anything I like at night, anyway.
+=== or_l2
+Nettle: He is getting tired. Look at the writing. It goes downhill.
+Wren: Where does he sleep?
+Nettle: He does not. That is what is the matter with all of us.
+!do item.w1,gold.70
+=== sa_l
+Isolde: The eighth lamp is outside the Queen's own window. He is a brave old man.
+Nettle: "Four princes. I expect that somebody has told their mother."
+Isolde: He knows that nobody has.
+Sorrel: She has sent her guards to put it out. So she can see it, from the chair.
+!do fight.sa_l
+=== sa_l2
+Isolde: The curtain moved.
+Wren: Is she angry?
+Isolde: No. She has moved a candle to her side of the glass. That makes two of them.
+Nettle: "T. Wick. Eighth of nine."
+!do item.w2,gold.75,bond.Isolde
+=== rg_l
+Tobias Wick: Mind the step, there. I have not done that one yet.
+Nettle: Are you Tobias?
+Tobias Wick: I am, madam. Parish lamps. I have only the one left to do, but I can not get the thing to light, and they will keep coming at me.
+Wren: Whose is it?
+Tobias Wick: I do not know. There is nothing on the glass. I thought that I would remember it when I got here.
+Nettle: Stand behind the big one, Tobias. We will see to this.
+!do fight.rg_l
+=== rg_l2
+Tobias Wick: Much obliged. Now then. Who was the last one, who had nobody with him? I had it a moment ago.
+Isolde: I have the ledger, Tobias. First night. "Wick, T. Lamplighter. Half way along Bell Lane, on his round."
+Tobias Wick: Ah. Is it me? Well, I never. I was so busy.
+? We will write it for you. What shall it say? | | do:bond.Nettle | rg_l3
+? You can stop now, Tobias. The round is done. | | do:bond.Brannoc | rg_l4
+=== rg_l3
+Tobias Wick: Oh, nothing much. Just put, "He finished."
+-> rg_l5
+=== rg_l4
+Tobias Wick: Is it? All of them? I should like to sit down, then. I have been meaning to sit down.
+-> rg_l5
+=== rg_l5
+Sorrel: It has caught. Look at that. First time.
+Wren: He has gone. He has left his scissors.
+Brannoc: Keep them, girl. Somebody will have to do Bell Lane.
+!do item.w2,xp.600,gold.150,flag.lampsdone,bond.Wren

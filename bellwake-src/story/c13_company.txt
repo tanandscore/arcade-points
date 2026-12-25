@@ -1,0 +1,108 @@
+=== wd_m
+Captain Marrable: Halt. Who goes there? Give the word.
+Isolde: That is the Eleventh of Foot. They were wiped out at Sallow Ford, nine years ago.
+Captain Marrable: That is not the word. Company, stand to!
+!do fight.wd_m
+=== wd_m2
+Brannoc: They have picked themselves up, and marched off. In step, too.
+Wren: Where are they going?
+Isolde: Home. But they are going the wrong way. The coast is behind them.
+!do gold.40,item.w1,quest.company.marrable
+=== wx_m
+Captain Marrable: You again. The enemy. I never forget a hat.
+Sorrel: We are not the enemy, Captain. There is not one. The war has been over for nine years.
+Captain Marrable: That is exactly what the enemy would say. Fix bayonets!
+!do fight.wx_m
+=== wx_m2
+Isolde: He had a map in his coat. Look. It is upside down, and somebody has written "nearly there" on it. In nine different places.
+Nettle: Oh, bless them.
+!do gold.45,item.w1,flag.map11
+=== cv_m
+Captain Marrable: There are fifty-one of us now. We lost some in the village. They sat down for a rest, and they did not want to get up.
+Nettle: Would that be so bad?
+Captain Marrable: I promised every one of their mothers, madam. Stand to!
+!do fight.cv_m
+=== cv_m2
+Wren: He says please, you know. When he orders the charge. I heard him. "Forward, please."
+Isolde: I should have liked to have had a captain like that.
+!do gold.50,item.w1,bond.Isolde
+=== rt_m
+Captain Marrable: We asked for beds at the castle. He gave the lads a very good dinner, and then he was extremely rude to them, with a sword.
+Isolde: Captain, turn the map round.
+Captain Marrable: I know how to read a map, miss. I have been reading this one for nine years. Company!
+!do fight.rt_m
+=== rt_m2
+Sorrel: One of them has dropped his letters. They are all to the same girl. They all say that he will be home by Sunday.
+Isolde: Give them to me. I know a good way to send things.
+!do gold.55,item.w2,flag.soldierpost
+=== pt_m
+Captain Marrable: They tried to put my lads to work down here. On a chain. I had to be firm.
+Brannoc: Good man.
+Captain Marrable: I am still not certain that you are not with them. No hard feelings. Forward, please!
+!do fight.pt_m
+=== pt_m2
+Brannoc: He let me carry one of his wounded. He said that I had the shoulders for it.
+Wren: You nearly knocked his head off.
+Brannoc: He said that he did not mind that. He said that it was well meant.
+!do gold.60,item.w1,bond.Brannoc
+=== st_m
+Captain Marrable: Thirty-three. I count them every night, now. It used to be that I could do it by the noise.
+Nettle: What was the word, Captain? The password. If we knew it, you would not have to do this.
+Captain Marrable: I should be very glad if you did, madam. I have forgotten it myself. Stand to, lads. Sorry.
+!do fight.st_m
+=== st_m2
+Isolde: It will be in the regimental orders. The orders for Sallow Ford went to the court at Saltmark. I may have copied them out myself.
+Sorrel: Do you remember it?
+Isolde: I copied out four hundred of them. I was seventeen. No. But I know which drawer it is in.
+!do gold.65,item.w2,flag.drawer
+=== or_m
+Captain Marrable: Nineteen. We thought that this was a hospital.
+Nettle: It is one. More or less.
+Captain Marrable: They say there are hungry people coming over the hill. Is that you?
+? No. We are helping. Fight beside us, Captain. | | do:bond.Nettle,fight.or_m | or_m1
+? Not today, Captain. Please. | | do:fight.or_m | or_m3
+=== or_m1
+Captain Marrable: Beside you? Do you know, nobody has asked us that in nine years. But I can not. Not without the word.
+=== or_m3
+Captain Marrable: I wish that you had not said please. It makes it so much harder.
+=== or_m2
+Wren: They went and stood along the north wall, after that. They are facing outwards.
+Sorrel: So they did help.
+Wren: He told me that it was purely a coincidence.
+!do gold.70,item.w1,bond.Wren
+=== sa_m
+Isolde: This is the drawer. "Sallow Ford. The Eleventh to hold the crossing until relieved. The word is"... Oh, you miserable old woman.
+Sorrel: What is it?
+Isolde: She never sent the relief. There is a note. "Regrettable." And it is signed.
+Wren: What is the word, Isolde?
+Isolde: The word is "Mother".
+Brannoc: Somebody does not want us to leave with that piece of paper.
+!do fight.sa_m
+=== sa_m2
+Isolde: I copied this out. I sat at that desk, and I blotted it, and I went to lunch.
+Nettle: You were seventeen.
+Isolde: So were they.
+!do gold.75,item.w2,flag.password,bond.Isolde
+=== rg_m
+Captain Marrable: Halt. Who goes there?
+Isolde: Isolde Varn. Relief for the Eleventh of Foot.
+Captain Marrable: Give the word, please.
+? Mother. | flag.password | do:flag.stooddown,bond.Isolde,xp.700 | rg_m1
+? I do not have it, Captain. | | do:fight.rg_m | rg_m4
+=== rg_m1
+Captain Marrable: Say it again, would you?
+Isolde: Mother. You are relieved, Captain. You held the crossing. I am sorry that we are so late.
+Captain Marrable: Not at all. Not at all. Company! Company, you may fall out. Please.
+Nettle: Which of you is from the coast? It is that way, lads. Turn the map round.
+-> rg_m3
+=== rg_m4
+Captain Marrable: Then I am most dreadfully sorry about this. One last time, lads. Forward, please.
+=== rg_m2
+Captain Marrable: That will do. That will do, lads. I believe that we can sit down now.
+-> rg_m3
+=== rg_m3
+Brannoc: Seven of them. Out of sixty.
+Isolde: They are singing.
+Wren: They are not very good, are they?
+Isolde: No. They are perfectly dreadful. Hush.
+!do item.w2,gold.140,flag.companydone

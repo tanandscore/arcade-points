@@ -1,0 +1,133 @@
+=== wd_road
+Brannoc: Gallows Wood. Mind your heads. That is not a figure of speech, there are feet at about head height.
+Sorrel: Are they still kicking?
+Brannoc: They were hanged on market day. Nobody has come to cut them down, on account of nobody wants to be thanked.
+Isolde: Who tied these? The knots are a disgrace.
+Nettle: Hush. Somebody up the slope is reading out a list of crimes.
+!goal wd_court
+=== wd_dangler
+Dangling Man: Excuse me. Sorry. I do not like to be a bother.
+Isolde: You have been hanged with a slip knot. This would have taken an hour.
+Dangling Man: It has taken nine days.
+? Cut him down. | | do:flag.dangler,xp.60 | wd_dangler_y
+? What did you do? | | | wd_dangler_w
+? Leave him. | | | wd_dangler_n
+=== wd_dangler_w
+Dangling Man: I sold a man the same cow twice. In my defence, it was a very good cow.
+<- wd_dangler
+=== wd_dangler_y
+Isolde: Hold still. I have never done this in this direction.
+Dangling Man: Oh, that is lovely. Oh, I had forgotten about necks. Here, take my purse. I do not need to eat any more, it turns out, I only miss it.
+!do gold.35
+=== wd_dangler_n
+Dangling Man: No, no. Quite right. I expect you are busy.
+=== wd_court
+Judge Pell: Order. Order. The accused will stop laughing.
+Wren: The accused is trying, your honour. The accused has been hanged twice since Sunday and it has started to tickle.
+Judge Pell: Wren Hollis. You stand charged with the taking of forty deer, nine swans, and one bishop's hat. How do you plead?
+Wren: It was a very big hat. I thought it was a tenth swan.
+Judge Pell: The jury has heard enough. The jury has, in fact, heard this every night for nine nights. The sentence is death.
+Wren: Again?
+Judge Pell: Again. You there. Strangers. Witnesses for the defence, or for the rope?
+? For the defence. She is funny. | | do:flag.wren_def,bond.Sorrel | wd_court_def
+? [Isolde] I am the Crown's headsman. This court has no warrant. | | do:flag.wren_law,bond.Isolde | wd_court_law
+? Hang her if you like. What is in it for us? | | | wd_court_pay
+=== wd_court_def
+Sorrel: She took some deer. You have a whole wood full of people who cannot die and cannot get down. Which of you is the monster here?
+Judge Pell: The law is all we have left, girl. If I stop reading out the list, I shall have to look up.
+Wren: He is not a bad man. He was the first one they hanged. He sentenced himself, for something to do.
+-> wd_court_end
+=== wd_court_law
+Isolde: I have hanged better judges than you. Show me the seal.
+Judge Pell: There is no seal. There is a wood, and a rope, and twelve men who will not lie down. I am keeping them busy, headsman. Do you know what they do when they are not busy?
+-> wd_court_end
+=== wd_court_pay
+Judge Pell: You may have her boots.
+Wren: They are good boots!
+-> wd_court_end
+=== wd_court_end
+Nettle: Quiet. All of you. Something has stopped walking.
+Wren: That will be Hob. He comes when there is shouting. Untie me. I mean it, this is the part where you untie me.
+!do fight.wd_f1
+=== wd_after1
+Wren: Well. You are clearly terrible people. Can I come?
+Brannoc: Can you use that thing, or do you only carry it?
+Wren: I once shot an apple off my own brother's head. He had not asked me to.
+Judge Pell: The court will adjourn. The court is very tired. If you mean to go north, you will have to go past him. He was a stag, or a man, or both. The wood hung its prayers on him, and now he answers them.
+Nettle: What does the wood pray for?
+Judge Pell: To be let down.
+!do join.Wren,flag.court,quest.main.hob
+=== wd_pell2
+Judge Pell: I was a real judge once. I sent a boy down for bread. When the bell stopped, he came back and stood outside my window. He did not even look angry. So I found a rope. I thought that would be the end of it.
+? You can stop now. | | do:flag.pell_free,xp.80,bond.Nettle | wd_pell_a
+? Keep the court going. They need it. | | do:flag.pell_court,xp.80,bond.Brannoc | wd_pell_b
+=== wd_pell_a
+Judge Pell: And do what?
+Nettle: Sit down. Listen to the rain. It is what the rest of us do.
+Judge Pell: I should like that. I should like it very much. Take the gavel. It is only a hammer, in the end.
+!do item.gavel
+=== wd_pell_b
+Judge Pell: Yes. Yes, I believe they do. Then I shall need a lighter sentence. Perhaps forty days of apologising.
+!do gold.60
+=== wd_hounds
+Sorrel: Dogs. Why does it have to be dogs?
+Wren: They were his lordship's hounds. They starved in the kennels on the third day, and got up on the fourth, and they are still hungry.
+Brannoc: Nobody run. If you run, you are a rabbit.
+!do fight.wd_f2
+=== wd_kennel
+Wren: The kennel book. "Bramble, good nose. Tansy, frightened of thunder." He wrote down all their names.
+Sorrel: Can we bury them?
+Brannoc: We can. They will not stay. But we can.
+? Bury the hounds properly. | | do:flag.hounds,xp.120,bond.Sorrel,bond.Brannoc | wd_kennel_y
+? There is no time. | | | wd_kennel_n
+=== wd_kennel_y
+Brannoc: There we are, Tansy. No thunder down there.
+Nettle: They have stopped scratching. All of them. They only wanted somebody to say the names.
+=== wd_kennel_n
+Wren: No. I suppose there is not.
+=== wd_bandits
+Rook: Stop there. This is a toll road. The toll is an arm.
+Isolde: An arm.
+Rook: Nobody dies, but arms still come off. We sell them in Wexmere. People lose theirs and want a spare. It is a living.
+Brannoc: It is really not, lad.
+? [Sorrel] I will give you something warm instead. | | do:fight.wd_f3 | wd_ban_f
+? How much for all of us to pass? | | | wd_ban_p
+? [Isolde] Whose arm is that on your belt? | | | wd_ban_a
+=== wd_ban_a
+Rook: My brother's. He says he does not mind. He says it all the time. He will not stop saying it.
+<- wd_bandits
+=== wd_ban_p
+Rook: Eighty crowns.
+? Pay. | gold.80 | do:gold.-80,flag.rook,xp.90 | wd_ban_paid
+? No. | | do:fight.wd_f3 | wd_ban_f
+=== wd_ban_paid
+Rook: Pleasure. Between us, take the high path. He sleeps on the low one.
+!do flag.hobhint
+=== wd_ban_f
+Rook: Right. Left arms first, lads. They fetch more.
+=== wd_hob
+Wren: There. By the big pine. He is not asleep. He never is. He is only being polite.
+Nettle: So many voices in him. Every one of them asking for the same thing.
+Old Hob: DOWN.
+Nettle: Yes. I know. I know you want to get down.
+Old Hob: DOWN. DOWN. DOWN.
+Isolde: I believe he means us.
+!do fight.wd_boss
+=== wd_won
+Wren: He is lying down. I have never seen him lie down.
+Nettle: They hung all their hopes on one poor animal, and he was too kind to put them down.
+Brannoc: That is what comes of being asked. Take it from me.
+Sorrel: Look at the trees. The ropes are empty.
+Nettle: Sorrel. When you were fighting him. Your teeth were ringing.
+Sorrel: You heard that too?
+Nettle: The splinter heard something it knew. There is another piece of the bell. North of here, and under water.
+!do flag.wood_done,open.wex,xp.300,chapter
+=== wd_camp
+Wren: So you are dead, you are dead, you are dead, and the old man is not.
+Brannoc: Thank you for noticing.
+Wren: And you all woke up in the same hole. With a bit of church in your mouths. And none of you thinks that is odd.
+Isolde: All of us think that is odd.
+Wren: Who dug the hole?
+Brannoc: I did, lass. I dig all of them.
+Wren: One hole. For three people who did not come in together.
+Brannoc: The ground was hard. It was raining. Eat your turnip.

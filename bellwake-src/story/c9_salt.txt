@@ -1,0 +1,112 @@
+=== sa_in
+Chamberlain Voss: Welcome to Saltmark Court. Kindly leave your weapons, your boots, and any strong opinions.
+Wren: I have only got one opinion, and it is quite strong.
+Chamberlain Voss: Her Majesty is receiving. She has been receiving since the night the bell stopped. She has not left the chair. We do not discuss the chair.
+!do quest.main.court,flag.sa_in
+=== sa_queen
+Queen Maren: Closer. I have salt in my eyes. I have had salt in my eyes for sixty years. Is that the axe?
+Isolde: Your Majesty.
+Queen Maren: I was told that you were dead.
+Isolde: I was told that you had ordered it.
+Queen Maren: Did I? I order such a lot of things. Hale used to write them down.
+? Why do you want the first bell? | | do:flag.q_bell | sa_q1
+? Did you send three letters? | | do:flag.q_let | sa_q2
+? What happens if the Last Bell rings again? | flag.q_bell | do:flag.q_ring | sa_q3
+? What do you want with us, Majesty? | | | sa_q4
+=== sa_q1
+Queen Maren: Because it never stops. The Last Bell let people go. The first one kept them. All of them, for always. I have buried a husband, and four sons. I have waited for sixty years for somebody to break the right bell.
+<- sa_queen
+=== sa_q2
+Queen Maren: Letters? No, child. I would have sent a carriage. I would have had it done with music. Whoever killed you three did it on a budget.
+<- sa_queen
+=== sa_q3
+Queen Maren: Then everybody who is standing up will lie down. All at once, like corn. The baker. The girl who brings my tea. My youngest, who came home on the second night, and has been sitting on the end of my bed ever since. I should not like to be the one who pulled that rope. Would you?
+<- sa_queen
+=== sa_q4
+Queen Maren: You have three pieces of bronze in your mouths. I have a furnace in my cellar, and Maud Sellick to run it. You may give them to me, and stay on here as my guests, for ever. Or my champion may ask you. He is very good at asking.
+? We will think about it. | | do:quest.main.think | sa_q4a
+? No. | | do:flag.sa_no,bond.Isolde | sa_q4b
+=== sa_q4a
+Queen Maren: Do. Have some supper. You have until the tide turns.
+=== sa_q4b
+Queen Maren: How refreshing. Nobody has said that to me since the war. You have until the tide turns.
+!do quest.main.think
+=== sa_prince
+Prince Emmer: You can sit down if you like. Nobody does.
+Nettle: You are the one on the end of the bed.
+Prince Emmer: I was at sea. I drowned off the point. I heard Mother calling, so I walked home along the bottom. It took two days. She was so pleased.
+? Are you all right? | | do:flag.emmer1 | sa_pr_1
+? Do you want to stay? | flag.emmer1 | do:flag.emmer2,bond.Nettle | sa_pr_2
+? Goodnight, your Highness. | | | sa_pr_x
+=== sa_pr_1
+Prince Emmer: I am very tired. I do not tell her. She has not slept either. She watches me, in case I stop.
+<- sa_prince
+=== sa_pr_2
+Prince Emmer: No. But I should like to be asked by her. Not by you. I do not mean that rudely.
+Nettle: It is not rude at all. Would you like me to tell her?
+Prince Emmer: Would you? She listens to you. She said that you had a voice like a drain.
+!do quest.emmer.tell
+<- sa_prince
+=== sa_pr_x
+Prince Emmer: Is it night? I had stopped looking.
+=== sa_emmer2
+Nettle: Majesty. Your son would like you to ask him a question.
+Queen Maren: Which question?
+Nettle: The one that you have not been asking.
+Queen Maren: I see. No, do not help me up. I shall do it from here. I shall do it when you have gone. Take this. It was his. Take it, and go away, and do not be kind to me.
+!do xp.420,item.princering,bond.Nettle,flag.emmer_done
+=== sa_cellar
+Maud Sellick: Mind the crucible. If you fall in, I shall have to start again, and I am eighty-one.
+Isolde: You are building the first bell.
+Maud Sellick: My family broke her, and my family will mend her. It is only manners. Which one of you is Brannoc?
+Brannoc: I am.
+Maud Sellick: Hm. You have got older. How did that hook of mine work out?
+Brannoc: You are thinking of somebody else, mistress.
+Maud Sellick: Am I? I expect I am. I am very old. I only ever made one hook like it. Long handle. For lifting a tongue off its pin. "For a job up a tower," he said, "my wife is not well."
+Wren: Brannoc?
+Brannoc: Guards. There are guards coming. Did you not hear that?
+!do flag.hook,fight.sa_f1
+=== sa_after1
+Wren: That was very convenient, those guards.
+Isolde: Wren. Not here.
+Wren: He knew her!
+Isolde: I know that he did. I have known since Saint Orrin's. I should like to hear it from him, and I should like it to be somewhere with only one door.
+!do flag.isolde_knows
+=== sa_kennels
+Wren: They keep hounds down here. And they keep them hungry.
+!do fight.sa_f2
+=== sa_yard
+Captain Ires: Halt. By order of... oh, I can not remember. By order. Halt.
+Isolde: Ires. I trained you. Drop your left elbow.
+Captain Ires: Yes, ma'am. Sorry, ma'am. I still have to do it.
+Isolde: I know. Do it properly, then.
+!do fight.sa_f3
+=== sa_champ
+Queen Maren: The tide has turned. What is it to be?
+? You can not have it. Let your people go, Maren. | | do:flag.sa_let | sa_ch_a
+? Your son is tired. | flag.emmer2 | do:flag.sa_son | sa_ch_b
+? [Brannoc] Majesty, I know what you want. I wanted it too. | flag.hook | do:flag.sa_bran,bond.Brannoc | sa_ch_c
+=== sa_ch_a
+Queen Maren: Let go? I am a Queen. I am a mother. I have not let go of one single thing in my life. Champion!
+!do fight.sa_boss
+=== sa_ch_b
+Queen Maren: How dare you. How dare you know that. Champion!
+!do fight.sa_boss
+=== sa_ch_c
+Queen Maren: Did you, old man? And did you get it?
+Brannoc: No, ma'am. I got everybody else's.
+Queen Maren: Then you know why I can not stop. Champion!
+!do fight.sa_boss
+=== sa_won
+Queen Maren: He was my last one. My last good one. Very well. Go to your tower. Ring it, or do not ring it. But whoever pulls that rope will have to look my boy in the face first.
+Maud Sellick: She will want a new clapper, if you mean to ring her. I shall come along. I know where she was poured. The Ring, up on the moor. The old foundry. It is where the first one was cast, and where the last one was cast, and where that man there came to ask me for a hook.
+Isolde: One door?
+Maud Sellick: Only the one, dear.
+!do flag.salt_done,open.ring,xp.620,item.crownpin,chapter
+=== sa_camp
+Sorrel: He gives me his bread, you know. Every night. He says that he is not hungry.
+Nettle: I know.
+Sorrel: If he did it, then he is the one who had us killed.
+Nettle: I know, love.
+Sorrel: He tucks my blanket in.
+Nettle: I know.

@@ -1,0 +1,78 @@
+=== cv_in
+Wren: That is a very welcoming hole in a cliff.
+Nettle: They are listening to us. All of them, at once, with their whole bodies. They have stopped breathing so that they can hear better.
+Brother Quill: Welcome. I am the only one here who still speaks. I drew the short straw. The others have given up the habit.
+Isolde: Given it up how?
+Brother Quill: With a small knife. It is quieter now. You can hear It ever so well.
+!do quest.main.leam
+=== cv_quill
+Brother Quill: Ask, if you must. I am saving my words. I have, I think, about a thousand left.
+? Where is Father Leam? | | do:flag.q1 | cv_q1
+? What are you listening to? | | | cv_q2
+? What do you want with us? | flag.q1 | | cv_q3
+? Save your breath. | | | cv_q4
+=== cv_q1
+Brother Quill: At the back, with the First Listener. He brought It to us. He was so proud. He wept. They let him keep his ears.
+<- cv_quill
+=== cv_q2
+Brother Quill: The piece. It says one note, over and over, very low. It is not a word yet. It is the beginning of one. We believe that when all three are together, It will finish.
+<- cv_quill
+=== cv_q3
+Brother Quill: Three of you are humming. Did you not know? You have been humming since you came in. In thirds.
+Sorrel: I do not like this place.
+<- cv_quill
+=== cv_q4
+Brother Quill: Nine hundred and forty.
+=== cv_f1
+Listener: ...
+Wren: He is holding out his hand. What does he want?
+Nettle: Your tongue, I think. He is being polite about it.
+!do fight.cv_f1
+=== cv_wall
+Sorrel: They have written on the wall. Hundreds of times. "She had a sister."
+Isolde: Who did?
+Nettle: The bell. They mean the bell. I think that there were two.
+!do xp.120,flag.sister
+=== cv_echo
+Nettle: Look at this one. He died here years ago. He pulls that chain and goes out like a candle, and then he comes back and pulls it again. The gate opens when he pulls. It shuts when he stops.
+Wren: So we wait for him, and then we run?
+Nettle: Or we ask him to hold it. Would you hold it for us, love? Only for a minute. You have been ever so patient.
+!do flag.cv_gate,xp.150,bond.Nettle
+=== cv_leam
+Father Leam: Do not come closer. I have not washed.
+Isolde: Two hundred and four people, Father.
+Father Leam: I know the number. I know all their names. I baptised most of them. I only wanted to hear it properly. Have you never wanted to hear something properly?
+? You could go back and tell them so. | | do:flag.leam_home,bond.Sorrel | cv_leam_a
+? Why did you turn it left? | | | cv_leam_b
+? [Isolde] Kneel. | | do:flag.leam_dead,bond.Isolde | cv_leam_c
+=== cv_leam_b
+Father Leam: Because it says "open" on the left. I have thought about that a good deal. Gorse painted it on. He painted it on the wrong side. He told me so in confession, eleven years ago, and he asked me to remind him to fix it.
+<- cv_leam
+=== cv_leam_a
+Father Leam: What would I say?
+Sorrel: You would say, it was me. And then you would stay, and carry water, and mend roofs, until somebody hands you a cup of something. It takes about two years. Do not ask me how I know.
+Father Leam: Then I had better start walking. The First Listener has It in his mouth. He will not give It up. He is not very well.
+!do xp.200,fight.cv_boss
+=== cv_leam_c
+Father Leam: Will it work?
+Isolde: No. But you will have been asked to, and you will have done it. Some people find that it helps.
+Father Leam: Yes. Yes. Thank you. He has It in his mouth, headsman. Mind his hands.
+!do xp.200,fight.cv_boss
+=== cv_won
+Wren: He swallowed it. He actually swallowed it.
+Brannoc: Give me the spade. And look the other way.
+Sorrel: Brannoc!
+Brannoc: I have done worse for less. There. One bit of bell. That is Nettle's, that is Isolde's, that is Sorrel's, and now this one. That makes four.
+Isolde: You said three. In the grave. You said that somebody had broken it in three.
+Brannoc: Did I? I expect I was guessing.
+Nettle: This one is not from our bell. Feel it. It is older. It is a different voice. It is the sister.
+Brother Quill: Six words left. She is at Castle Rait.
+Brother Quill: Dinner is at eight.
+!do flag.caves_done,open.rait,xp.400,item.sister,chapter
+=== cv_camp
+Isolde: Gravedigger. How long have you known Aldous Vey?
+Brannoc: Thirty years. We were lads together. I rang at his wedding.
+Isolde: You rang the Last Bell?
+Brannoc: Only the once. He had a cold.
+Isolde: So you have been up there. With your hands on it.
+Brannoc: It is a big bell. A lot of people have had their hands on it. You are letting your soup go cold.

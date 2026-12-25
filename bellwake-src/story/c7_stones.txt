@@ -1,0 +1,113 @@
+=== st_in
+Wren: Nine stones on a hill. I count eight.
+Nettle: One of them went for a walk. Do not laugh, Wren. That is what we used to tell the children.
+Sorrel: You know this place.
+Nettle: I was born in that ditch. I was married to the moon by that stone. And I was drowned in the pool at the bottom of the hill by three women who had plaited my hair that same morning.
+Isolde: Then this is where I am useful.
+Nettle: No. Not yet. Let me say hello first.
+!do quest.main.sisters,flag.st_in
+=== st_moss
+Moss: Nettle. You came back. You look dreadful.
+Nettle: You look exactly the same. You always did like to be frightened of something.
+? Why did you do it? | | do:flag.moss1 | st_moss_1
+? Were you ordered to? | flag.moss1 | do:flag.moss2 | st_moss_2
+? Stand aside, or do not. | | | st_moss_x
+=== st_moss_1
+Moss: Fern said the bell would stop. She said that it had been seen in the water. And that somebody had to be ready underneath it. Somebody the river already loved.
+Nettle: She could have asked me.
+Moss: I said that. I did say that. I said it very quietly.
+<- st_moss
+=== st_moss_2
+Moss: There was a letter. A good heavy one, with a crown on it. Fern burned it, but Briar kept the wax. She keeps everything. You know what she is like.
+Nettle: Then I shall have to go and see Briar.
+<- st_moss
+=== st_moss_x
+Moss: I will not fight you. I will only stand here. If the dead come up the hill, that is not me. That is the hill.
+!do fight.st_f1
+=== st_pool
+Nettle: This is where I went in. You can still see where I held on to the reeds.
+Sorrel: Do you want to be by yourself?
+Nettle: I have been by myself. I was down there for eleven days. I would like to be with somebody noisy.
+Wren: I can be noisy.
+? Leave something in the pool. | | do:flag.st_pool,xp.160,bond.Nettle | st_pool_y
+? Walk on. | | | st_pool_n
+=== st_pool_y
+Nettle: My comb. I had it in my hand the whole time. There. The river can brush its own hair.
+!do item.comb
+=== st_pool_n
+Nettle: Yes. It is only water.
+=== st_briar
+Briar: I wondered which of you would come up the hill. The living one, or the wet one.
+Nettle: Both, Briar.
+Briar: I kept the seal for you. I knew that you would want it. I am sorry about your lungs.
+Isolde: Show me that. That is the Crown's own wax. That is the small seal, for private letters. Only three people have ever held it. One of them is the Queen, and one of them is Hale.
+Brannoc: And the third?
+Isolde: It was in my desk.
+? [Isolde] I did not send this. | | do:bond.Isolde | st_briar_a
+? [Nettle] Read me what it said. | | do:flag.letter | st_briar_b
+=== st_briar_a
+Briar: I know that you did not, love. The writing was much too kind.
+-> st_briar_e
+=== st_briar_b
+Briar: "Choose one that the water knows. Do it on the night of the new moon. Bury her at Hallow, with the others. She will not be gone for long. I am so very sorry to ask it of you." And then there was a mark. Not a name. Only a little drawing of a spade.
+Wren: A spade.
+Brannoc: Lots of people have spades.
+-> st_briar_e
+=== st_briar_e
+Briar: Fern is up at the ninth stone. She is singing. I would not go up there if I were you. But then, I never would go anywhere.
+!do flag.spade,xp.200
+=== st_wood
+Wren: Something is following us. It has three voices, and it is crying with all of them.
+Nettle: Oh no. Oh, they did not. That is the old waking prayer. Somebody has said it over a grave.
+!do fight.st_f2
+=== st_shep
+Old Cobb: You have not seen some sheep, have you? White. About so high. Dead.
+? How many have you lost? | | do:quest.sheep.sheep,flag.cobb | st_shep_1
+? No. Sorry. | | | st_shep_2
+=== st_shep_1
+Old Cobb: Forty. Well, I say lost. They got up on the second night and went off in a line. Very tidy. There is something on the far side that whistles, and they go to it. I should like them back. I know that they are dead. So am I. It makes no odds to a sheep.
+=== st_shep_2
+Old Cobb: Ah well. They will turn up. Everything does.
+=== st_shep3
+Old Cobb: There they are! Look at that. All forty. Come by, girl. Come by.
+Sorrel: He has no dog.
+Nettle: Hush. He is happy.
+!do xp.240,gold.70,item.crook,flag.sheep_done
+=== st_fern
+Fern: I thought I would hear you coming. You always did hum.
+Nettle: Fern.
+Fern: I am not sorry. I want you to know that before we start. The river had to have a voice under the bell, on the night. If it had not been you, there would be nobody to hear any of them. You are the only one in the world who can hear them, Nettle. I made that. I made it out of the thing that I loved the best.
+Nettle: You could have asked.
+Fern: You would have said yes. And then I would have had to live with it, for the rest of my life. This way I only had to do it.
+? I would have said yes. | | do:flag.fern_yes,bond.Nettle,bond.Nettle | st_fern_y
+? You do not get to be the one who is hurt. | | do:flag.fern_no | st_fern_n
+=== st_fern_y
+Fern: Do not. Do not you dare be kind. I have been ready for this for months, and I was not ready for that.
+Nettle: Sing with me. The one from the water. All the way to the end this time.
+Fern: The hill will come up. All the ones underneath. It always does, for that song.
+Nettle: I know. I have brought some friends.
+!do fight.st_boss2
+=== st_fern_n
+Fern: No. I suppose that I do not. Moss! Briar! Come and hold her hands!
+!do fight.st_boss
+=== st_won
+Nettle: It is quiet. I can hear the grass.
+Moss: Is she dead?
+Nettle: No, Moss. Nobody is dead. She is only lying down. Put a blanket on her.
+Isolde: The letter told them to bury you at Hallow. Not simply to drown you. To take you to Hallow, and put you in one particular hole.
+Sorrel: Mine was the same. They brought me on a cart. I remember the ruts.
+Wren: And there was only one hole. He told me. It was a big one.
+Brannoc: It was raining. I was told three were coming, and I dug. That is the job. You do not ask.
+Isolde: Told by whom?
+Brannoc: By letter.
+Isolde: And what did you do with the letter, gravedigger?
+Brannoc: I can not read, lass. I never could.
+Nettle: Saint Orrin's is a day north. Hale is there, with his ear trumpet and his ledger. If anybody has kept a copy, he has.
+!do flag.stones_done,open.orrin,xp.520,item.seal,chapter
+=== st_camp
+Wren: You read the names on the hounds' graves.
+Brannoc: Did I?
+Wren: You said Tansy. I read out Bramble and Tansy. You said "There we are, Tansy", and you put her in the hole that had her name on it.
+Brannoc: Somebody had scratched a picture of a dog.
+Wren: They all had a picture of a dog.
+Brannoc: Go to sleep, Wren.

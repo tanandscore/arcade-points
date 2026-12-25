@@ -1,0 +1,102 @@
+=== rt_gate
+Steward Finch: You are expected. You are, if I may say so, a little underdressed.
+Wren: I have half a swan on my hat.
+Steward Finch: Quite so. His lordship dines at eight. At nine he will murder you. At ten we clear the plates. Breakfast is included.
+Sorrel: He does what at nine?
+Steward Finch: It is nothing personal, miss. He does it to everybody. It is the only thing that still tastes of anything.
+!do quest.main.feast,flag.rt_in
+=== rt_finch
+Steward Finch: How may I be of service, until nine?
+? How many times has he killed you? | | | rt_fin_1
+? Is there a way to end this? | | do:flag.fin_way | rt_fin_2
+? We would like to see the kitchen. | flag.fin_way | do:flag.rt_kitchen | rt_fin_3
+? Nothing, thank you. | | | rt_fin_4
+=== rt_fin_1
+Steward Finch: Thirty-one. I keep a tally, on the inside of the pantry door. He is always sorry afterwards. He gave me a watch.
+<- rt_finch
+=== rt_fin_2
+Steward Finch: His lordship had a wife. She died in the spring, before the bell stopped. So she is the only one in this house who is allowed to be dead. He finds that very hard to forgive.
+<- rt_finch
+=== rt_fin_3
+Steward Finch: Down the stairs, mind the cook. She has also been murdered, but she bears a grudge.
+<- rt_finch
+=== rt_fin_4
+Steward Finch: Very good.
+=== rt_cook
+Cook Marrow: Out of my kitchen. Unless you can lift. Can you lift?
+Brannoc: I can lift.
+Cook Marrow: Then you are the first useful man in this house since Easter. Listen. He puts the knife under the third candlestick. Every night. I have moved it twice, and he only cries and uses the fork.
+? Swap the knife for a wooden one. | | do:flag.woodknife,xp.140,bond.Wren | rt_cook_a
+? Put something in the wine. | | do:flag.wine,xp.140 | rt_cook_b
+=== rt_cook_a
+Wren: I have one. I whittled it. It is supposed to be a duck.
+Cook Marrow: It is not a good duck.
+Wren: It will not be a good knife either. That is the point of it.
+=== rt_cook_b
+Cook Marrow: Poppy. For my knees. There is enough in there to drop a horse. It will not kill his men, nothing will, but it will sit them down.
+=== rt_hall
+Lord Corvane: Sit. Please. All of you. You have walked such a long way. I had them roast the last goose in Harrow.
+Lord Corvane: I should like to hear something true before we begin. Everybody here has already told me everything they know. Tell me how you died.
+? [Nettle] My sisters held me under the water. | | do:bond.Nettle,flag.rt_true | rt_hall_n
+? [Isolde] In my sleep. I never saw a face. | | do:bond.Isolde,flag.rt_true | rt_hall_i
+? [Sorrel] A plum. | | do:bond.Sorrel | rt_hall_s
+? You first, my lord. | | do:flag.rt_wife | rt_hall_l
+=== rt_hall_n
+Nettle: They sang while they did it. I taught them that song.
+Lord Corvane: Thank you. Thank you. That is the first new thing that I have felt since March.
+-> rt_nine
+=== rt_hall_i
+Isolde: I have thought about it. It was a very good cut. Whoever it was had been shown how. I believe that I taught them.
+Lord Corvane: How marvellous. How absolutely dreadful.
+-> rt_nine
+=== rt_hall_s
+Sorrel: It was a big plum.
+Lord Corvane: You are lying to me. How delightful. Nobody has bothered to lie to me for weeks.
+-> rt_nine
+=== rt_hall_l
+Lord Corvane: I have not died. I have tried. I sat down beside her and I did it properly, and I woke up, and she had not moved. Eleven times. She was so cold, and I kept getting up.
+Nettle: Oh, my dear.
+-> rt_nine
+=== rt_nine
+Lord Corvane: Well. There is nine o'clock.
+Steward Finch: Ladies. Sir. It has been a pleasure.
+? Stand up and fight. | | do:fight.rt_f3 | rt_nine_f
+? [Brannoc] Take us to her. Let me look at the grave. | flag.rt_wife | do:flag.rt_grave | rt_nine_g
+=== rt_nine_f
+Lord Corvane: Oh, good. The last ones only screamed.
+=== rt_nine_g
+Brannoc: I am a gravedigger, my lord. It is all I am good for. Is she buried deep?
+Lord Corvane: I could not do it. I could not put earth on her face.
+Brannoc: No. Nobody can. That is why there are people like me.
+Lord Corvane: Would you?
+Brannoc: Aye. I would. I did it for my own, and it was me who could not. So I know a bit about it.
+!do bond.Brannoc,bond.Brannoc,flag.rt_buried,xp.500
+-> rt_won
+=== rt_yard
+Isolde: Six men on the wall. Good boots, bad stances. He has made them stand there since the first night.
+Wren: They look bored.
+Isolde: Bored men are the worst. They have been waiting for you all week.
+!do fight.rt_f1
+=== rt_stable
+Wren: Look. The horses got up as well. Oh, I do not like that. I do not like that at all.
+!do fight.rt_f2
+=== rt_after
+Lord Corvane: Not yet. Not yet. It was just beginning to hurt.
+Isolde: Then stand up, my lord. I will give you everything that I have.
+!do fight.rt_boss
+=== rt_won
+Steward Finch: Ten o'clock. Shall I clear?
+Nettle: She was wearing something round her neck. His wife. May I?
+Steward Finch: Her ladyship's pendant. A bit of old bronze. His lordship's grandfather brought it up from the quarry, where they broke the first one.
+Isolde: The first what?
+Steward Finch: The first bell, miss. Before the one at Hallow. They broke it because it would not stop.
+Wren: Would not stop what?
+Steward Finch: Ringing, miss. For everybody. At once.
+!do flag.rait_done,open.pits,xp.450,item.pendant,chapter
+=== rt_camp
+Wren: Brannoc. You said that you buried your own.
+Brannoc: Elspeth. Four winters back.
+Wren: What was she like?
+Brannoc: Loud. She sang while she did the washing. Off key, every time. I used to go and stand in the yard so that I would not have to hear it.
+Wren: And now?
+Brannoc: Now I would cut a bell in half to hear it again. Go to sleep, lass.
