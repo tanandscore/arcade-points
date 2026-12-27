@@ -72,7 +72,6 @@ export default function GameHero({ game, canPlay, demo = false, guest = false, s
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3.5">
                 <button type="button" onClick={start} className="st-btn st-btn-primary !h-[56px] !px-9 !text-[18px]"><PlayIcon size={19} /> {demo ? "Try free for 10 minutes" : again ? "Continue" : guest ? "Play free" : "Play now"}</button>
                 {demo && <a href="/pricing" className="st-textlink">Get {game.tierName}{passPrice ? `, ${passPrice} a month` : ""}</a>}
-                {game.slug === "valoria" && <a href="/games/valoria?play=1&unity=1" className="st-textlink">Play the Unity version</a>}
               </div>
             ) : action}
           </div>
