@@ -39,3 +39,6 @@ export function slide(v){ if(!AC)return; if(!SLD){ const b=AC.createBuffer(1,AC.
 
 let RAIN=null; export function rain(v){ if(!AC)return; if(!RAIN){ if(!v)return; RAIN=AC.createGain(); RAIN.gain.value=0; RAIN.connect(SFX); const s=AC.createBufferSource(); s.buffer=nb;s.loop=true; const f=AC.createBiquadFilter(); f.type='highpass';f.frequency.value=1500; const g=AC.createBiquadFilter(); g.type='lowpass';g.frequency.value=7200; s.connect(f).connect(g).connect(RAIN); s.start(); } if(RAIN.v!==v){RAIN.v=v;RAIN.gain.setTargetAtTime(v,AC.currentTime,.7);} }
 export function thunder(d){ if(!AC)return; const t=AC.currentTime+.05+d; ns(t,3.6,'lowpass',210,60,.95/(1+d*.35),.7,.6,Math.random()-.5,.05); ns(t+.35,2.6,'lowpass',130,45,.7/(1+d*.35),.7,.5,Math.random()-.5,.2); if(d<1.1)ns(t,.35,'bandpass',900,220,.42,.8,.5,0,.01); }
+
+// the slow heart of the engine
+export function beat(p,v=1){ if(!AC)return; const[a0,n]=rel(p),a=a0*v,t=AC.currentTime+.001; ns(t,.34,'lowpass',120,38,.9*a,.8,.1,n,.012); ns(t+.26,.30,'lowpass',90,34,.55*a,.8,.1,n,.012); }

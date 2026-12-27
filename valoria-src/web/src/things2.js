@@ -21,8 +21,8 @@ export function more_(W,{wp,reg,g_,later,near,M,dyn}){
    if(p.st=='zip'&&p.rp===this&&Math.random()<dt*24)spark({x:p.p.x,y:p.p.y+2,z:p.p.z},1); }}); };
  // iron wheels that turn, lying flat or standing up
  W.gear=(x,y,z,r,o={})=>{
-  const g=new THREE.Group(),i=single(o.k||'gear'+(o.n||0)),base=P.X.q*h2; i.scale.set(r*2,r*2*(o.th||.8),r*2); if(o.k)i.rotation.y=h2; else if(o.up)i.rotation.z=h2; g.add(i); g.position.set(...wp(x,y,z)); g.rotation.order='YXZ'; g.rotation.y=base; g_(g);
-  return reg({k:'gear',reset(){},step(dt,R_){ const a=(o.t?o.t():R_.t)*(o.sp||.3)+(o.ph||0); if(o.up)g.rotation.x=a; else g.rotation.y=base+a; }}); };
+  const g=new THREE.Group(),i=single(o.k||'gear'+(o.n||0)),base=P.X.q*h2; i.scale.set(r*2,r*2*(o.th||.8),r*2); if(W.mach)i.traverse(m=>{ if(m.isMesh){ m.material.color.setRGB(4.6,3.5,2.5); m.material.metalness=.30; m.material.roughness=.7; } }); if(o.k)i.rotation.y=h2; else if(o.flat)i.rotation.x=h2; else if(o.up)i.rotation.z=h2; g.add(i); g.position.set(...wp(x,y,z)); g.rotation.order='YXZ'; g.rotation.y=base; g_(g);
+  return reg({k:'gear',reset(){},step(dt,R_){ const a=(o.t?o.t():R_.t)*(o.sp||.3)+(o.ph||0); if(o.flat)g.rotation.z=a; else if(o.up)g.rotation.x=a; else g.rotation.y=base+a; }}); };
  // brass dishes that throw a beam on. d: 0 ahead, 1 to +x, 2 back, 3 to -x. D_: [x,z,wanted d,presses needed]
  W.light=(src,dir,D_,rec,door)=>{
   const gold=new THREE.MeshStandardMaterial({color:0xc9973e,metalness:1,roughness:.22,envMapIntensity:1.1,emissive:0x5a3208,emissiveIntensity:.07,side:THREE.DoubleSide});
