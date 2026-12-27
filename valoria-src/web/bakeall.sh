@@ -1,0 +1,1 @@
+cd /home/claude/val/web; for x in "1 1_2" "2 1_3" "3 1_4" "4 1_5" "5 1_6" "6 1_7" "7 1_8" "8 1_9" "9 1_10" "10 1_11" "11 1_12" "12 D_1" "13 D_2" "14 D_3" "15 D_4" "16 D_5" "17 D_6"; do set -- $x; echo "$2 $(bash bakem.sh $1 $2 36 | tail -1)"; done; echo ALLDONE

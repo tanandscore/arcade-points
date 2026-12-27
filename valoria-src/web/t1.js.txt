@@ -1,0 +1,12 @@
+const tr=[]; let n=0; const lg=x=>tr.push(x+" "+[pl.st,+pl.p.x.toFixed(1),+pl.p.y.toFixed(2),+pl.p.z.toFixed(1),+pl.run.toFixed(1)].join(" ")); const shot=async x=>{await pic("a"+(n++));lg(x);}; const until=async(f,m=3)=>{for(let i=0;i<m*60&&!f();i++){step(1/60);if(i%8==0)await nap();}};
+// wall run
+pl.tele(-4.35,0,-1,0);cam.y=0;K.f=1;await until(()=>pl.p.z>6.2);E.jump=1;await run(.35);await shot("wall1");await run(.4);await shot("wall2");await until(()=>pl.st=="ground"||pl.p.y<-5,3);await shot("afterwall");
+// climb 3.6
+pl.tele(0,0,28,0);await until(()=>pl.p.z>30.9);E.jump=1;await run(.25);await shot("scale");await until(()=>pl.st=="hang",1.5);await run(.3);await shot("hang");E.jump=1;await run(.4);await shot("mount");await run(.7);await shot("top");
+// bars
+pl.tele(0,3.6,34,0);await until(()=>pl.p.z>37.5);E.jump=1;await until(()=>pl.st=="swing",1.5);await run(.12);await shot("bar1");await run(.25);await shot("bar1b");await until(()=>pl.th>.75&&pl.om>0,3);E.jump=1;await run(.25);await shot("fly");await until(()=>pl.st=="swing"||pl.p.y<-5,1.5);lg("bar2");await until(()=>pl.th>.75&&pl.om>0,3);E.jump=1;await until(()=>pl.st=="swing"||pl.p.y<-5,1.5);lg("bar3");await until(()=>pl.th>.75&&pl.om>0,3);E.jump=1;await until(()=>pl.st=="ground"||pl.st=="hang"||pl.p.y<-5,2);lg("land");
+// ledge shimmy
+pl.tele(4.9,-20,46,Math.PI/2);pl.p.set(5.2,1.9,42);pl.v.set(1,-1,0);pl.yaw=Math.PI/2;pl.st='air';pl.fallY=2;pl.gcd=0;cam.y=Math.PI/2;K.f=0;await until(()=>pl.st=="hang",1);await run(.3);K.l=1;await run(.6);await shot("shimmyL");K.l=0;await run(.2);
+// pillar
+pl.tele(-1,3.4,60.4,0);cam.y=0;K.f=1;await until(()=>pl.p.z>60.8);E.jump=1;await until(()=>pl.st=="pillar"||pl.p.y<-5,2);await run(.8);await shot("pillar");await run(2.5);lg("pilltop");E.jump=1;await run(1.4);lg("ptop2");await shot("ontop");
+return tr;

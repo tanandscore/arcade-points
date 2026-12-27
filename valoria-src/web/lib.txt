@@ -1,0 +1,1 @@
+let n=0; const lg=x=>console.log("# "+x+" "+[pl.st,+pl.p.x.toFixed(2),+pl.p.y.toFixed(2),+pl.p.z.toFixed(2),"v",+pl.v.x.toFixed(1),+pl.v.y.toFixed(1),+pl.v.z.toFixed(1),+pl.run.toFixed(1)].join(" ")); const shot=async x=>{await pic("a"+(n++));lg(x);}; const until=async(f,m=3)=>{for(let i=0;i<m*60&&!f();i++){step(1/60);if(i%8==0)await nap();}};

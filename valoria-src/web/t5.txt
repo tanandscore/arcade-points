@@ -1,0 +1,8 @@
+const go=z=>until(()=>pl.p.z>z||pl.p.y<-9||pl.st=="dead",9);
+pl.tele(-2.9,0,30.5,0);cam.y=0;K.f=1;await go(33.7);E.jump=1;await go(44);lg("wall end");K.f=0;
+pl.tele(0,0,66.6,0);cam.y=0;K.f=1;await until(()=>pl.p.z>68,2);E.jump=1;await until(()=>pl.st=="hang",2);await run(.2);E.jump=1;await run(1.2);await shot("gallery");
+LV.doors.court.want=1;story.done.court=story.done.courtDone=1;
+await go(79.1);await shot("well");E.jump=1;await until(()=>pl.st=="swing"||pl.p.y<-5,2);lg("b1");await until(()=>pl.th>.6&&pl.om>0,3);E.jump=1;await run(.12);await until(()=>pl.st=="swing"||pl.p.y<-5,2);lg("b2");await shot("bar");await until(()=>pl.th>.6&&pl.om>0,3);E.jump=1;await run(.12);await until(()=>pl.st!="air"||pl.p.y<-5,2);lg("isle");
+if(pl.st=="hang"){await run(.3);E.jump=1;await run(1);} K.f=0;await run(.4);
+pl.tele(-.5,3.8,94.6,Math.PI/2);cam.y=Math.PI/2;K.f=1;await until(()=>pl.p.x>2.6,2);E.jump=1;await until(()=>pl.st=="pillar"||pl.p.y<-5,2);lg("pillar");await run(1.0);await shot("climb");await until(()=>pl.p.y>6.9,4);lg("high");E.jump=1;await run(.1);await until(()=>pl.st!="air"||pl.p.y<-5,2);lg("B");if(pl.st=="hang"){await run(.3);E.jump=1;await run(1.1);} lg("B2");K.f=0;await run(.3);
+pl.tele(14.2,7.6,92.5,0);cam.y=0;K.f=1;await go(97.6);E.jump=1;await run(.5);await shot("wall2");await until(()=>pl.st!="wall",2);await until(()=>pl.st!="air",2);lg("far");await run(.3);if(pl.st=="hang"){E.jump=1;await run(1);lg("up");} K.f=0;

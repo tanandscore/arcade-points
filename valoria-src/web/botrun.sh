@@ -1,0 +1,1 @@
+B="$(cat bot.txt)"; for m in $1; do echo "== $m"; TL=${TL:-900} QL=low VW=320 VH=200 node run.mjs main.js "nolight=1" "$B return await play($m,${2:-0},${3:-99},{v:${4:-0}})" 2>&1 | grep -v "^    at" | tail -${5:-25}; done

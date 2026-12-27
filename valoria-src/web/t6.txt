@@ -1,0 +1,7 @@
+LV.doors.court.want=1;story.done.court=story.done.courtDone=1;
+pl.tele(-.5,3.8,94.6,Math.PI/2);cam.y=Math.PI/2;K.f=1;await until(()=>pl.p.x>2.6,2);E.jump=1;await until(()=>pl.st=="pillar"||pl.p.y<-5,2);await until(()=>pl.p.y>6.7,4);E.jump=1;await run(.1);await until(()=>pl.st!="air"||pl.p.y<-5,2);lg("B");if(pl.st=="hang"){await run(.3);E.jump=1;await run(1.1);} lg("B2");K.f=0;await run(.3);
+// shadow door
+pl.tele(16.2,7.6,117.4,0);cam.y=0;K.f=1;await until(()=>pl.p.z>118.8,2);K.f=0;await run(.6);await shot("plate "+LV.doors.shadow.open.toFixed(2));E.shadow=1;await run(.5);cam.y=-.9;K.f=1;await until(()=>pl.p.x<11.5,4);cam.y=0;await shot("shadow stands "+LV.doors.shadow.open.toFixed(2));await until(()=>pl.p.z>127.5,3);lg("through");K.f=0;await run(1);await shot("spikes");
+await until(()=>(story.t%3)<.1,4);K.f=1;await until(()=>pl.p.z>142||pl.st=="dead",5);lg("past spikes hp"+pl.hp);K.f=0;
+// step back in time
+pl.tele(11.4,7.6,147,0);echo.f.length=0;echo.still=null;for(let i=0;i<20;i++)step(1/60);K.r=1;K.f=0;pl.tele(11.4,7.6,155,0);echo.f.length=0;K.r=0;K.f=1;await run(1.2);lg("before");K.f=0;K.rew=1;await run(.55);await shot("rewinding "+FX.rew.toFixed(1));K.rew=0;await run(.4);lg("after rewind n"+echo.n);

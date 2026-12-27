@@ -1,0 +1,2 @@
+cd /home/claude/val/web; for x in "25 3_2" "31 3_8" $(true); do set -- $x; bash bakef.sh $1 $2 30 > /tmp/bq/$2.txt 2>&1; echo "$2 $(tail -1 /tmp/bq/$2.txt)" >> /tmp/bq/log2; done
+while read i id; do case $id in 1_1) continue;; 1_*|D_*) rm -f public/light$id.json.bak; bash bakef.sh $i $id 30 > /tmp/bq/$id.txt 2>&1; echo "$id $(tail -1 /tmp/bq/$id.txt)" >> /tmp/bq/log2;; esac; done < /tmp/ids.txt; echo ENDQ >> /tmp/bq/log2

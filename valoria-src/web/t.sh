@@ -1,0 +1,2 @@
+# t.sh '<rooms js>' '<mission extras>' : tries rooms on their own
+B="$(cat bot.txt)"; TL=${TL:-500} QL=low VW=320 VH=200 node run.mjs main.js "nolight=1" "$B MIS_.push({id:'9.9',act:'t',name:'t',chars:['priest','maki'],kits:['k8.glb','k9.glb'],mats:['cob','mud','adob','swirl','wood','plank','herr','moss','wet','slate','clr','clb','clg'],$2 rooms:$1}); return await play(MIS_.length-1,0,99,{v:${V:-0}})" 2>&1 | grep -v "^    at" | tail -${N:-60}

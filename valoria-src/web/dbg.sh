@@ -1,0 +1,2 @@
+# dbg.sh index zone x z : what stands near a point
+TL=100 QL=low VW=320 VH=200 node run.mjs main.js "nolight=1" "await mission($1,$2); const o=[]; for(const b of P.G.b)if(b.on&&$3>b.x0-.6&&$3<b.x1+.6&&$4>b.z0-.6&&$4<b.z1+.6&&b.y1>P.floor($3,$4,LV.zones[$2].y+.5)+.3&&b.y0<LV.zones[$2].y+3)o.push([b.kit||'',b.x0,b.x1,b.y0,b.y1,b.z0,b.z1].map(v=>typeof v=='number'?v.toFixed(1):v).join(' ')); return [LV.zones[$2].y,o,LV.path.filter(q=>q.z==$2&&q.a).map(q=>q.k+' '+q.a.map(v=>v.toFixed(1)))]" 2>&1 | tail -2
