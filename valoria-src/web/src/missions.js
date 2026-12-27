@@ -1,5 +1,5 @@
 // act by act: which rooms, in what order, who waits in them, and what is said
-import './names.js'; import {ACT2} from './act2.js'; import {ACT3} from './act3.js'; import {ACT4} from './act4.js'; import {ACT5} from './act5.js'; import {CITY} from './city.js';
+import './names.js'; import {ACT2} from './act2.js'; import {ACT3} from './act3.js'; import {ACT4} from './act4.js'; import {ACT5} from './act5.js'; import {ACT6} from './act6.js'; import {CITY} from './city.js';
 const S='Sera',G='Hollow guard',J='The Gaoler',R='The Regent',I='Isolde',N='Nadira',C='Corin',P='The prisoner',W='The seamstress',T='The small voice';
 const A1='Act one. The Stair',D='The deep shafts',g='guard',r='risen',c='captain',b='brute',hu='huntress',go='gaoler',na='nadira';
 export const MIS=[{id:'1.1',l1:1,act:A1,name:'The Regent’s Stair',out:'The gate is behind her. The palace is not.'},
@@ -192,7 +192,7 @@ export const MIS=[{id:'1.1',l1:1,act:A1,name:'The Regent’s Stair',out:'The gat
  ['arena',{th:'sand',w:22,l:24,waves:[[g,g,g],[c,r,r],[b,c]],say:[[G,'No one leaves by the Stair. There is no Stair.']]}],
  ['chase',{th:'ash',l:88,v:4.9,holes:[[15,18.8],[31,35],[48,52],[66,70]],low:[[25,1],[41.4,1],[58.6,1]],blade:[78],say:[[S,'Down. Down. Do not look at the bottom.']]}],
  ['span',{l:30,crumb:1,t:[[S,'Last bridge. Hold. Hold for me.'],[C,'Jump, you mad woman. I have got you.'],[C,'I can get you out. It will cost you.']]}]]},
-...ACT2,...ACT3,...ACT4,...ACT5,...CITY,
+...ACT2,...ACT3,...ACT4,...ACT5,...ACT6,...CITY,
 {id:'D.1',act:D,need:3,cold:1,name:'The First Shaft',th:'stone',chars:['priest'],brief:'Under the palace there are older stairs. The fires down there burn the wrong colour.',out:'Something at the bottom said thank you.',open:[[S,'Blue. The fires are blue. All right. That is new.']],rooms:[
  ['gallery',{l:13,name:1}],['down',{n:4,name:1}],['jets',{n:4}],['maze',{nx:5,nz:4,fires:3,names:2,g:[r,r]}],['run',{n:2,name:1}],['corner',{s:1}],['arena',{waves:[[r,r],[r,r,r],[r,r,r]],say:[[S,'No armour. No names. These are the ones nobody dressed.']]}],['columns',{n:3,name:-1}],['blades',{n:4}],['down',{n:5,spk:1,name:1}],['keep',{g:[r,r],name:1,name2:1}],['arena',{w:22,l:22,waves:[[r,r,r],[b,r],[r,r,r]],end:[['The deep','One. Two. Three. You are still counting. Good.']]}]]},
 {id:'D.2',act:D,need:4,cold:1,name:'The Counting Stair',th:'ash',chars:['priest'],hard:1,brief:'Magda counted these steps aloud every day. She is still counting.',out:'Three hundred and nine steps down. Three hundred and ten back up.',rooms:[
