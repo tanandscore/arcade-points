@@ -31,7 +31,7 @@ export class Player{
     const hit=P.push(this.p,R,this.p.y+.48,this.p.y+1.6); if(hit){ const into=-(fx*hit[0]+fz*hit[1]); if(into>.75&&this.run>2.5)this.run*=1-Math.min(1,dt*10*into); if(this.sl_){ const n=this.sl_[0]*hit[0]+this.sl_[1]*hit[1]; if(n<0){this.sl_[0]-=hit[0]*n;this.sl_[1]-=hit[1]*n;} } }
     const h=P.floor(this.p.x,this.p.z,this.p.y+.5); const fb=P.floor.b; if(fb&&fb.slick&&h>this.p.y-.42){ if(!(this.ice>0))this.sl_=[this.v.x,this.v.z]; this.ice=.12; } if(fb&&fb.vel){this.p.x+=fb.vel[0]*dt;this.p.z+=fb.vel[2]*dt;} if(h>this.p.y-.42){ this.p.y+=(h-this.p.y)*Math.min(1,dt*18); this.coy=.17; this.gy=h; if(fb&&!fb.trap&&!fb.mv&&this.run<20&&P.room(this.p.x,this.p.z,h))this.keep(dt); if(fb&&fb.bounce){this.bounce(fb);return;} } else { this.coy-=dt; if(this.coy<=0){ this.set('air'); this.at=0; this.fallY=this.p.y; a.play('NinjaJump_Idle_Loop',{loop:true,fade:.2}); a.cur.air=1; this.v.y=-1; return; } }
     // footwork
-    if(!a.locoOn&&(this.run>1||!a.cur||a.done))a.loco(.2); const st=fight?'HS':'H'; if(a.setN!=st){a.setN=st;a.set=SETS_[st];a.snap(.2);} a.lv[0]=0;a.lv[1]=this.run*1.0; 
+    this.pu=Math.max(0,(this.pu||0)-dt); if(!a.locoOn&&!(this.pu>0)&&(this.run>1||!a.cur||a.done||a.cur.n=='Push_Loop'))a.loco(.2); const st=fight?'HS':'H'; if(a.setN!=st){a.setN=st;a.set=SETS_[st];a.snap(.2);} a.lv[0]=0;a.lv[1]=this.run*1.0; 
     if(this.ab>0){ this.ab=0; if(this.beginAttack(I))return; } if(I.guard&&this.swordOut){ this.set('guard'); a.play('Sword_Block',{fade:.08,loop:false}); this.say('guard'); return; }
     if(I.roll&&this.run>.5||I.roll&&L>.1){ if(L>.1)this.yaw=want; this.doRoll(); return; }
     if(this.jb>0&&this.coy>0){ this.jb=0; this.leap(I,L,want); return; }
