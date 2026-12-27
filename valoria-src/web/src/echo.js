@@ -2,7 +2,7 @@
 import * as THREE from 'three'; import {V3,FX} from './world.js'; import {Actor} from './actor.js'; import {emit} from './fx.js';
 export const HZ=30,LEN=8*HZ; const KEEP=['st','t','yaw','run','fallY','coy','g','w','b','bs','bd','n','th','om','c','ca','ov','wv','last','tilt','rv','hp','at_','gy','wx','wz','big','sl','ss','sx','sv','svx','sy','svy','sg'];
 export class Echo{
-  constructor(pl){ this.pl=pl; this.f=[]; this.ac=0; this.max=3; this.n=3; this.on=false; this.still=null; this.many=0; this.hold=[]; this.xs=[]; this.k=0; const s=this.s=new Actor('sera',{nocloth:true}); s.gh=1; s.noik=true; s.o.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=false;}}); s.o.visible=false; }
+  constructor(pl){ this.pl=pl; this.f=[]; this.ac=0; this.max=3; this.n=3; this.on=false; this.still=null; this.many=0; this.halt=0; this.hcd=0; this.hold=[]; this.xs=[]; this.k=0; const s=this.s=new Actor('sera',{nocloth:true}); s.gh=1; s.noik=true; s.o.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=false;}}); s.o.visible=false; }
   snap(foes){ const p=this.pl,a=p.a,s={p:p.p.clone(),v:p.v.clone(),q:new Float32Array(a.pose.q),r:new Float32Array(a.pose.p),pi:a.pitch,le:a.lean,c:a.locoOn?null:{...a.cur}}; for(const k of KEEP){const v=p[k];s[k]=v&&typeof v=='object'&&!v.on?Array.isArray(v)?[...v]:{...v}:v;} s.foes=foes.map(f=>f.save()); return s; }
   rec(dt,foes){ this.ac+=dt; while(this.ac>=1/HZ){ this.ac-=1/HZ; if(this.pl.st!='dead')this.f.push(this.snap(foes)); if(this.f.length>LEN)this.f.shift(); } }
   pose(a,s){ a.o.position.copy(s.p); a.yaw=s.yaw; const q=s.q; for(let j=0;j<a.b.length;j++)a.b[j].quaternion.set(q[j*4],q[j*4+1],q[j*4+2],q[j*4+3]); a.b[0].position.set(s.r[0]*a.hp,s.r[1]*a.hp,s.r[2]*a.hp); a.r.rotation.set(s.pi||0,0,s.le||0); a.o.rotation.y=s.yaw; a.o.updateMatrixWorld(true); }
@@ -12,6 +12,8 @@ export class Echo{
   end(s,i){ const p=this.pl,a=p.a; this.on=false; this.f.length=i+1; for(const k of KEEP){const v=s[k];p[k]=v&&typeof v=='object'&&!v.on?Array.isArray(v)?[...v]:{...v}:v;} if(p.st=='rew'||p.st=='dead'||p.st=='stag')p.st='ground'; p.p.copy(s.p);p.v.copy(s.v); a.pitch=s.pi;a.lean=s.le; a.pose.q.set(s.q);a.pose.p.set(s.r); a.pq&&(a.pq.set(s.q),a.pp.set(s.r),a.vq.fill(0),a.vp.fill(0),a.iw=0); a.iq=0; if(s.c){a.locoOn=false;a.cur={...s.c};}else{a.locoOn=true;a.cur=null;} if(a.fl)a.fl=null; if(a.cl)a.cl.fresh=true; p.hp=Math.max(p.hp,20); p.inv=.8; s.foes.forEach(x=>x.f.load(x,false)); }
   // everywhere her shadow is standing now
   all(){ return this.many?this.hold:this.still?[this.still]:[]; }
+  // the shadow puts its hand on the clock
+  hush(){ if(this.halt>0||this.hcd>0)return null; this.halt=5.2; this.hcd=12; return 'halt'; }
   // tell the shadow to stand
   stand(){ const p=this.pl; if(this.many){ if(p.st!='ground'||this.f.length<2)return null; const i=this.hold.findIndex(h=>h.s.p.distanceTo(p.p)<1.2); if(i>=0){ this.hold.splice(i,1); return 'free'; } this.hold.push({s:this.snap([]),t:this.life||26}); if(this.hold.length>this.many)this.hold.shift(); return 'stand'; } if(this.still&&!(this.mv&&p.st=='ground'&&this.still.s.p.distanceTo(p.p)>2.2)){this.still=null;return 'free';} if(p.st!='ground'||this.f.length<2)return null; const s=this.snap([]); this.still={s,t:this.mv?22:14}; return 'stand'; }
   // she and her shadow change over: the one who stood there is here, the one who was here stands there
