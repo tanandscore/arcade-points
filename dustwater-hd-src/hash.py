@@ -1,5 +1,5 @@
 import glob,hashlib,json,os,shutil
-fs=[f for f in sorted(glob.glob('public/**/*',recursive=True)) if f.endswith(('.glb','.bin','.json','.webp','.woff2')) and '/k/' not in f]
+fs=[f for f in sorted(glob.glob('public/**/*',recursive=True)) if f.endswith(('.glb','.bin','.json','.webp','.woff2','.mp3')) and '/k/' not in f]
 d={f[7:]:hashlib.md5(open(f,'rb').read()).hexdigest()[:8] for f in fs}
 shutil.rmtree('public/k',ignore_errors=True); os.makedirs('public/k'); P={}; Z=2_000_000
 for f in fs:

@@ -27,6 +27,18 @@
 /dustwater-hd/t/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+/dustwater-hd/sk/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/dustwater-hd/song*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/dustwater-hd/hand*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
 /dustwater-hd/vo*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable

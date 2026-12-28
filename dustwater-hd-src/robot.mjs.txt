@@ -18,7 +18,7 @@ await ev(()=>{window.alert_=0;const D=DW,V=D.V3;D.flags.w_rifle=1;D.flags.w_shot
    if(T&&s.k!='tail'&&s.k!='duel'){const d=Math.hypot(T.x-h.x,T.z-h.z);const a=Math.atan2(T.x-h.x,T.z-h.z);const want=s.k=='sight'?(Math.hypot(s.pos[0]-h.x,s.pos[1]-h.z)<3?1e9:.4):s.k=='chase'?3:s.k=='convoy'?9:1.4;if(d>want){const m=Math.min(d-want*.8,s.k=='go'?26:14);h.x+=Math.sin(a)*m;h.z+=Math.cos(a)*m;h.y=D.floorY(h.x,h.z);}}
    if((s.k=='chase'||s.k=='train'&&0)&&!D.ride){D.mount(D.horses.mine);}
    if(s.k=='go'&&s.foot&&D.ride)D.dismount();if(/search|carry|douse|blast|sight|tail|ask/.test(s.k||'')&&D.ride)D.dismount();
-   D.step(.05);D.frameUI();const t=document.getElementById('act').textContent;if(t&&!/Dismount|Ride$|Ride |guns|small stone|Pickup/.test(t)&&!(s.k=='go'&&/Talk/.test(t))&&!/trapper|paper on|stranger|Help at|Take a load/.test(t)){D.use();}
+   D.step(.05);D.frameUI();const t=document.getElementById('act').textContent;if(t&&!/Dismount|Ride$|Ride |guns|small stone|Pickup/.test(t)&&!(s.k=='go'&&/Talk/.test(t))&&!/Sit |Order|Lie down|Warm your|Eat from|Play the piano|Look at the goods|Ask for a room|hot bath|a shave|See the doctor|teller|prayer|hay|Stand up|Step away|trapper|paper on|stranger|Help at|Take a load/.test(t)){D.use();}
   }
   const s=D.SY.s;return[D.SY.i,s?s.k+' '+(s.obj||'').slice(0,60):'-',D.enemies.filter(e=>!e.dead).length,D.sideNow?D.sideNow.id:'',D.hero.o.position.x|0,D.hero.o.position.z|0,document.getElementById('act').textContent];};});
 const AU=process.env.AUDIT;if(AU){const a=(await import('fs')).readFileSync('audit_in.js','utf8');await p.setViewportSize({width:320,height:300});await ev(new Function('return ('+a+')()'));}

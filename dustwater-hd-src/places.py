@@ -2,7 +2,7 @@
 from town import *
 import town, kit, ground, bpy, math, random
 R_=Matrix.Rotation; T_=Matrix.Translation; PLAT=[]; BOX=[]; FIRES=[]
-def gable(M,w,d,h,paint,trim,ops_f=(),ops_s=(),rise=1.6,roof='woodgrey',wall='clap',over=.45,found=.25):
+def gable(M,w,d,h,paint,trim,ops_f=(),ops_s=(),rise=1.6,roof='woodgrey',wall='clap',over=.45,found=.25,bk_=True):
     # long front along x facing -y, ridge along x
     W=clap if wall=='clap' else vert
     for f in(0,1):
@@ -10,13 +10,13 @@ def gable(M,w,d,h,paint,trim,ops_f=(),ops_s=(),rise=1.6,roof='woodgrey',wall='cl
         box('wooddark',X,(0,.02,found/2-.2),(w,.05,found+.4),0)
         for s in(-1,1): box(trim,X,(s*(w/2-.02),-.05,(h+found)/2),(.16,.10,h-found),2)
         for o in(ops_f if f==0 else ops_s):
-            if o[2]>found+.3: window(X,o,trim)
+            if o[2]>found+.3: window(X,o,trim,back=bk_)
     for s in(-1,1):
         X=side(M,s,w,d); L=lambda z:(0,d) if z<h else ((z-h)/rise*d/2,d-(z-h)/rise*d/2)
         o=[(d*.36,d*.36+.95,found+.9,found+2.3)]
         if wall=='clap': clap(X,paint,0,d,found,h+rise-.05,o,L)
         else: vert(X,paint,0,d,found,h+rise,o,lambda x:h+rise*(1-abs(x-d/2)/(d/2)))
-        window(X,o[0],trim); box('wooddark',X,(d/2,.02,found/2-.2),(d,.05,found+.4),0)
+        window(X,o[0],trim,back=bk_); box('wooddark',X,(d/2,.02,found/2-.2),(d,.05,found+.4),0)
         L2=math.hypot(d/2+over,rise*(1+2*over/d)); a=math.atan2(rise,d/2)
         for q in(-1,1): box(trim,X,(d/2+q*(d/4+over/2),-.14,h+rise/2-rise*over/d+.02),(L2,.08,.2),0,rot=('Y',q*a))
     k=rise/(d/2); shingles(M,roof,-w/2-over,w/2+over,-over,h-k*over+.06,d/2,h+rise+.06)
@@ -61,7 +61,7 @@ def campfire(x,y):
 def ranch():
     M=at(334,148,-math.pi/2); f=.25 # house, front faces west
     ops=[(-.55,.55,f+.12,f+2.4),(-3.9,-2.9,1.1,2.75),(2.9,3.9,1.1,2.75)]
-    gable(M,10.5,7.6,3.5,'pwhite','pgreen',ops,[(-3,-2,1.1,2.6),(2,3,1.1,2.6)],1.9); door(M,ops[0],'pgreen','pbrown'); porch(M,10.5,2.75,'pwhite',2.6); chimney(M,3.4,5.2,6.1); rect(M,-5.35,-.1,5.35,7.7); plat(M,-5.25,-2.6,5.25,0,.38)
+    gable(M,10.5,7.6,3.5,'pwhite','pgreen',ops,[(-3,-2,1.1,2.6),(2,3,1.1,2.6)],1.9,bk_=False); [box('pgreen',M,(s*.61,-.05,1.5),(.15,.08,2.3),2,'+y') for s in(-1,1)]; box('pgreen',M,(0,-.06,2.75),(1.45,.1,.2),0); porch(M,10.5,2.75,'pwhite',2.6); chimney(M,3.4,5.2,6.1); plat(M,-5.25,-2.6,5.25,0,.38)
     clutter(M@T_((0,0,.0)),0,[('n',2.6,-.45),('b',-4.4,-.5),('s',-3.4,-.55)])
     B=at(349,174.5,0) # barn, front faces south
     o=[(-1.9,1.9,0,3.4)]; L=lambda x:4.4+3.0*(1-abs(x)/6.5)

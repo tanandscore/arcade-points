@@ -92,6 +92,8 @@ def vert(M,m,x0,x1,z0,z1,ops=(),lim=None,w=.22):
         ww=min(w*rnd.uniform(.85,1.15),x1-x); top=lim(x+ww/2) if lim else z1
         for p,q in cuts(z0,top,[(o[2],o[3]) for o in ops if o[0]<x+ww*.6 and o[1]>x+ww*.4]):
             box(m,M,(x+ww/2,-.012,(p+q)/2),(ww-.008,.026,q-p),2,'+y',.003,col=tint(.14,.04))
+            if q-p>.05: # dark boards behind, so no daylight shows between the planks
+                k_=[M@Vector(z_) for z_ in((x-.01,.006,p),(x+ww+.01,.006,p),(x+ww+.01,.006,q),(x-.01,.006,q))]; quad('wooddark',k_ if M.to_3x3().determinant()>0 else k_[::-1],[(0,p/2),(.05,p/2),(.05,q/2),(0,q/2)],(.55,.55,.55)); quad('wooddark',k_[::-1] if M.to_3x3().determinant()>0 else k_,[(0,q/2),(.05,q/2),(.05,p/2),(0,p/2)],(.7,.7,.7))
         x+=ww
 def panel(m,M,x0,x1,y,z0,z1,sc=2.,col=(1,1,1),flip=False):
     if m=='brick' and (x1-x0>.61 or z1-z0>.61):

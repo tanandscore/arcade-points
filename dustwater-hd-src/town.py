@@ -90,7 +90,8 @@ def saloon(M,w,d,wn,do_):
         INT.append((M@Vector((lx,ly,f+2.30)),120))
     for y in(3.6,7.6): X=M@Matrix.Translation((hw-.12,y-1.45,f+1.85)); box('brass',X,(0,0,-.03),(.2,.05,.03),0); oil(X,-.08,0,0); INT.append((X@Vector((-.2,0,.15)),30))
 SEATS=[]
-def bld(sd,y,w,d,st,top,paint,trim,sg,kind='flat',porch='shed',sidemat='wood',win='std',shutter=None,brick=False,lit=False,roofm='woodgrey',dbl=False,inn=False):
+def bld(sd,y,w,d,st,top,paint,trim,sg,kind='flat',porch='shed',sidemat='wood',win='std',shutter=None,brick=False,lit=False,roofm='woodgrey',dbl=False,inn=False,op2=True):
+    op2=op2 and not inn
     M=frame(sd,y); SH=3.5; h=ZB+st*SH
     ops=[]; doors=[]
     dw=1.7 if dbl else 1.05
@@ -111,7 +112,7 @@ def bld(sd,y,w,d,st,top,paint,trim,sg,kind='flat',porch='shed',sidemat='wood',wi
     else: 
         clap(M,paint,-w/2,w/2,ZB,top,allo,lim); box('wooddark',M,(0,.02,ZB/2),(w,.05,ZB),0)
         for s in(-1,1): box(trim,M,(s*(w/2-.02),-.05,(top-(.9 if kind!='flat' else 0)+ZB)/2),(.17,.1,top-(.9 if kind!='flat' else 0)-ZB),2)
-    for i,o in enumerate(wn): window(M,o,trim,back=not(inn and o[2]<ZB+1.5),shutter=shutter if o[2]>ZB+SH and porch!='balcony' else None,lit=lit and i%2==0)
+    for i,o in enumerate(wn): window(M,o,trim,back=not((inn or op2) and o[2]<ZB+1.5),shutter=shutter if o[2]>ZB+SH and porch!='balcony' else None,lit=lit and i%2==0)
     for o in doors: door(M,o,trim,'pbrown')
     if inn:
         o=ops[0]
@@ -130,7 +131,15 @@ def bld(sd,y,w,d,st,top,paint,trim,sg,kind='flat',porch='shed',sidemat='wood',wi
             while k<ZB+1.74: box('pbrown',X,(c,0,k),(L-.16,.012,.06),0,rot=('X',.7)); k+=.062
         panel('lit',M,-dw/2,dw/2,2.4,ZB,ZB+2.66)
         for s in(-1,1): p=[Vector((s*dw/2,.05,ZB)),Vector((s*dw/2,2.4,ZB)),Vector((s*dw/2,2.4,ZB+2.65)),Vector((s*dw/2,.05,ZB+2.65))]; quad('inside',[M@q for q in (p if s<0 else p[::-1])],[(0,0)]*4)
+    elif op2: # stands open; the leaf and the room come with the inside
+        x0,x1,z0,z1=ops[0]
+        for s in(-1,1): box(trim,M,(s*(dw/2+.06),-.05,(z0+z1)/2),(.15,.08,z1-z0),2,'+y')
+        box(trim,M,(0,-.06,z1+.1),(dw+.34,.1,.2),0); box(trim,M,(0,-.1,z1+.22),(dw+.5,.2,.05),0)
     else: door(M,ops[0],trim,'pbrown',double=dbl)
+    # the back of the false front, seen over the roof
+    tp=(lambda x:top) if kind=='flat' else (lambda x:top if abs(x)<w*.3 else top-.75) if kind=='step' else (lambda x:top-.9+.95*math.sqrt(max(0,1-(x/(w*.36))**2)) if abs(x)<w*.36 else top-.9)
+    vert(M@Matrix.Translation((0,.16,0))@Matrix.Rotation(math.pi,4,'Z'),'woodgrey',-w/2,w/2,h-.35,None,(),tp)
+    for s in(-1,1): e_=tp(w/2-.01); p=[Vector((s*w/2,-.01,h-.3)),Vector((s*w/2,.17,h-.3)),Vector((s*w/2,.17,e_)),Vector((s*w/2,-.01,e_))]; quad('woodgrey',[M@q for q in(p if s>0 else p[::-1])],[(0,0),(.08,0),(.08,1),(0,1)],(.8,.8,.8))
     # cornice
     if kind=='flat':
         box(trim,M,(0,-.1,top-.5),(w+.12,.14,.14),0); box(trim,M,(0,-.2,top+.02),(w+.5,.46,.09),0); box(trim,M,(0,-.13,top-.07),(w+.3,.3,.09),0); brackets(M,trim,-w/2+.12,w/2-.12,-.03,top-.1,max(5,int(w/.75)),.34)
@@ -154,7 +163,7 @@ def bld(sd,y,w,d,st,top,paint,trim,sg,kind='flat',porch='shed',sidemat='wood',wi
         X=side(M,s,w,d); o=[(d*.3,d*.3+.95,ZB+.95,ZB+2.4),(d*.68,d*.68+.95,ZB+.95,ZB+2.4)]+([(d*.45,d*.45+.95,ZB+SH+.8,ZB+SH+2.2)] if st>1 else [])
         if brick: brickwall(X,0,d,0,e,o)
         else: vert(X,sidemat,0,d,0,e,o)
-        for q in o: window(X,q,trim,curtain=False,back=not(inn and q[2]<ZB+1.5))
+        for q in o: window(X,q,trim,curtain=False,back=not((inn or op2) and q[2]<ZB+1.5))
     Bk=M@Matrix(((-1,0,0,0),(0,-1,0,d),(0,0,1,0),(0,0,0,1))); vert(Bk,sidemat,-w/2,w/2,0,rg,(),lambda x:e+(rg-e)*(1-abs(x)/(w/2)))
     R=M@Matrix(((0,1,0,0),(1,0,0,0),(0,0,1,0),(0,0,0,1)))
     for s in(-1,1):
@@ -288,9 +297,9 @@ C=Matrix.Translation((0,70,0)); ch=(-4,4)
 def gl(z): 
     k=max(.02,(1-max(0,z-5.2)/4.0))*4; return(-k,k)
 co=[(-.8,.8,.5,3.3),(-2.9,-2.0,1.6,4.2),(2.0,2.9,1.6,4.2)]
-clap(C,'pwhite',-4,4,.2,9.1,co,gl); door(C,co[0],'pwhite','pbrown',False,True); [window(C,o,'pwhite',curtain=False) for o in co[1:]]
+clap(C,'pwhite',-4,4,.2,9.1,co,gl); [window(C,o,'pwhite',curtain=False,back=False) for o in co[1:]]; [box('pwhite',C,(s*.86,-.05,1.9),(.15,.08,2.8),2,'+y') for s in(-1,1)]; box('pwhite',C,(0,-.08,3.4),(2.1,.14,.2),0); vert(C@Matrix(((-1,0,0,0),(0,-1,0,14),(0,0,1,0),(0,0,0,1))),'pwhite',-4,4,.2,5.2,(),lambda x:5.2+4.0*(1-abs(x)/4))
 for s in(-1,1):
-    X=C@Matrix(((0,-s,0,s*4),(s,0,0,0 if s>0 else 14),(0,0,1,0),(0,0,0,1))); so=[(x,x+.9,1.6,4.2) for x in(2,5.3,8.6,11.5)]; clap(X,'pwhite',0,14,.2,5.2,so); [window(X,o,'pwhite',curtain=False) for o in so]
+    X=C@Matrix(((0,-s,0,s*4),(s,0,0,0 if s>0 else 14),(0,0,1,0),(0,0,0,1))); so=[(x,x+.9,1.6,4.2) for x in(2,5.3,8.6,11.5)]; clap(X,'pwhite',0,14,.2,5.2,so); [window(X,o,'pwhite',curtain=False,back=False) for o in so]
     R=C@Matrix(((0,1,0,0),(1,0,0,0),(0,0,1,0),(0,0,0,1))); shingles(R,'woodgrey',-.35,14.3,s*4.35,4.85,0,9.25)
     L=math.hypot(4.3,4.35); box('pwhite',C,(s*2.17,-.2,7.05),(L,.12,.26),0,rot=('Y',s*math.atan2(4.35,4.3)))
 Tm=C@Matrix.Translation((0,1.6,0))
@@ -310,6 +319,7 @@ for a in range(8):
     for k in(0,1): box('wood',X,(1.95,0,2+k*3),(.05,3.0,.12),1,rot=('X',.95*(1 if a%2 else -1)))
 planks(Q,'wood',-2.6,2.6,-2.6,2.6,7.35); n=34
 for i in range(n): X=Q@Matrix.Rotation(i*2*math.pi/n,4,'Z'); box('wood',X,(2.3,0,8.9),(.06,2*2.3*math.tan(math.pi/n)-.01,3.1),2)
+cyl('wooddark',Q,(0,0,7.36),2.27,2.27,3.0,24,True,(.7,.7,.7))
 for z in(7.7,8.4,9.2,10.1): cyl('iron',Q,(0,0,z),2.35,2.35,.06,34,False,(.8,.6,.5))
 cyl('woodgrey',Q,(0,0,10.45),2.6,.1,1.3,26,False)
 for i,(x,y,h) in enumerate([(-17,-1,8),(15.5,33,7),(-15,41.5,8.5),(9.5,57.5,6.5),(-26,58,8),(-27,71,9),(20,52,8)]): TREES.append((x,y,0,h))

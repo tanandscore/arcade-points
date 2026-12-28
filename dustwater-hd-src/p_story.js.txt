@@ -80,11 +80,16 @@ function storyStart(i,fresh){const s=SY.s=STP[i];SY.i=i;if(!sideNow&&i>(flags.mx
 function storyNext(){const s=SY.s;if(!s)return;SY.s=null;if(s.end)s.end();if(SY.i+1<STP.length){const P_=STP,i_=SY.i+1;setTimeout(()=>{if(STP==P_&&!SY.s)storyStart(i_);},s.auto?300:500);}else if(sideNow)sideEnd(true);}
 function storySave(){try{localStorage.setItem('dw_save',8);localStorage.setItem('dw_story',JSON.stringify({i:SY.mainI(),flags,honor,cash}))}catch(e){}}
 function storyLoad(i){if(i>=27)flags.gang=1;let q=null;if(i==null){try{q=JSON.parse(localStorage.getItem('dw_story'))}catch(e){}}if(q){Object.assign(flags,q.flags);honor=q.honor;cash=q.cash;i=q.i;}i=Math.min(i||0,STEPS.length-1);flags.gang=1;applyNpc(i);const c=STEPS[i].cp;hero.o.position.set(c[0],floor(c[0],c[1]),c[1]);hero.yaw=yaw=c[2];const m=horses.mine;m.o.position.set(c[0]+2.6,0,c[1]+1.6);m.yaw=c[2];if(i>=7)ranchHorses(1);if(i>=15)plug(false);storyStart(i);}
-let fails=0;function storyTick(dt){compStep(dt);barkT-=dt;if(capT>0){capT-=dt;if(capT<=0)$('cap').classList.remove('on');}chatStep(dt);blazeStep(dt);shakeT=Math.max(0,shakeT-dt);nightT+=((night?1:0)-nightT)*expk(1.6,dt);duskT+=((dusk?1:0)-duskT)*expk(1.2,dt);setTod(nightT,duskT);
+let fails=0;function storyTick(dt){compStep(dt);barkT-=dt;if(capT>0){capT-=dt;if(capT<=0)$('cap').classList.remove('on');}chatStep(dt);blazeStep(dt);shakeT=Math.max(0,shakeT-dt);clockStep(dt);setTod(nightT,duskT);
   for(const h of herd)if(!h.home&&!(SY.s&&SY.i==6))gaitH(h,dt);for(const p of people)if(p.mount&&p!=hero&&!p.dead&&p.o.visible){}
   world2(dt);jobStep(dt);const s=SY.s;if(mission<8||!s||cs)return;SY.t+=dt;if(deadT)return;if(s.tick&&s.tick.call(s,dt))return storyNext();if(s.fight&&!alive()&&SY.t>1){alarm=false;return storyNext();}
   if(s.fight){const u=s.obj0+'  ·  '+alive()+' left';if(s.obj!=u){s.obj=u;ui();}}}
 let dusk=0,duskT=0;
+// the day goes round: about fifty minutes from one dawn to the next. A mission that needs dark or dusk has its way while it lasts
+const CLK={h:9.5,s:null,n:0,d:0,hold:0,ov:null};const ramp=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a)));
+function clockStep(dt){const s=SY.s,chg=night!==CLK.n||dusk!==CLK.d;if(chg){CLK.n=night;CLK.d=dusk;CLK.h=night?22.5:dusk?19.3:9;CLK.hold=90;}if(s!==CLK.s){CLK.s=s;CLK.hold=Math.max(CLK.hold,25);if(!night&&!dusk&&s&&!(CLK.h>6.5&&CLK.h<18.4)&&CLK.ov!==s&&!s.free&&!s.side){CLK.h=8.5;}}
+  const forced=(night||dusk||mission<8||alive()||cs)&&CLK.ov!==s;if(CLK.hold>0)CLK.hold-=dt;else if(!forced)CLK.h=(CLK.h+dt/125)%24;let n,d;if(forced&&(night||dusk)){n=night?1:0;d=dusk?1:0;}else{const h=CLK.h;n=h<5?1:h<6.4?1-ramp(h,5,6.4):h>21?1:ramp(h,19.9,21);d=h<5?0:h<6.4?ramp(h,5,6.2):h<7.6?1-ramp(h,6.4,7.6):h<18.2?0:h<19.6?ramp(h,18.2,19.6):h<21?1-ramp(h,20,21):0;}
+  nightT+=(n-nightT)*expk(1.6,dt);duskT+=(d-duskT)*expk(1.2,dt);}
 const storyTarget=()=>{const s=SY.s;if(job)return job.target?.();if(!s)return null;let t=s.talk?N[s.talk].o.position:s.target?.();return t?(t.isVector3?t:v2(t)):null;};
 function storyTalk(who){const s=SY.s;if(mission>=8&&s&&s.talk&&N[s.talk]==who){say(s.say(),storyNext);return true;}
   const L={daniel:[['Daniel Calloway','Ruth likes you. She won’t say it, so I’m saying it.']],amos:[['Amos Reed','Still got my fingers. Most of them.']],foreman:[['Tom Weller','You ever need a hole dug, you know who to ask.']],jed:null};
@@ -92,9 +97,9 @@ function storyTalk(who){const s=SY.s;if(mission>=8&&s&&s.talk&&N[s.talk]==who){s
   if(who==N.eli&&!job){say([['Eli Marsh','There’s a mail sack here with nobody to carry it. You’ve a horse and nothing better to do.'],['?','Carry the mail?',[['Give it here.',()=>setTimeout(startMail,50)],['Not now.',()=>{}]]]]);return true;}
   if((who==sheriff||who==N.quinn)&&mission>=8&&(!s||s.free||s.talk&&N[s.talk]!=who)&&!job){const b=BOUNTY[(flags.bn||0)%BOUNTY.length];say([who==sheriff?['Sheriff Pike','If you’re looking for work, there’s paper on '+b.name+'. A hundred and fifty dollars.']:['Ada Quinn','I’ve a name for you, if you want it. It pays a hundred and fifty dollars.'],['?','Bounty: '+b.name,[['I’ll go after him.',()=>setTimeout(()=>startBounty(b),50)],['Not now.',()=>{}]]]]);return true;}
   if(who.key&&L[who.key]){say(L[who.key]);return true;}return false;}
-function storyPrompt(p){const s=SY.s;if(mission>=8&&s&&s.prompt){const r=s.prompt.call(s,p);if(r)return r;}
+function storyPrompt(p){if(sitS)return roomPrompt(p);const s=SY.s;if(mission>=8&&s&&s.prompt){const r=s.prompt.call(s,p);if(r)return r;}
   for(const e of enemies){if(e.on||e.dead||e.mount)continue;const o=e.o.position,d=Math.hypot(o.x-p.x,o.z-p.z);if(d<1.9&&Math.cos(wrap(Math.atan2(p.x-o.x,p.z-o.z)-e.yaw))<.25)return['Take him down quietly',()=>takedown(e)];}
-  return jobPrompt(p)||sidePrompt(p)||markPrompt(p)||shopPrompt(p);}
+  return jobPrompt(p)||sidePrompt(p)||soulPrompt(p)||markPrompt(p)||(roomAt(p)?null:shopPrompt(p));}
 function takedown(e){lock=true;hero.yaw=Math.atan2(e.o.position.x-hero.o.position.x,e.o.position.z-hero.o.position.z);hero.choke={e,t:0};snd.step(hero.o.position,0);}
 function chokeStep(dt){const c=hero.choke;if(!c)return;c.t+=dt;const e=c.e,f=new V3(Math.sin(hero.yaw),0,Math.cos(hero.yaw));const o=hero.o.position.clone().addScaledVector(f,.42);e.o.position.lerp(new V3(o.x,e.o.position.y,o.z),expk(12,dt));e.yaw=hero.yaw;e.o.rotation.y=e.yaw;play(e,'m_idle_breathe_01',.15);
   if(c.t>1.5){hero.choke=null;lock=false;e.hp=0;e.dead=.001;if(e.gun)e.gun.visible=false;ragStart(e,new V3(-f.x*.8,-.6,-f.z*.8),0);onKill(e);snd.hit();}}
