@@ -109,6 +109,7 @@ const GAME_ART = [
   ["GA Free_251_The Shrewd Scoundrel (CC BY 4.0, given a skeleton)", "Galaxy Abundant (sketchfab.com/galaxyabundant)", "Shadow of Valoria (new): Corin"],
   ["Medieval Peasant Warrior (CC BY 4.0, given a skeleton)", "Azura_SQ (sketchfab.com/Azura_SQ)", "Shadow of Valoria (new): Harl Dorrin and the townsmen"],
   ["Medieval poor woman (CC BY 4.0, clothes changed)", "carmenpaloma (sketchfab.com/carmenpaloma)", "Shadow of Valoria (new): the townswomen"],
+  ["Wendigo - Antlered Famine Horror Creature; Photogrammetry - Female colossal head : Junon; Female Hand; Royal Crown (CC BY 4.0, adapted)", "s8819296; davidseve; yanix; incg5764 (sketchfab.com)", "Shadow of Valoria (new): the beast, the face and hands of the Well, the crown"],
   ["Princess Nun Royal Queen (CC BY 4.0, given a skeleton)", "Prozone (sketchfab.com)", "Shadow of Valoria (new): the Regent"],
   ["IVORAE // The Faceless Queen; ORDEVAL // The Gilded Lionheart (CC BY 4.0, adapted)", "the artist named 6 (sketchfab.com)", "Shadow of Valoria (new): golden statues and the Queen's Guard"],
   ["Baroque Chair; Baroque armchair, Palau Moja (Barcelona); Fancy Picture Frame 02 4k; Golden Glow, Antique Three-Arm Candelabrum; Mandarin Scan (CC BY 4.0, adapted)", "Sebastian.Dohnal; Burzon*Comenge; mohamedhussien; mana5677; Franco Pizzani (sketchfab.com)", "Shadow of Valoria (new): the gilded rooms"],
