@@ -42,3 +42,5 @@ export function thunder(d){ if(!AC)return; const t=AC.currentTime+.05+d; ns(t,3.
 
 // the slow heart of the engine
 export function beat(p,v=1){ if(!AC)return; const[a0,n]=rel(p),a=a0*v,t=AC.currentTime+.001; ns(t,.34,'lowpass',120,38,.9*a,.8,.1,n,.012); ns(t+.26,.30,'lowpass',90,34,.55*a,.8,.1,n,.012); }
+// the sea, a long way off, coming in and going out
+export function sea(){ if(!AC)return; const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(); s.buffer=nb;s.loop=true;f.type='lowpass';f.Q.value=.3; g.gain.setValueAtTime(.0001,t); for(let i=0;i<4;i++){ const a=t+i*6.5; f.frequency.setValueAtTime(260,a); f.frequency.linearRampToValueAtTime(1500,a+2.6); f.frequency.linearRampToValueAtTime(260,a+6.4); g.gain.linearRampToValueAtTime(.32,a+2.6); g.gain.linearRampToValueAtTime(.04,a+6.4); } g.gain.linearRampToValueAtTime(.0001,t+27); s.connect(f).connect(g).connect(mg); s.start(t); s.stop(t+28); }
