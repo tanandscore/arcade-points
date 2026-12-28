@@ -1,7 +1,7 @@
 # a lighter outline for people seen from a distance: same points, fewer triangles, kept inside one patch of the picture
 import sys,json,struct,glob,os,numpy as np,meshoptimizer as mo
 from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc
-SRC='/home/claude/dwtown/gl/char/'; OUT='/home/claude/dwtown/gl/char_l/'
+SRC='/home/claude/dwtown/gl/char_h/'; OUT='/home/claude/dwtown/gl/char_l/'
 for p in sorted(glob.glob(SRC+'*.glb')) if len(sys.argv)<2 else [SRC+n+'.glb' for n in sys.argv[1:]]:
     f=open(p,'rb').read(); k=struct.unpack('<I',f[12:16])[0]; j=json.loads(f[20:20+k]); b=bytearray(f[28+k:]); nm=os.path.basename(p)
     if nm[:4]=='anim' or not j.get('skins'): open(OUT+nm,'wb').write(f); continue

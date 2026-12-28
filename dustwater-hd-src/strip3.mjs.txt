@@ -1,0 +1,7 @@
+// frames of someone moving, seen from the side: node strip.mjs hero walk
+import {b,s,open,ev,p} from './t.mjs';import fs from 'fs';const LOC=JSON.parse(process.argv[2]||'[0,30,3.1]'),NAME=process.argv[3]||'strip';import{execSync}from'child_process';
+await open('q=high&m=8&s=54');await p.setViewportSize({width:300,height:420});const o=[];
+for(const[n,keys,turn]of[['walk',['KeyW'],0],['run',['KeyW','ShiftLeft'],0],['turn',['KeyW'],1]]){
+ await ev(([k,LOC])=>{window.NOFEET=1;DW.pause(false);DW.set(...(LOC));for(const q in DW.keys)DW.keys[q]=0;for(let i=0;i<20;i++)DW.step(1/30);for(const q of k)DW.keys[q]=1;for(let i=0;i<45;i++)DW.step(1/30);},[keys,LOC]);
+ for(let f=0;f<10;f++){const u=await ev(([f,turn])=>{for(let i=0;i<3;i++){if(turn)DW.look(window.yy=(window.yy||0)+.12,.1);DW.step(1/30);}const h=DW.hero.o,z=h.position,y=h.rotation.y+1.57,C=DW.C;const sv=[C.position.clone(),C.quaternion.clone(),C.fov];C.fov=36;C.updateProjectionMatrix();C.position.set(z.x+Math.sin(y)*3.6,z.y+1.0,z.z+Math.cos(y)*3.6);C.lookAt(z.x,z.y+.92,z.z);C.updateMatrixWorld();DW.sh(z.x,z.z);DW.R.shadowMap.needsUpdate=true;const k=DW.comp();k.render(.016);const r=DW.R.domElement.toDataURL('image/jpeg',.85);C.position.copy(sv[0]);C.quaternion.copy(sv[1]);C.fov=sv[2];C.updateProjectionMatrix();return r},[f,turn]);const g=`/tmp/st_${n}_${f}.jpg`;fs.writeFileSync(g,Buffer.from(u.split(',')[1],'base64'));o.push(g);}}
+await b.close();s.close();execSync(`montage ${o.join(' ')} -tile 10x -geometry 190x266+1+1 /tmp/${NAME}.jpg`);

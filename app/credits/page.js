@@ -132,6 +132,7 @@ const GAME_ART = [
   ["GA Free_501 Rugged Outlaw Cowboy; GA Free_451 Rugged Cowboy (CC BY 4.0, adapted and rigged)", "Galaxy Abundant (sketchfab.com)", "Dustwater: outlaws and riders"],
   ["Dusty Trail Cowboy; Western Cowboy Rigged; Hunter (CC BY 4.0, adapted and rigged)", "restore50, human being, Ochir.Tostaev (sketchfab.com)", "Dustwater: people of the valley"],
   ["Victorian Woman dress 3d model; Dress of a poor woman; 1830s Frock Coat (CC BY 4.0, adapted and rigged)", "abauerenator, Tijerín Art Studio, Digital Dressmaker (sketchfab.com)", "Dustwater: dresses and coats"],
+  ["Oak trees; Realistic fir trees pack; Realistics grass 06 (CC BY 4.0, simplified)", "DJMaesen, LOLIPOP, POLYSCAN (sketchfab.com)", "Dustwater: trees and grass"],
   ["US Mail Stagecoach (CC BY 4.0, adapted)", "tony chopper (sketchfab.com)", "Dustwater: the mail coach"],
   ["Animated Free Bison; Gray Wolf; Farm Cow (CC BY 4.0, simplified and recoloured)", "Anees Animates, Animal Animator, Rukh3D (sketchfab.com)", "Dustwater: animals"],
   ["Realistic Animated Elk, Bear and Donkey (CC BY 4.0, simplified)", "WildMesh 3D (sketchfab.com)", "Dustwater: animals"],
