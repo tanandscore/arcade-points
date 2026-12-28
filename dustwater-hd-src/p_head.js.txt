@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SK from 'three/examples/jsm/utils/SkeletonUtils.js';
-import {EffectComposer,RenderPass,EffectPass,BloomEffect,ToneMappingEffect,ToneMappingMode,VignetteEffect,SMAAEffect,HueSaturationEffect,BrightnessContrastEffect,NoiseEffect,BlendFunction} from 'postprocessing';
+import {EffectComposer,RenderPass,EffectPass,BloomEffect,ToneMappingEffect,ToneMappingMode,VignetteEffect,SMAAEffect,SMAAPreset,HueSaturationEffect,BrightnessContrastEffect,NoiseEffect,BlendFunction} from 'postprocessing';
 import {N8AOPostPass} from 'n8ao';
 import {HDRLoader} from 'three/examples/jsm/loaders/HDRLoader.js';
 import {DepthOfFieldEffect} from 'postprocessing';
@@ -9,6 +9,8 @@ const cib_=window.createImageBitmap;try{window.createImageBitmap=undefined}catch
 const Q=new URLSearchParams(location.search), $=i=>document.getElementById(i), V3=THREE.Vector3;
 const BASE=window.DW_BASE||'', VER=window.DW_VER||'',verOf=u=>window.DW_H&&DW_H[u]?'?v='+DW_H[u]:VER;
 const touch=matchMedia('(pointer:coarse)').matches;
+// wood, cloth and dirt do not mirror the sky: they take its light from one cheap lookup and skip the costly reflection
+const DULL_=THREE.ShaderChunk.lights_fragment_maps.replace(/radiance \+= getIBLRadiance\( geometryViewDir, geometryNormal, material\.roughness \);/,'radiance+=iblIrradiance*.3183;');
 let tier=Q.get('q')||localStorage_get('dw_q')||(touch?'low':'high');
 function localStorage_get(k){try{return localStorage.getItem(k)}catch(e){return null}}
 const R=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance',stencil:false});
@@ -26,6 +28,7 @@ const tex=(n,srgb)=>{const t=TL.load(BASE+'t/'+n+'.webp'+verOf('t/'+n+'.webp'));
 const prog=(m,p)=>{$('bar').style.width=(p*100|0)+'%'; $('msg').textContent=m;};
 // ---------- baked bounce light injected in the standard material
 const uFS={value:new THREE.Matrix4()},uFSt={value:null},uFar={value:new V3(0,0,0)}, uT={value:0};
+const shiny_=m=>m.roughness<.6||m.metalness>.1||m.transparent;
 function baked(m,ground){
   m.onBeforeCompile=s=>{ s.uniforms.uShC=uFar;s.uniforms.uFS=uFS;s.uniforms.tFS=uFSt; s.uniforms.uT=uT;
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aC;attribute vec4 aI;varying vec4 vC;varying vec3 vI;varying vec3 vWn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvC=vec4(aC.rgb*1.6,aC.a);vI=aI.rgb*aI.rgb*2.;vWn=normal;\n#ifdef USE_INSTANCING\nvWn=mat3(instanceMatrix)*normal;\n#endif\n#ifdef USE_BATCHING\nvWn=mat3(batchingMatrix)*normal;\n#endif');
@@ -60,8 +63,8 @@ function baked(m,ground){
     if(!ground)f=f.replace('#include <alphamap_fragment>','#include <alphamap_fragment>\n{float ps_=fract(sin(dot(floor(vFogW.xz*3.),vec2(12.99,78.23)))*43758.5);float so_=dot(vI,vec3(.3,.55,.15));float sn_=fogColor.b*smoothstep(.45,.80,normalize(vWn).y+(ps_-.5)*.08)*smoothstep(.10,.30,so_);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.85,.93),clamp(sn_,0.,.95));}');
     if(m.userData.lit)f=f.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=vC.r>1.4?vec3(3.4,3.0,2.4):vec3(.022);');
     if(ground) for(const k in ground) s.uniforms[k]={value:ground[k]};
-    s.fragmentShader=f; };
-  m.customProgramCacheKey=()=>ground?'g':m.userData.tri?'t':m.userData.lit?'l':'b'; return m; }
+    s.fragmentShader=shiny_(m)?f:dull(f); };
+  m.customProgramCacheKey=()=>(shiny_(m)?'S':'')+(ground?'g':m.userData.tri?'t':m.userData.lit?'l':'b'); return m; }
 let MF; const DL={}; let got=0,TOT=1;
 const PC=window.DW_P||{};let dlN=0;const dlQ=[];const slot=()=>dlN<6?(dlN++,Promise.resolve()):new Promise(r=>dlQ.push(r)),free=()=>{const r=dlQ.shift();if(r)r();else dlN--;};
 let lastB=performance.now();const said=()=>{if(!(window.DW&&DW.ready))prog('Loading '+(got/1e6).toFixed(0)+' of '+(TOT/1e6).toFixed(0)+' MB'+(performance.now()-lastB>9000?' (waiting for your connection)':''),Math.min(.92,got/TOT*.92));};const saidT=setInterval(()=>{if(window.DW&&DW.ready)clearInterval(saidT);else if(performance.now()-lastB>9000&&got<TOT*.99)said();},3000);
@@ -87,7 +90,8 @@ const uTodS={value:null};function sky(){ const st=TL.load(BASE+'t/sky.webp'+verO
 // ---------- town
 const mats={};let GP;
 const MDEF={glass:{color:0x15181a,roughness:.16,metalness:0,transparent:true,opacity:.62,envMapIntensity:1.8},inside:{color:0x0b0806,roughness:1},lit:{color:0x2b190c,emissive:0xff9a4a,emissiveIntensity:1.0,roughness:1},cloth:{color:0x9c8a70,roughness:.95,side:2},iron:{color:0x4a3a30,roughness:.62,metalness:.55},brass:{color:0xb8872f,roughness:.35,metalness:1},bottle:{color:0x3a2f1c,roughness:.12,metalness:0,envMapIntensity:1.6},mirror:{color:0x8a8478,roughness:.06,metalness:1,envMapIntensity:.55},burlap:{color:0x9c9078,roughness:.96,map:'mud_d'},rope:{color:0x8a7348,roughness:.95}};
-MDEF.adobe=null;const MC={};function matFor(n){if(MC[n])return MC[n];const d=MDEF[n];let m;if(d){if(d.map&&typeof d.map=='string'){d.map=tex(d.map,1);d.map.repeat.set(1.5,1.5);}m=new THREE.MeshStandardMaterial(d);if(n=='lit')m.userData.lit=1;}
+MDEF.adobe=null;function dull(f){return f.replace('#include <lights_fragment_maps>',DULL_);}
+const MC={};function matFor(n){if(MC[n])return MC[n];const d=MDEF[n];let m;if(d){if(d.map&&typeof d.map=='string'){d.map=tex(d.map,1);d.map.repeat.set(1.5,1.5);}m=new THREE.MeshStandardMaterial(d);if(n=='lit')m.userData.lit=1;}
   else if(n=='signs')m=new THREE.MeshStandardMaterial({map:tex('signs_d',1),roughness:.8});else if(n=='cliff'){m=new THREE.MeshStandardMaterial({map:tex('cliff_d',1),normalMap:tex('cliff_n'),roughness:.95});m.userData.tri=1;}
   else m=new THREE.MeshStandardMaterial({map:tex(n+'_d',1),normalMap:tex(n+'_n'),roughnessMap:tex(n+'_r'),roughness:1,normalScale:new THREE.Vector2(1.25,1.25)});
   m=baked(m);m.shadowSide=THREE.DoubleSide;return MC[n]=m;}

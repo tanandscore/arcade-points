@@ -1,0 +1,5 @@
+import {b,s,open,ev,p} from './t.mjs';import fs from 'fs';import{execSync}from'child_process';
+await open('q=high&m=3');await p.setViewportSize({width:560,height:300});const o=[];
+await ev(()=>{const D=DW,V=D.V3;D.pause(false);D.set(-82,-134,-2.4);D.flags.gang=0;D.gang();for(let i=0;i<10;i++)D.step(1/30);D.enemies.forEach(e=>D.alert_(e));for(let i=0;i<120;i++)D.step(1/30);while(D.enemies.filter(e=>!e.dead).length>1){const e=D.enemies.find(e=>!e.dead);D.hurt(e,900,new V(.6,.1,.6),false,'body');for(let i=0;i<8;i++)D.step(1/30);}const e=D.enemies.find(e=>!e.dead);D.hurt(e,900,e.o.position.clone().sub(D.HO()).setY(0).normalize(),false,'body');});
+for(let f=0;f<10;f++){const u=await ev(()=>{const D=DW;for(let i=0;i<6;i++)D.step(1/30);D.R.shadowMap.needsUpdate=true;D.comp().render(.016);return D.R.domElement.toDataURL('image/jpeg',.85)});const g=`/tmp/kc_${f}.jpg`;fs.writeFileSync(g,Buffer.from(u.split(',')[1],'base64'));o.push(g);}
+await b.close();s.close();execSync(`montage ${o.join(' ')} -tile 5x -geometry 370x198+1+1 /tmp/kc.jpg`);

@@ -118,5 +118,5 @@ if __name__=='__main__' and _a!=['list']:
     for p in sorted(glob.glob(SRC+'*.glb')):
         n=os.path.basename(p)[:-4]
         if _a and n not in _a: continue
-        if n.startswith('anim') or n=='lady': shutil.copy(p,OUT_); continue
+        if n.startswith('anim'): shutil.copy(p,OUT_); continue
         print('##',n); give(n)
