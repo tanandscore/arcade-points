@@ -1,0 +1,3 @@
+import {b,s,open,ev} from './t.mjs';
+await open('q=low&m=8&s=28');
+console.log(await ev(()=>{const D=DW,o=[];D.mount(D.horses.mine);for(let i=0;i<20&&D.SY.i<29;i++)D.step(1/30);for(let i=0;i<300;i++){D.step(1/30);if(i%50==0)o.push([D.SY.i,D.N.dh.o.position.x.toFixed(1),D.N.dh.o.position.z.toFixed(1),'yaw',D.N.dh.yaw.toFixed(2),'v',D.N.dh.v.toFixed(2),'k',D.N.dh.k,'me',D.HO().x.toFixed(1),D.HO().z.toFixed(1)].join(' '));}return o.join('\n')}));await b.close();s.close();

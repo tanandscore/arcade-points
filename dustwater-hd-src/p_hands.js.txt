@@ -1,7 +1,7 @@
 // ================= voices, mouths, hands =================
 let VO=null,VB=null; const vc={}; 
 async function voices(){VO=JSON.parse(new TextDecoder().decode(await dl('vo.json')));VB=await dl('vo.bin');}
-const VP={};function voicePart(i){return VP[i]=VP[i]||fetch(BASE+'vo'+i+'.bin'+verOf('vo'+i+'.bin')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>{const n=new DataView(b).getUint32(0,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),B=b.slice(4+n);for(const k in j){j[k].B=B;VO[k]=j[k];}}).catch(()=>{delete VP[i];});}
+const VP={};function voicePart(i){return VP[i]=VP[i]||dl('vo'+i+'.bin',1).then(b=>{const n=new DataView(b).getUint32(0,true),j=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),B=b.slice(4+n);for(const k in j){j[k].B=B;VO[k]=j[k];}}).catch(()=>{delete VP[i];});}
 let vpT=0,VPB=null;function voiceAhead(dt){vpT-=dt;if(vpT>0||!VO)return;vpT=4;const i=SY.mainI?SY.mainI():0,_0=VPB=VPB||['ten','fifteen','nineteen'].map(k=>BOOKS.find(q=>q.no==k).i);if(i<46)return;const need=[];for(let k=0;k<3;k++)if(i>=VPB[k]-6&&i<(VPB[k+1]||1e9))need.push(k+1);if(sideNow)need.unshift(/Bounty|Hunt/.test(sideNow.kind)?4:5);need.push(4,5);for(const n of need)if(!VP[n]){voicePart(n);break;}}
 let spkN=null; function hushVoice(){if(spkN){try{spkN.g.gain.setTargetAtTime(0,AC.currentTime,.05);spkN.s.stop(AC.currentTime+.2);}catch(e){}if(spkN.p)spkN.p.lip=null;spkN=null;}}
 function speak(w,t,p,bg){ // plays a line from the person's mouth; returns its length

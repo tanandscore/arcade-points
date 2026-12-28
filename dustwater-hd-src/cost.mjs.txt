@@ -1,0 +1,12 @@
+import {b,s,open,ev,p} from './t.mjs';
+await open('q=high&m=8&s=54');await p.setViewportSize({width:480,height:220});
+console.log(await ev(()=>{const R=DW.R,S=DW.S,C=DW.C,out=[];R.setPixelRatio(.5);DW.comp().setSize(innerWidth,innerHeight);
+for(const[n,x,z,y]of[['town',0,-10,3.1],['open',300,-420,-.6]]){DW.set(x,z,y);for(let i=0;i<40;i++)DW.step(1/30);
+ // count by hooking renderBufferDirect
+ const o=R.renderBufferDirect.bind(R);const cnt={};let pass='main';R.renderBufferDirect=(cam,sc,g,m,ob,gr)=>{const a=R.info.render.triangles;o(cam,sc,g,m,ob,gr);let nm=ob.name||(ob.isSkinnedMesh?'skin':ob.type)+(ob.parent?.name?'/'+ob.parent.name:'');nm=nm.replace(/[\d_.]+$/,'');if(ob.isSkinnedMesh)nm='SKIN';const k=(cam.isOrthographicCamera?(sc&&sc.isScene?'o:':'sh:'):'')+nm+(m.type.includes('Depth')?'[D]':'');const c=cnt[k]=cnt[k]||[0,0];c[0]++;c[1]+=R.info.render.triangles-a;};
+ R.info.autoReset=false;R.info.reset();R.shadowMap.needsUpdate=false;DW.comp().render(.016);const A=[R.info.render.calls,R.info.render.triangles];const base=JSON.parse(JSON.stringify(cnt));for(const k in cnt)delete cnt[k];R.info.reset();R.shadowMap.needsUpdate=true;DW.comp().render(.016);const B=[R.info.render.calls,R.info.render.triangles];R.renderBufferDirect=o;R.info.autoReset=true;
+ const top=c=>Object.entries(c).sort((a,b)=>b[1][1]-a[1][1]).slice(0,16).map(([k,v])=>k+' '+v[0]+'c '+(v[1]/1e3).toFixed(0)+'k').join(' | ');
+ const byc=c=>Object.entries(c).sort((a,b)=>b[1][0]-a[1][0]).slice(0,10).map(([k,v])=>k+' '+v[0]).join(' | ');
+ out.push(n+' no-shadow '+A+' with '+B,'TRI '+top(base),'CALLS '+byc(base),'SHADOWFRAME '+top(cnt),'');}
+ out.push(DW.comp().passes.map(q=>q.name+(q.enabled?'':'(off)')).join(','));return out.join('\n')}));
+await b.close();s.close();

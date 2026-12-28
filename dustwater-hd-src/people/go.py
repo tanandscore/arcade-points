@@ -29,7 +29,7 @@ TV=np.clip(L['TV'][1]/255+(b[1]-a[1]),0,1); AO=np.clip(L['TAO'][1]/255*np.clip(b
 cv=nd.gaussian_filter(H,2.2)-H; AO=np.clip(AO*(1-np.clip(cv*.10,-.18,.38)*np.clip(M*2,0,1)),0,1)
 lo,hi=float(H.min()),float(H.max()); Q=np.round((H-lo)/(hi-lo)*65535).astype(np.int64); dd=np.diff(np.c_[np.zeros(N,np.int64),Q],axis=1)&65535
 out=raw.copy(); out[:N2]=(dd>>8).ravel(); out[N2:2*N2]=(dd&255).ravel(); out[L['TV'][0]:L['TV'][0]+N2]=np.round(TV*255).ravel(); out[L['TAO'][0]:L['TAO'][0]+N2]=np.round(AO*255).ravel(); J.update(lo=lo,hi=hi)
-open('/home/claude/dwtown/web/public/terr.bin','wb').write(gzip.compress(out.tobytes(),9)); json.dump(J,open('/home/claude/dwtown/web/public/terr.json','w'))
+open('/home/claude/dwtown/gl/terr.bin','wb').write(gzip.compress(out.tobytes(),9)); json.dump(J,open('/home/claude/dwtown/gl/terr.json','w'))
 from PIL import Image
 def hill(H): g,h=np.gradient(H,C); n=np.stack([-h,-g,np.ones_like(H)],2); n/=np.linalg.norm(n,axis=2,keepdims=True); return (np.clip(n@np.array([-.6,.5,.62]),0,1)*255).astype(np.uint8)
 Image.fromarray(np.c_[hill(H0)[250:750,300:800],hill(H)[250:750,300:800]]).resize((1600,800)).save('/tmp/hill.jpg')

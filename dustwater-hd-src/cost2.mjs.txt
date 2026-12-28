@@ -1,0 +1,6 @@
+import {b,s,open,ev,p} from './t.mjs';
+await open('q=high&m=8&s=54');await p.setViewportSize({width:480,height:220});
+console.log(await ev(()=>{const R=DW.R,out=[];
+for(const[n,x,z,y]of [['town',0,-10,3.1],['open',300,-420,-.6]]){DW.set(x,z,y);for(let i=0;i<40;i++)DW.step(1/30);const L=[];const o=R.renderBufferDirect.bind(R);R.renderBufferDirect=(cam,sc,g,m,ob,gr)=>{const a=R.info.render.triangles;o(cam,sc,g,m,ob,gr);if(cam.isOrthographicCamera)return;const c=g.boundingSphere?.center.clone().applyMatrix4(ob.matrixWorld);L.push([ob.name||'-',m.name||m.type,ob.parent?.name||ob.parent?.type,g.isInstancedBufferGeometry?'inst'+g.instanceCount:ob.count||'',R.info.render.triangles-a,c?Math.round(c.distanceTo(cam.position)):'',Math.round(g.boundingSphere?.radius||0),ob.isSkinnedMesh?'S':'']);};R.info.autoReset=false;R.info.reset();R.shadowMap.needsUpdate=false;DW.comp().render(.016);R.renderBufferDirect=o;R.info.autoReset=true;
+L.sort((a,b)=>b[4]-a[4]);out.push(n,...L.filter(l=>l[0]=='-'&&!l[7]).slice(0,10).map(l=>l.join(' ')),'--named',...L.filter(l=>l[0]!='-'&&!/bld|land|plant/.test(l[0])&&!l[7]).slice(0,16).map(l=>l.join(' ')));
+const far=L.filter(l=>/iron|wood|cloth|burlap|pwhite|brass|bottle|rope/.test(l[0])&&l[5]>120);out.push('far named '+far.length+' tri '+far.reduce((a,b)=>a+b[4],0));}return out.join('\n')}));await b.close();s.close();

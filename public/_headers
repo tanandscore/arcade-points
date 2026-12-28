@@ -18,6 +18,9 @@
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 # Dustwater: the same, every file carries its own fingerprint
+/dustwater-hd/k/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
 /dustwater-hd/c/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable

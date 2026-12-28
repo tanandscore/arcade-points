@@ -14,7 +14,7 @@ for(let it=0;it<4000;it++){
     else{const d=Math.hypot(T.x-h.x,T.z-h.z);const dist=S.i==24||S.i==51?3:S.i==29?6:S.i==44||S.i==45?18:S.i==15||S.i==16?18:1.2;if(d>dist+.6){const st=Math.min(d-dist,(S.i==2||S.i==20||S.i==29)?14:60);go(h.x+(T.x-h.x)/d*st,h.z+(T.z-h.z)/d*st);}}
     D.frameUI();if(s.prompt&&D.act){if(D.ride)D.dismount();D.frameUI();D.use();}}
   for(let i=0;i<14;i++)D.step(1/30);return[S.i,s.obj.slice(0,60),al.length,D.act];});
- if(stuck%40==0)console.log(await ev(()=>JSON.stringify([DW.SY.t,DW.N.dh?.o.position,DW.HO(),!!DW.ride,DW.N.dh?.v])));if(r[0]!=last){console.log(((Date.now()-t0)/1000|0)+'s step',r.join(' | '));last=r[0];stuck=0;}
+ if(stuck%60==0)console.log(await ev(()=>JSON.stringify([DW.SY.t|0,DW.N.dh?.o.position,DW.HO(),!!DW.ride])));if(r[0]!=last){console.log(((Date.now()-t0)/1000|0)+'s step',r.join(' | '));last=r[0];stuck=0;}
  if(shots.includes(''+r[0])&&stuck==14){await cap('/tmp/st_'+r[0]+'.jpg');}
  if(r[1]=='END'||r[0]>to)break;if(++stuck>420){console.log('STUCK',r);break;}await sl(r[1]=='say'||r[1]=='wait'||r[1]=='lock'?60:5);}
 console.log(await ev(()=>JSON.stringify(DW.flags)));await b.close();s.close();
