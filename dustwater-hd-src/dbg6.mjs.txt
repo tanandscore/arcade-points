@@ -1,0 +1,4 @@
+import {b,s,open,ev} from './t.mjs';await open('q=low&m=8&s=26');await new Promise(r=>setTimeout(r,2500));
+console.log(await ev(()=>{const s=DW.SY.s;return JSON.stringify([DW.SY.i,s&&s.obj,s&&s.auto,s&&s.k,s&&String(s.say).slice(0,600),DW.lock])}));
+for(let i=0;i<14;i++){console.log(await ev(()=>{const D=DW;const c=D.say();const n=document.querySelectorAll('#ch button').length;if(c){n?document.querySelector('#ch button').click():D.use();}for(let i=0;i<20;i++)D.step(1/30);return JSON.stringify([D.SY.i,!!c,n,document.getElementById('who').textContent,document.getElementById('tx')?.textContent?.slice(0,60)])}));await new Promise(r=>setTimeout(r,300));}
+await b.close();s.close();

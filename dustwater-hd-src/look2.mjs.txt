@@ -1,0 +1,5 @@
+// free pictures: node look2.mjs '[["name",x,z,yaw,night,dusk,snow,dist]]'
+import {b,s,open,ev,p} from './t.mjs';import fs from 'fs';import{execSync}from'child_process';
+await open('q=high&m=8&s=54');await p.setViewportSize({width:960,height:540});const o=[];
+for(const[n,x,z,y,ni,du,sn,d]of JSON.parse(process.argv[2])){const u=await ev(async([x,z,y,ni,du,sn,d])=>{DW.pause(false);const S_=DW.SY.s;S_.night=ni;S_.dusk=du;S_.snow=sn;DW.set(x,z,y);for(let i=0;i<260;i++)DW.step(1/30);const k=DW.comp();k.render(.016);k.render(.016);return DW.R.domElement.toDataURL('image/jpeg',.9)},[x,z,y,ni,du,sn,d]);const f=`/tmp/lk_${n}.jpg`;fs.writeFileSync(f,Buffer.from(u.split(',')[1],'base64'));o.push(f);}
+await b.close();s.close();execSync(`montage ${o.join(' ')} -tile 2x -geometry 960x+3+3 /tmp/look2.jpg`);

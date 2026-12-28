@@ -14,7 +14,28 @@ const play=(p,n,f=.3,sp=1,off)=>{if(p.cur!=n){p.cur=n;p.fd=Math.max(.05,f);const
 function animStep(p,dt){ // speed-matched gait blending plus one base pose
   p.v+=((p.vt||0)-p.v)*expk((p.vt||0)>p.v?(p.acc||5):(p.dec||8),dt); if(p.v<.03&&!p.vt)p.v=0; const G=p.female?GAIT_F:GAIT_M,g=Math.min(1,p.v/.55),gw=g*g*(3-2*g); for(const k in p.a)p.a[k].t=0; if(p.cur)A(p,p.cur).t=1-gw;
   if(gw>0){const v=p.v;let L=G;if(p.walkClip)L=G.map(q=>q.n=='m_walk_neutral'||q.n=='f_walk_neutral'?p.wq||(p.wq={n:p.walkClip,...INFO[p.walkClip]}):q).sort((a,b)=>a.speed-b.speed);let i=0;while(i<L.length-2&&v>L[i+1].speed)i++;const a=L[i],b=L[Math.min(i+1,L.length-1)];let u=a==b?0:Math.max(0,Math.min(1,(v-a.speed)/(b.speed-a.speed)));const st=a.stride*(1-u)+b.stride*u;p.ph=(p.ph+(p.rev?-1:1)*v*dt/st/(p.ls||1)+1)%1;for(const[q,w]of[[a,1-u],[b,u]])if(w>.001){const c=A(p,q.n);c.t+=w*gw;c.time=((p.ph+q.off)%1)*q.dur;c.gait=1;}}
-  let sum=0;const r=dt/(p.fd||.3);for(const k in p.a){const c=p.a[k];if(c.gait){c.w=c.t;c.timeScale=0;c.gait=0;}else{if(INFO[k].loco&&c.w>0&&c.t==0&&gw>0)c.w=0;else c.w+=Math.max(-r,Math.min(r,c.t-c.w));c.timeScale=INFO[k].loco?0:(p.sp||1);}sum+=c.w;} for(const k in p.a){const c=p.a[k];c.enabled=true;c.setEffectiveWeight(sum>0?c.w/sum:0);} p.mx.update(dt); }
+  let sum=0;const r=dt/(p.fd||.3);for(const k in p.a){const c=p.a[k];if(c.gait){c.w=c.t;c.timeScale=0;c.gait=0;}else{if(INFO[k].loco&&c.w>0&&c.t==0&&gw>0)c.w=0;else c.w+=Math.max(-r,Math.min(r,c.t-c.w));c.timeScale=INFO[k].loco?0:(p.sp||1);}sum+=c.w;} for(const k in p.a){const c=p.a[k];c.enabled=true;c.setEffectiveWeight(sum>0?c.w/sum:0);} rawPose(p,0);p.mx.update(dt);rawPose(p,1); }
+// The mixer only writes a bone when its clip moves it, so anything posed by hand would pile up from picture to picture.
+// Every picture therefore starts from the clean clip pose, and the arms get a last pass that carries real weight.
+const CB=[['ua','fa','hand'],['lua','lfa','lh']];
+function calmInit(p){const L=[];const add=(b,k,s)=>{if(b)L.push({b,k,s,raw:b.quaternion.clone(),t:null,o:new V3(),v:new V3(),q:b.quaternion.clone()});};
+  for(const k of['sp0','sp','sp2','neck','head'])add(p.b[k],-1,-1);
+  CB.forEach(([u,f,h],s)=>{add(p.b[u].parent,0,s);add(p.b[u],0,s);add(p.b[f],1,s);add(p.b[h],2,s);const S_=s?'L':'R';for(let i=0;i<5;i++)for(const k of['','1','2'])add(p.in.getObjectByName('Bip01_'+S_+'_Finger'+i+k),3,s);});p.cm=L;}
+function rawPose(p,w){if(!p.cm)calmInit(p);for(const c of p.cm)if(w)c.raw.copy(c.b.quaternion);else c.b.quaternion.copy(c.raw);}
+const _cq=new THREE.Quaternion(),_ci=new THREE.Quaternion(),_cv=new V3(),_cw=new V3();
+const qlog=(q,v)=>{const s=q.w<0?-1:1,n=Math.hypot(q.x,q.y,q.z);if(n<1e-7)return v.set(0,0,0);const a=2*Math.atan2(n,q.w*s)*s/n;return v.set(q.x*a,q.y*a,q.z*a);};
+const qexp=(v,q)=>{const a=v.length();if(a<1e-7)return q.identity();const s=Math.sin(a/2)/a;return q.set(v.x*s,v.y*s,v.z*s,Math.cos(a/2));};
+const CLIM=[7.5,9,9,9];let CALM=true,calmF=0;
+function wristOK(p,s){ // a wrist bends about 65 degrees and no further
+  const[,f,h]=CB[s],F=p.b[f],H_=p.b[h],m=H_.children.find(c=>/Finger2$/.test(c.name));if(!m)return;F.updateWorldMatrix(true,true);const e=F.getWorldPosition(_p1),a=H_.getWorldPosition(_p2),d=m.getWorldPosition(_p3).sub(a).normalize(),r=a.clone().sub(e).normalize(),an=r.angleTo(d);if(an<1.13)return;_ax.crossVectors(d,r).normalize();if(_ax.lengthSq()>.5)rotW(H_,_ax,an-1.13);}
+function calm(p,dt,side,fast){ // side 0 right, 1 left; fast: drawing and aiming
+  if(!CALM||!p.cm||dt<=0)return;const K=side?'cfL':'cfR';if(p[K]==calmF)return;const cont=p[K]==calmF-1;p[K]=calmF;wristOK(p,side);const la=fast?24:10;
+  for(const c of p.cm){if(c.s!=side)continue;const T=c.b.quaternion;if(!c.t||!cont){c.t=(c.t||new THREE.Quaternion()).copy(T);c.q.copy(T);c.o.set(0,0,0);c.v.set(0,0,0);continue;}
+    qlog(_cq.copy(T).multiply(_ci.copy(c.t).invert()),_cv);c.t.copy(T);const st=_cv.length();
+    if(st>CLIM[c.k]*(fast?1.5:1)*dt){qlog(_cq.copy(c.q).multiply(_ci.copy(T).invert()),_cw);c.o.copy(_cw);}
+    if(c.o.lengthSq()<1e-7&&c.v.lengthSq()<1e-5){c.o.set(0,0,0);c.v.set(0,0,0);c.q.copy(T);continue;}
+    const E_=Math.exp(-la*dt);_cw.copy(c.v).addScaledVector(c.o,la).multiplyScalar(dt);c.v.addScaledVector(_cw,-la).multiplyScalar(E_);c.o.add(_cw).multiplyScalar(E_);T.premultiply(qexp(c.o,_cq));c.q.copy(T);}
+  p.b[CB[side][0]].parent.updateWorldMatrix(true,true);}
 // ---- world-space bone helpers
 const _ax=new V3(),_p1=new V3(),_p2=new V3(),_p3=new V3(),_qq=new THREE.Quaternion(),_q2=new THREE.Quaternion(),UP=new V3(0,1,0);
 function rotW(b,axis,ang){if(!b||Math.abs(ang)<1e-4)return;_qq.setFromAxisAngle(axis,ang);b.parent.updateWorldMatrix(true,false);b.parent.getWorldQuaternion(_q2);const inv=_q2.clone().invert();b.quaternion.premultiply(_q2).premultiply(_qq).premultiply(inv);b.updateWorldMatrix(false,true);}

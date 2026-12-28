@@ -1,0 +1,5 @@
+import {b,s,open,ev} from './t.mjs';await open('q=low&m=8&s=54');
+await ev(()=>{DW.sideStart(DW.SIDE.find(o=>o.id=='h6'),true)});await new Promise(r=>setTimeout(r,2500));
+await ev(()=>{DW.hurtMe&&DW.hurtMe(500)});
+console.log(await ev(()=>JSON.stringify(Object.keys(DW))));
+await b.close();s.close();

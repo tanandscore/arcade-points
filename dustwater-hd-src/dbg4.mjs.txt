@@ -1,0 +1,4 @@
+import {b,s,open,ev} from './t.mjs';await open('q=low&m=8&s=76');
+await ev(()=>{DW.jump(76)});await new Promise(r=>setTimeout(r,3000));
+console.log(await ev(()=>{const D=DW;for(let q=0;q<90;q++){if(D.say()){D.use();}D.SY.d.s=0;D.SY.d.l=0;D.step(.05);}const p=D.N.pell;const L=[];for(const k of['vt','v','cur']){let x=p[k];Object.defineProperty(p,k,{get(){return x},set(n){x=n;L.push(k+'='+n+' '+(new Error().stack.split('\n')[2]||'').trim().slice(0,60))},configurable:true});}D.step(.05);return L.join('\n')+'\n'+Object.keys(p)+' '+p.pin+' in people '+(D.people?D.people.includes(p):'?')}));
+await b.close();s.close();

@@ -1,0 +1,3 @@
+import {b,s,open,ev,p} from './t.mjs';
+await open('q=low&m=8&s='+(process.argv[2]||54));console.log(await ev(()=>[DW.STEPS.length,DW.BOOKS.length,DW.SIDE.length,DW.SY.i,DW.SY.s&&DW.SY.s.obj].join(' | ')));
+console.log(await ev(()=>DW.BOOKS.map(b=>b.i+' '+b.no+' '+b.t+' '+b.n).join('\n')));await b.close();s.close();

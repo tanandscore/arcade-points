@@ -17,3 +17,22 @@
 /shadow-valoria/anim*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+# Dustwater: the same, every file carries its own fingerprint
+/dustwater-hd/c/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/dustwater-hd/t/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/dustwater-hd/vo*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/dustwater-hd/town*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/dustwater-hd/terr*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/dustwater-hd/protos*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

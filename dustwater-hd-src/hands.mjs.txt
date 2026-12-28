@@ -1,0 +1,28 @@
+// measures every arm and finger, in every state, for jumps, broken wrists and hands inside the body
+import {b,s,open,ev} from './t.mjs';
+await open('q=low&m=0');
+const r=await ev(()=>{const V=DW.V3,Q=DW.C.quaternion.constructor;const out={};
+ const mk=()=>({n:0,jump:0,maxArm:0,maxHand:0,maxFing:0,wrist:0,over:0,inside:0,ex:[]});
+ const samp=(p,M,st,dt,tag)=>{const b=p.b;p.o.updateWorldMatrix(true,true);const L=st.get(p)||{};const iq=p.o.getWorldQuaternion(new Q()).invert();const sp=b.sp.getWorldPosition(new V()),nk=b.neck.getWorldPosition(new V());
+  for(const[s,u,f,h]of[['R',b.ua,b.fa,b.hand],['L',b.lua,b.lfa,b.lh]]){const fi=h.children.find(c=>/Finger2$/.test(c.name));const q={};for(const[k,o]of[['u',u],['f',f],['h',h]])q[k]=iq.clone().multiply(o.getWorldQuaternion(new Q()));q.g=fi.quaternion.clone();
+   const E=f.getWorldPosition(new V()),H=h.getWorldPosition(new V()),F=fi.getWorldPosition(new V());const w=H.clone().sub(E).angleTo(F.clone().sub(H))*57.3;M.wrist=Math.max(M.wrist,w);if(w>75)M.over++;
+   // hand centre inside the torso column
+   const c=H.clone().lerp(F,.5),ax=nk.clone().sub(sp),t=Math.max(0,Math.min(1,c.clone().sub(sp).dot(ax)/ax.lengthSq()));if(c.distanceTo(sp.clone().addScaledVector(ax,t))<.085)M.inside++;
+   const o=L[s];if(o){const a=o.u.angleTo(q.u)*57.3/dt,g=o.f.angleTo(q.f)*57.3/dt,hh=o.h.angleTo(q.h)*57.3/dt,ff=o.g.angleTo(q.g)*57.3/dt;M.maxArm=Math.max(M.maxArm,a,g);M.maxHand=Math.max(M.maxHand,hh);M.maxFing=Math.max(M.maxFing,ff);if(Math.max(a,g)>900||hh>1400||ff>1800){M.jump++;if(M.ex.length<3)M.ex.push(tag+' '+p.name+' '+s+' arm'+(Math.max(a,g)|0)+' hand'+(hh|0)+' f'+(ff|0)+' '+(p.cur||''));}}L[s]=q;M.n++;}
+  st.set(p,L);};
+ const run=(name,ps,secs,each)=>{const M=out[name]=mk(),st=new Map(),dt=1/30;for(let i=0;i<secs*30;i++){each&&each(i/30,i);DW.step(dt);for(const p of ps)if(p.o.visible&&!p.dead&&!p.rag)samp(p,M,st,dt,(i/30).toFixed(1));}for(const k of['maxArm','maxHand','maxFing','wrist'])M[k]=Math.round(M[k]);};
+ const h=DW.hero,K=DW.keys;const clr=()=>{for(const k in K)K[k]=0};
+ DW.set(.5,6,Math.PI);
+ run('stand',[h],40);
+ run('walk run stop',[h],24,t=>{clr();const k=t%8;if(k>1&&k<6)K.KeyW=1;if(k>3&&k<5)K.ShiftLeft=1;if(k>5)K.KeyA=1;if(t>12)DW.set(.5,6,Math.PI);});clr();
+ for(const g of['point:town','hat','open','give','read'])run('do '+g.split(':')[0],[h],8,(t,i)=>{if(i==5||i==110)DW.gesture(h,g)});
+ run('gesture cut short',[h],10,(t,i)=>{if(i%23==0)DW.gesture(h,['open','point:town','hat','give'][(i/23|0)%4])});
+ run('draw and holster',[h],16,t=>{clr();if(t%4>1&&t%4<2.7)K.aim=1;});clr();
+ run('aim turning',[h],12,t=>{K.aim=t>1?1:0;DW.look(Math.PI+Math.sin(t*1.7)*2.5,Math.sin(t)*.4)});clr();
+ const near=(x,z)=>DW.people.filter(p=>p!=h&&Math.hypot(p.o.position.x-x,p.o.position.z-z)<16);
+ DW.set(11,-7,0);DW.step(.03);run('saloon folk',near(11,-7),40);
+ DW.set(2,-20,0);DW.step(.03);run('street folk',near(2,-20),40);
+ DW.mount(DW.horses.mine);run('riding',[h],24,t=>{clr();if(t>1&&t<20)K.KeyW=1;if(t>5&&t<16)K.ShiftLeft=1;if(t>9&&t<12)K.KeyA=1;K.aim=(t%7>5)?1:0});clr();DW.dismount();run('getting off',[h],4);
+ return out;});
+let bad=0;for(const k in r){const m=r[k];bad+=m.jump;console.log(k.padEnd(20),'jumps',m.jump,'| arm',m.maxArm,'hand',m.maxHand,'finger',m.maxFing,'deg/s | wrist',m.wrist,'over75',m.over,'| in body',m.inside,'of',m.n,m.ex.join(' ; '));}
+console.log('TOTAL JUMPS',bad);await b.close();s.close();

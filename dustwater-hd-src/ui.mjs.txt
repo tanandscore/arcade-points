@@ -1,0 +1,7 @@
+import {b,s,open,ev,p} from './t.mjs';import{execSync}from'child_process';
+await open('q=high&m=8&s=60');await p.setViewportSize({width:1100,height:620});const w=ms=>new Promise(r=>setTimeout(r,ms));const sh=async n=>{await ev(()=>{DW.pause(false);for(let i=0;i<6;i++)DW.step(1/30);DW.frameUI();const k=DW.comp();k.render(.016);k.render(.016);});await p.screenshot({path:'/tmp/ui_'+n+'.png'});};
+await ev(()=>{for(let i=0;i<60;i++)DW.step(1/30)});await sh(0);
+await ev(()=>{DW.flags.mx=120;DW.flags.x_b1=1;DW.flags.x_h1=1;DW.journal(true)});await w(600);await sh(1);await ev(()=>DW.journal(false));
+await ev(()=>{DW.sideStart(DW.SIDE.find(o=>o.id=='h5'),true)});await w(3500);await ev(()=>{for(let i=0;i<30;i++)DW.step(1/30)});await sh(2);
+await ev(()=>{const H=DW.hero.o.position;DW.SY.i=1;DW.storyStart(1);});await w(2500);await ev(()=>{const t=DW.storyTarget(),a=DW.wild[0]?.o.position||t;DW.hero.o.position.set(a.x+16,DW.H(a.x+16,a.z+6),a.z+6);DW.look(Math.atan2(-16,-6),.05);for(let i=0;i<14;i++)DW.step(1/30)});await sh(3);
+await b.close();s.close();execSync('montage /tmp/ui_[0-3].png -tile 2x -geometry 1100x+3+3 -quality 88 /tmp/ui.jpg');

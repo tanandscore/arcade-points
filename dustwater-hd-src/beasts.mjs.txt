@@ -1,0 +1,6 @@
+import {b,s,open,ev,p} from './t.mjs';import fs from 'fs';import{execSync}from'child_process';
+await open('q=high&m=8&s=27');await p.setViewportSize({width:520,height:360});const K=process.argv.slice(2);const o=[];
+await ev(()=>{DW.pause(false);DW.set(700,150,0);DW.step(.03);DW.hero.gone=true;DW.hero.o.visible=false;});
+for(const k of K){await ev(async k=>{DW.wildClear();await DW.wildLoad(k);window.Q=DW.beast(k,700,170,{yaw:1.57});},k);
+ for(const[c,t]of[['i',.5],['w',.15],['w',.6],['r',.12],['r',.4],['d',3]]){const u=await ev(([c,t])=>{const q=Q,V=DW.V3;for(let i=0;i<4;i++)DW.step(1/30);q.o.visible=true;q.o.position.set(700,DW.floorY(700,170),170);q.o.rotation.set(0,1.2,0);DW.bplay(q,c,.0001);q.mx.update(.02);q.mx.update(t);const C=DW.C,z=q.o.position,h=q.c.h;C.fov=40;C.updateProjectionMatrix();C.position.set(z.x+.3,z.y+h*1.25,z.z+Math.max(2,h*4.6));C.lookAt(z.x,z.y+h*.85,z.z);C.updateMatrixWorld();DW.sh(z.x,z.z);DW.R.shadowMap.needsUpdate=true;const k=DW.comp();k.render(.016);k.render(.016);return DW.R.domElement.toDataURL('image/jpeg',.9)},[c,t]);const f=`/tmp/bs_${k}_${o.length%6}.jpg`;fs.writeFileSync(f,Buffer.from(u.split(',')[1],'base64'));o.push(f);}}
+await b.close();s.close();execSync(`montage ${o.join(' ')} -tile 6x -geometry 330x+2+2 /tmp/beasts.jpg`);

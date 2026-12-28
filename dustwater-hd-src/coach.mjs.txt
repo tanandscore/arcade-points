@@ -1,0 +1,5 @@
+import {b,s,open,ev,p} from './t.mjs';import fs from 'fs';import{execSync}from'child_process';
+await open('q=high&m=8&s=28');await p.setViewportSize({width:800,height:520});await new Promise(r=>setTimeout(r,2500));const o=[];
+const i=await ev(()=>DW.STEPS.findIndex(s=>/black coach/.test(s.obj||'')));console.log(i);await ev(i=>{DW.pause(false);DW.jump(i+1)},i);await new Promise(r=>setTimeout(r,2600));
+for(const[a,d,h]of[[1.2,7,1.8],[.2,8,1.6],[3.6,7,2.2],[.7,8,2.6]]){const u=await ev(([a,d,h])=>{const O=DW.COACH.o;for(let q=0;q<20;q++){const c=O.position;DW.hero.o.position.set(c.x-9,DW.H(c.x-9,c.z),c.z-9);DW.step(1/30);}const z=O.position,C=DW.C,y=DW.COACH.yaw+a;C.fov=48;C.updateProjectionMatrix();C.position.set(z.x+Math.sin(y)*d,z.y+h,z.z+Math.cos(y)*d);C.lookAt(z.x,z.y+1.4,z.z);C.updateMatrixWorld();DW.sh(z.x,z.z);DW.R.shadowMap.needsUpdate=true;const k=DW.comp();k.render(.016);k.render(.016);return DW.R.domElement.toDataURL('image/jpeg',.9)},[a,d,h]);const f=`/tmp/co_${o.length}.jpg`;fs.writeFileSync(f,Buffer.from(u.split(',')[1],'base64'));o.push(f);}
+await b.close();s.close();execSync(`montage ${o.join(' ')} -tile 2x -geometry 800x+3+3 /tmp/coach.jpg`);

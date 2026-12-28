@@ -1,0 +1,2 @@
+import {b,s,open,ev} from './t.mjs';await open('q=low&m=8&s=54');
+console.log(await ev(()=>{const D=DW,V=D.V3,o=[];for(let r=0;r<160;r+=10)for(let a=0;a<6.28;a+=.4){const x=300+Math.cos(a)*r,z=-760+Math.sin(a)*r,p=new V(x,0,z);D.push(p,.3);if(D.H(x,z)>.2&&Math.hypot(p.x-x,p.z-z)<.05&&[[4,0],[-4,0],[0,4],[0,-4],[8,8],[-8,-8]].every(q=>D.H(x+q[0],z+q[1])>.1)){o.push([x|0,z|0,D.H(x,z).toFixed(1),r]);if(o.length>4)return JSON.stringify(o)}}return JSON.stringify(o)}));await b.close();s.close();

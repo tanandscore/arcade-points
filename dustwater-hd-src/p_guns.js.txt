@@ -1,0 +1,21 @@
+// ================= long guns: the Winchester and the coach gun =================
+const WP={colt:{n:'Revolver',mag:6,dmg:46,head:150,cd:.36,re:1.5,mz:.29,up:.075,kick:5.2,snd:1},rifle:{n:'Winchester',mag:12,dmg:92,head:260,cd:.72,re:2.2,mz:.80,up:.03,kick:3.2,snd:1.5,zoom:14},shotgun:{n:'Coach gun',mag:2,dmg:150,head:170,cd:.55,re:1.7,mz:.70,up:.035,kick:7,snd:2.1}};
+let WK='colt';const AM_={colt:6,rifle:12,shotgun:2};const LG={};
+const longG=p=>p.wk=='rifle'||p.wk=='shotgun';
+function setGun(p,k){p.wk=k;if(!p.gun){gunFor(p);return;}for(const c of[...p.gun.children])p.gun.remove(c);const g=(k=='colt'||!LG[k]?COLT:LG[k]).clone(true);g.traverse(m=>{if(m.isMesh)m.castShadow=true});p.gun.add(g);}
+const owns=k=>k=='colt'||!!flags['w_'+k];
+function pickGun(k){if(!owns(k)||WK==k||reloadT>0||duel||cs)return;AM_[WK]=ammo;WK=k;ammo=AM_[k];gunFor(hero);setGun(hero,k);snd.click();toast(WP[k].n);ui();}
+const _g1=new V3(),_g2=new V3(),_g3=new V3();
+function longPose(p,dir,w,dt){ // butt in the shoulder, right hand on the grip, left hand under the barrel
+  gunFor(p);p.kick=(p.kick||0);p.kv=(p.kv||0)+(-p.kick*150-(p.kv||0)*17)*dt;p.kick+=p.kv*dt;if(w<.02){p.gun.visible=false;return;}
+  const t=uT.value+p.seed,s=w*w*(3-2*w),d=dir.clone(),lat=new V3(d.z,0,-d.x).normalize();d.addScaledVector(lat,Math.sin(t*1.1)*.004);d.y+=Math.sin(t*1.5)*.004+p.kick*.10;d.normalize();
+  const low=d.clone().setY(0).normalize().multiplyScalar(.62).addScaledVector(lat,.30).add(new V3(0,-.62,0)).normalize();const g=low.lerp(d,s).normalize();
+  const sh=p.b.ua.getWorldPosition(new V3());const at=sh.clone().addScaledVector(d,.235-p.kick*.10).addScaledVector(lat,.075).add(new V3(0,-.045-(1-s)*.16,0));const L_=p.wk=='rifle'?.40:.36;
+  const up=new V3().crossVectors(new V3().crossVectors(g,UP),g).normalize();
+  armTo(p,'R',at.clone().addScaledVector(up,-.035).addScaledVector(g,-.045),Math.min(1,s*1.2),.85);palm(p,'R',g.clone().addScaledVector(up,-.35).normalize(),lat.clone().multiplyScalar(-1),s);hand(p,'R','grip',Math.min(1,w*2.5));
+  if(!(p.mount||p==hero&&ride)){armTo(p,'L',at.clone().addScaledVector(g,L_-.05).addScaledVector(up,-.055),Math.min(1,s*1.2),.25);palm(p,'L',g.clone().addScaledVector(lat,-.45).addScaledVector(up,.25).normalize(),up.clone().multiplyScalar(-1),s);hand(p,'L','glass',Math.min(1,w*2));if(!(p==hero&&reloadT>0))calm(p,dt,1,1);}
+  if(!(p==hero&&reloadT>0))calm(p,dt,0,1);p.b.hand.updateWorldMatrix(true,true);p.gun.visible=w>.10;const hd=p.b.hand.getWorldPosition(new V3());p.gun.position.copy(hd).addScaledVector(g,.075).addScaledVector(up,.030);p.gun.position.lerp(at,s*.75);const z=new V3().crossVectors(g,up).normalize();p.gun.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(g,up,z));}
+function slung(p,w){ // carried across the back until it is wanted
+  gunFor(p);if(w>.12)return;p.gun.visible=!p.dead&&p.o.visible;const c=p.b.sp2.getWorldPosition(_g1),n=p.b.neck.getWorldPosition(_g2),y=p.o.rotation.y+(p.tw||0)*.6,f=new V3(Math.sin(y),0,Math.cos(y)),r=new V3(-f.z,0,f.x),u=n.clone().sub(c).normalize();const g=u.clone().multiplyScalar(.86).addScaledVector(r,-.50).normalize();p.gun.position.copy(c).addScaledVector(f,-.185).addScaledVector(u,-.10).addScaledVector(r,.10);const z=f.clone().multiplyScalar(-1).addScaledVector(g,f.dot(g)).normalize(),v=new V3().crossVectors(z,g).normalize();p.gun.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(g,v,z));}
+function pellets(d){ // a coach gun forgives a poor aim and nothing beyond thirty paces
+  const o=hero.gun.position,L=[];for(const e of enemies){if(e.dead||!e.o.visible)continue;const c=chest(e),v=c.clone().sub(o),D=v.length();if(D>34||v.normalize().angleTo(d)>.05+.55/Math.max(2,D)*.5)continue;if(blocked(o.clone(),c)<.97)continue;L.push([e,Math.max(12,170*(1-D/34))]);}for(const[e,n]of L)hurt(e,n,d,false);for(let i=0;i<6;i++){const q=d.clone().add(new V3((Math.random()-.5)*.07,(Math.random()-.5)*.07,(Math.random()-.5)*.07)).normalize();tracer(o.clone().addScaledVector(d,.7),o.clone().addScaledVector(q,22));}return L.length;}

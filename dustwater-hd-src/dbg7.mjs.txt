@@ -1,0 +1,4 @@
+import {b,s,open,ev} from './t.mjs';await open('q=low&m=8&s=26');await new Promise(r=>setTimeout(r,2500));
+await ev(()=>{const T=DW.storyTarget();DW.hero.o.position.set(T.x,DW.H(T.x,T.z),T.z)});
+for(let i=0;i<22;i++){console.log(await ev(()=>{const D=DW;const c=D.say();const n=document.querySelectorAll('#ch button').length;if(c){n?document.querySelector('#ch button').click():D.use();}else{D.frameUI();if(D.act)D.use();}for(let i=0;i<14;i++)D.step(1/30);const q=D.say();return JSON.stringify([D.SY.i,D.lock,!!c,n,q?JSON.stringify(q).slice(0,260):'',D.act,D.hero.o.position])}));await new Promise(r=>setTimeout(r,200));}
+await b.close();s.close();

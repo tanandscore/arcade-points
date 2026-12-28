@@ -1,0 +1,3 @@
+import {b,s,open,cap,ev} from './thd.mjs';
+await open('q=high');for(const n of ['street']){await ev(n=>{DW.shot(n);for(let i=0;i<30;i++)DW.step(1/30)},n);await cap('/tmp/bn_'+n+'.jpg');}
+await b.close();s.close();

@@ -1,0 +1,16 @@
+// collects every spoken line of the new books by running them with recording stand-ins
+import fs from 'fs';const W='/home/claude/dwtown/web/';const out=new Map();const add=(w,t)=>{if(typeof t!='string'||t.length<3||w=='?'||w=='')return;out.set(w+'|'+t,[w,t]);};
+const NM=/^(You|[A-Z][\w.’]*( [\w.’]+){0,3})$/;let F=0;const flags=new Proxy({},{get:(o,k)=>F,set:()=>true});const seenF=new Set();
+function walk(a,d=0){if(d>9||a==null)return;if(typeof a=='function'){if(seenF.has(a))return;const s=a.toString();if(/^\(\)=>/.test(s)&&/\[\[/.test(s)){for(const v of[0,1,2,3,undefined,6]){F=v;try{walk(a(),d+1);}catch(e){}}F=0;}seenF.add(a);return;}if(Array.isArray(a)){if(typeof a[0]=='string'&&typeof a[1]=='string'&&NM.test(a[0])&&a[1].length>2&&!/^(Try|Buy)/.test(a[0]))add(a[0],a[1]);a.forEach(x=>walk(x,d+1));return;}if(typeof a=='object'){for(const k in a){let v;try{v=a[k]}catch(e){continue}if(typeof v=='string'&&(/^\d+$/.test(k)||k=='say'))add('You',v);else walk(v,d+1);}}}
+const kinds='go ask tell fight hold trail search carry chase convoy tail sight drive hunt douse blast showdown'.split(' ');const rec=(...a)=>{a.forEach(x=>walk(x));return{}};
+const ctx={flags,SY:{d:{}},SIDE:[],BOOKS:[],STEPS2:Array.from({length:40},()=>({})),STEPS:[{},{}],RD:null,PL:null,P2:v=>Array.isArray(v)?v:[0,0],NRD_:0,sideAdd:o=>{walk(o)},chapter:(n,m,...M)=>walk(M),npc(){},v2:()=>({}),stationS:0,TR:{c:[]},cash:100,cpAuto(){},marksInit(){},journalInit(){}};
+const w=fs.readFileSync(W+'p_world.js','utf8');ctx.RD=JSON.parse(w.match(/RD=(\{.*?\});/)[1]);ctx.PL=eval('('+w.match(/const PL=(\{.*?\});/)[1]+')');for(const k of kinds)ctx[k]=rec;
+const names=Object.keys(ctx).filter(k=>k!='NRD_');let src=['p_book3.js','p_book4.js','p_book5.js','p_side.js'].map(f=>fs.readFileSync(W+f,'utf8')).join('\n').replace(/STEPS\[STEPS.length-1\].obj=.*\n/,'');
+const r=new Function(...names,src+'\nfor(const f of[bountyList,hunts,strangers,ranch,freight])f();return{MARKS};')(...names.map(n=>ctx[n]));for(const m of r.MARKS)add('Clara',m[2]);
+for(const m of src.matchAll(/says\('((?:[^'\\]|\\.)*)','((?:[^'\\]|\\.)*)'/g))add(m[1],m[2]);for(const m of src.matchAll(/\[\s*'(You|[A-Z][\w.]*(?: [\w.’]+){0,3})','((?:[^'\\]|\\.)*)'/g))if(NM.test(m[1]))add(m[1],m[2]);
+for(const m of src.matchAll(/says\('You',\[(.*?)\]\[/g))for(const q of m[1].matchAll(/'((?:[^'\\]|\\.)*)'/g))add('You',q[1]);for(const m of src.matchAll(/says\('Augustus Fairweather',\[(.*?)\]\[/g))for(const q of m[1].matchAll(/'((?:[^'\\]|\\.)*)'/g))add('Augustus Fairweather',q[1]);
+add('Gunsmith','Morning. Look all you like. The Winchester’s forty-five dollars, twelve shots, and it’ll reach across the river. The coach gun’s thirty, and it’ll clear a room.');
+// bounty targets speak too
+for(const m of src.matchAll(/bounty\('\w+','([^']+)',\d+,.*?,\d+,\['((?:[^'\\]|\\.)*)','((?:[^'\\]|\\.)*)','((?:[^'\\]|\\.)*)'/g)){const n=m[1].split(' ').slice(-2).join(' ');add('You',m[2]);add(n,m[3]);add('You',m[4]);}
+const bad=[...out.values()].filter(([w])=>/^(Take|Buy|Not|Go|Try|Put|Let|Yes|Look|A)\b/.test(w));for(const[w,t]of bad)out.delete(w+'|'+t);
+const L=[...out.values()];const c={};for(const[w,t]of L)c[w]=(c[w]||0)+1;console.log(L.length,L.reduce((s,l)=>s+l[1].length,0));console.log(JSON.stringify(c));fs.writeFileSync('/home/claude/tts/lines2.json',JSON.stringify(L));

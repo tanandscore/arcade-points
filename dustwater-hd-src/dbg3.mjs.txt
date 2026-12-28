@@ -1,0 +1,6 @@
+import {b,s,open,ev} from './t.mjs';await open('q=low&m=8&s=76');
+await ev(()=>{DW.jump(76)});await new Promise(r=>setTimeout(r,3000));
+for(let i=0;i<14;i++){console.log(await ev(()=>{const D=DW;for(let q=0;q<140;q++){if(D.say()){D.use();}D.SY.d.s=0;D.SY.d.l=0;D.step(.05);}const p=D.N.pell;return JSON.stringify([D.SY.i,D.SY.s&&D.SY.s.k,D.lock,D.SY.d,p.o.position.x.toFixed(1),p.o.position.z.toFixed(1),p.gone,p.vt])}));}
+await ev(()=>{DW.jump(115)});await new Promise(r=>setTimeout(r,3000));
+for(let i=0;i<5;i++)console.log(await ev(()=>{const D=DW,s=D.SY.s;for(let q=0;q<40;q++){const h=D.hero.o.position;if(D.say()){D.use();D.step(.05);continue}if(D.ride)D.dismount();h.x=s.pos[0];h.z=s.pos[1];const T=D.storyTarget();D.look(Math.atan2(T.x-h.x,T.z-h.z),0);D.keys.aim=1;D.step(.05);}return JSON.stringify([D.SY.i,s.k,D.SY.d,D.lock,!!D.ride,D.keys.aim,D.yaw,D.aimW,s.pos,document.getElementById('act').textContent])}));
+await b.close();s.close();
