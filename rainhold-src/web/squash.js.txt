@@ -1,0 +1,52 @@
+// Every picture is packed to a quarter of its size (BC7) by the graphics card itself, as it arrives.
+// 940 MB of pictures lost the card on a laptop; packed it is about 235 MB, and nothing extra is downloaded.
+import * as THREE from 'three';
+const VS=`#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
+const FS=`#version 300 es
+precision highp float;precision highp int;precision highp sampler2D;
+uniform sampler2D t;uniform int L;uniform bool g;out uvec4 o;
+vec4 px[16];
+vec3 enc(vec3 c){return mix(c*12.92,1.055*pow(max(c,vec3(1e-6)),vec3(1./2.4))-.055,step(vec3(.0031308),c));}
+void main(){
+ ivec2 sz=textureSize(t,L),b=ivec2(gl_FragCoord.xy)*4; vec4 m=vec4(0.);
+ for(int i=0;i<16;i++){ vec4 c=texelFetch(t,min(b+ivec2(i&3,i>>2),sz-1),L); if(g)c.rgb=enc(c.rgb); px[i]=c*255.; m+=px[i]; } m/=16.;
+ vec4 a0=vec4(0.),a1=vec4(0.),a2=vec4(0.),a3=vec4(0.); vec4 lo=vec4(255.),hi=vec4(0.);
+ for(int i=0;i<16;i++){vec4 d=px[i]-m;a0+=d*d.x;a1+=d*d.y;a2+=d*d.z;a3+=d*d.w;lo=min(lo,px[i]);hi=max(hi,px[i]);}
+ vec4 v=hi-lo; float bd=0.; int bi=0; for(int i=0;i<16;i++){vec4 d=px[i]-m;float q=dot(d,d);if(q>bd){bd=q;bi=i;}} v=px[bi]-m; if(dot(v,v)<1e-3)v=vec4(1.);
+ for(int k=0;k<6;k++){v=vec4(dot(a0,v),dot(a1,v),dot(a2,v),dot(a3,v));float l=length(v);if(l<1e-6){v=vec4(.5);break;}v/=l;}
+ float mn=1e9,mx=-1e9; for(int i=0;i<16;i++){float d=dot(px[i]-m,v);mn=min(mn,d);mx=max(mx,d);}
+ vec4 A=clamp(m+v*mn,0.,255.),B=clamp(m+v*mx,0.,255.);
+ // least squares: two rounds to settle the end points
+ for(int r=0;r<2;r++){ vec4 D=B-A; float dd=max(dot(D,D),1e-4); float aa=0.,ab=0.,bb=0.; vec4 xa=vec4(0.),xb=vec4(0.); for(int i=0;i<16;i++){float w=clamp(floor(dot(px[i]-A,D)/dd*15.+.5)/15.,0.,1.);float u=1.-w;aa+=u*u;ab+=u*w;bb+=w*w;xa+=px[i]*u;xb+=px[i]*w;} float de=aa*bb-ab*ab; if(abs(de)>1e-3){A=clamp((xa*bb-xb*ab)/de,0.,255.);B=clamp((xb*aa-xa*ab)/de,0.,255.);} }
+ // 7 bits and a shared last bit for each end
+ uvec4 qa,qb; uint pa=0u,pb=0u; float ea=1e9,eb=1e9; bool op=lo.w>254.5;
+ for(uint p=0u;p<2u;p++){ if(op&&p==0u)continue; vec4 q=clamp(floor((A-float(p))/2.+.5),0.,127.),e=q*2.+float(p)-A; float s=dot(e,e); if(s<ea){ea=s;qa=uvec4(q);pa=p;} q=clamp(floor((B-float(p))/2.+.5),0.,127.);e=q*2.+float(p)-B; s=dot(e,e); if(s<eb){eb=s;qb=uvec4(q);pb=p;} }
+ vec4 ra=vec4(qa*2u+pa),rb=vec4(qb*2u+pb),D=rb-ra; float dd=max(dot(D,D),1e-4); uint ix[16];
+ const float W[16]=float[16](0.,4.,9.,13.,17.,21.,26.,30.,34.,38.,43.,47.,51.,55.,60.,64.);
+ for(int i=0;i<16;i++){ float f=clamp(dot(px[i]-ra,D)/dd,0.,1.)*64.; int n=int(f*15./64.+.5),bn=n; float be=1e9; for(int k=max(0,n-1);k<=min(15,n+1);k++){float e=abs(W[k]-f);if(e<be){be=e;bn=k;}} ix[i]=uint(bn); }
+ if(ix[0]>7u){ uvec4 z=qa;qa=qb;qb=z; uint y=pa;pa=pb;pb=y; for(int i=0;i<16;i++)ix[i]=15u-ix[i]; }
+ // mode 6: 7 bits of mode, r0 r1 g0 g1 b0 b1 a0 a1 (7 each), p0 p1, 3+15*4 of index
+ uint w0=64u|(qa.x<<7)|(qb.x<<14)|(qa.y<<21)|(qb.y<<28);
+ uint w1=(qb.y>>4)|(qa.z<<3)|(qb.z<<10)|(qa.w<<17)|(qb.w<<24)|(pa<<31);
+ uint w2=pb|(ix[0]<<1); for(int i=1;i<8;i++)w2|=ix[i]<<(4*i); uint w3=0u; for(int i=8;i<16;i++)w3|=ix[i]<<(4*(i-8));
+ o=uvec4(w0,w1,w2,w3);
+}`;
+let R,gl,ext,pr,uL,ug,fb,rt,pbo,va; export const SQ={n:0,mb:0,raw:0,skip:0,err:''};
+export function setup(r){ R=r; gl=R.getContext(); ext=gl.getExtension('EXT_texture_compression_bptc'); if(!ext||/[?&]nosq/.test(location.search)){ext=null;SQ.err='not offered';return;} try{ const sh=(t,s)=>{const q=gl.createShader(t);gl.shaderSource(q,s);gl.compileShader(q);if(!gl.getShaderParameter(q,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(q));return q;}; pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr); if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr)); uL=gl.getUniformLocation(pr,'L');ug=gl.getUniformLocation(pr,'g'); fb=gl.createFramebuffer(); pbo=gl.createBuffer(); va=gl.createVertexArray(); }catch(e){SQ.err=String(e).slice(0,300);console.error('squash',e);ext=null;} }
+const done=new WeakMap();
+export function squash(t){ if(!t||!t.isTexture)return false; const im=t.source&&t.source.data; if(!ext||!im||!done.has(im)&&!im.width||!done.has(im)&&(im.width%4||im.height%4)||t.isDataTexture||im instanceof HTMLCanvasElement){if(im&&im.width)SQ.skip++;return false;} const P=R.properties.get(t); if(P.__sq)return true;
+ let q=done.get(im); const srgb=t.colorSpace===THREE.SRGBColorSpace; if(q&&q.srgb!==srgb)q=null;
+ if(!q){ const w=im.width,h=im.height,lv=Math.floor(Math.log2(Math.max(w,h)))+1; const src=gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,src); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,t.flipY&&!(im instanceof ImageBitmap)); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE); gl.pixelStorei(gl.UNPACK_ALIGNMENT,4); gl.texStorage2D(gl.TEXTURE_2D,lv,srgb?gl.SRGB8_ALPHA8:gl.RGBA8,w,h); gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,im); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST_MIPMAP_NEAREST); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+  const fmt=srgb?ext.COMPRESSED_SRGB_ALPHA_BPTC_UNORM_EXT:ext.COMPRESSED_RGBA_BPTC_UNORM_EXT,dst=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,dst); gl.texStorage2D(gl.TEXTURE_2D,lv,fmt,w,h);
+  const bw=w/4,bh=h/4; const tg=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,tg); gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32UI,bw,bh); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tg,0); gl.useProgram(pr); gl.bindVertexArray(va); gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.STENCIL_TEST);gl.colorMask(true,true,true,true); gl.uniform1i(ug,srgb?1:0); gl.bindTexture(gl.TEXTURE_2D,src);
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER,pbo); gl.bufferData(gl.PIXEL_PACK_BUFFER,bw*bh*16,gl.STREAM_COPY); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+  for(let l=0;l<lv;l++){ const W=Math.max(1,w>>l),H=Math.max(1,h>>l),x=Math.ceil(W/4),y=Math.ceil(H/4); gl.bindTexture(gl.TEXTURE_2D,src); gl.viewport(0,0,x,y); gl.uniform1i(uL,l); gl.drawArrays(gl.TRIANGLES,0,3); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,pbo); gl.readPixels(0,0,x,y,gl.RGBA_INTEGER,gl.UNSIGNED_INT,0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,pbo); gl.bindTexture(gl.TEXTURE_2D,dst); gl.compressedTexSubImage2D(gl.TEXTURE_2D,l,0,0,W,H,fmt,x*y*16,0); gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,null); }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.deleteTexture(src);gl.deleteTexture(tg); gl.bindVertexArray(null); q={tex:dst,srgb,w,h}; done.set(im,q); SQ.n++; SQ.mb+=w*h*1.333/1e6; SQ.raw+=w*h*5.333/1e6; const e=gl.getError(); if(e){SQ.err+=' gl'+e;}
+ }
+ gl.bindTexture(gl.TEXTURE_2D,q.tex); const wr=x=>x===THREE.RepeatWrapping?gl.REPEAT:x===THREE.MirroredRepeatWrapping?gl.MIRRORED_REPEAT:gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wr(t.wrapS));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wr(t.wrapT)); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR); const an=gl.getExtension('EXT_texture_filter_anisotropic'); if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(t.anisotropy||1,16)); gl.bindTexture(gl.TEXTURE_2D,null);
+ if(im.close)CL.add(im); if(!t.version)t.version=1; P.__sq=1; P.__webglInit=true; P.__webglTexture=q.tex; P.__version=t.version; R.resetState(); return true; }
+
+const CL=new Set(); export function flush(){ for(const b of CL)try{b.close();}catch(e){} CL.clear(); } // the unpacked copies in main memory are not needed any more

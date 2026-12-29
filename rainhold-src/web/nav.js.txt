@@ -1,0 +1,18 @@
+// where feet can go: a half-metre grid over the district, filled outwards from wherever is asked
+import {W} from './world.js';
+const SZ=.5; let g=null; const key=()=>W.map+W.man.col.length;
+function build(){ const c=W.man.col; let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const k of c)if(k[0]=='b'){x0=Math.min(x0,k[1]);y0=Math.min(y0,k[2]);x1=Math.max(x1,k[3]);y1=Math.max(y1,k[4]);} const nx=Math.ceil((x1-x0)/SZ)+1,ny=Math.ceil((y1-y0)/SZ)+1,f=new Uint8Array(nx*ny).fill(1),r=.42;
+  for(const k of c){ const b=k[0]=='b',X0=b?k[1]-r:k[1]-k[3]-r,X1=b?k[3]+r:k[1]+k[3]+r,Y0=b?k[2]-r:k[2]-k[3]-r,Y1=b?k[4]+r:k[2]+k[3]+r; for(let j=Math.max(0,Math.ceil((Y0-y0)/SZ));j<=Math.min(ny-1,(Y1-y0)/SZ);j++)for(let i=Math.max(0,Math.ceil((X0-x0)/SZ));i<=Math.min(nx-1,(X1-x0)/SZ);i++){ if(!b&&(x0+i*SZ-k[1])**2+(y0+j*SZ-k[2])**2>(k[3]+r)**2)continue; f[j*nx+i]=0; } }
+  for(let i=0;i<nx;i++)f[i]=f[(ny-1)*nx+i]=0; for(let j=0;j<ny;j++)f[j*nx]=f[j*nx+nx-1]=0;
+  g={k:key(),x0,y0,nx,ny,f}; return g; }
+const G_=()=>g&&g.k==key()?g:build();
+export function cell(x,y){ const q=G_(); let i=Math.round((x-q.x0)/SZ),j=Math.round((y-q.y0)/SZ); for(let r=0;r<12;r++)for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++){ if(Math.max(Math.abs(a),Math.abs(b))!=r)continue; const I=i+a,J=j+b; if(I>0&&J>0&&I<q.nx&&J<q.ny&&q.f[J*q.nx+I])return J*q.nx+I; } return -1; }
+export const xy=c=>{const q=G_();return[q.x0+(c%q.nx)*SZ,q.y0+(c/q.nx|0)*SZ];};
+// steps from (x,y) to every cell within reach
+export function flood(x,y,max=1e9){ const q=G_(),d=new Int32Array(q.nx*q.ny).fill(-1),s=cell(x,y),Q=[s]; if(s<0)return{d,Q:[]}; d[s]=0; const nx=q.nx; for(let h=0;h<Q.length;h++){ const u=Q[h]; if(d[u]>=max)continue; for(const v of[1,-1,nx,-nx]){const w=u+v;if(q.f[w]&&d[w]<0){d[w]=d[u]+1;Q.push(w);}} } return{d,Q}; }
+export function path(ax,ay,bx,by){ const q=G_(),{d}=flood(bx,by),nx=q.nx; let u=cell(ax,ay); if(u<0||d[u]<0)return null; const P=[xy(u)]; let n=0; while(d[u]>0&&n++<4000){ let b=u; for(const v of[1,-1,nx,-nx,nx+1,nx-1,-nx+1,-nx-1]){const w=u+v;if(d[w]>=0&&d[w]<d[b]&&(Math.abs(v)==1||Math.abs(v)==nx||q.f[u+(v>0?nx:-nx)]&&q.f[u+(Math.abs(v)==nx+1?Math.sign(v):-Math.sign(v))]))b=w;} if(b==u)break; u=b; P.push(xy(u)); } return P; }
+// free places at walking distance r0..r1 from a point, apart from one another
+export function around(x,y,r0,r1,n,sep=1.8,cond){ const{d,Q}=flood(x,y,r1/SZ*1.35),L=Q.filter(c=>{const p=xy(c),e=Math.hypot(p[0]-x,p[1]-y);return e>=r0&&e<=r1&&(!cond||cond(p));}),O=[]; for(let t=0;t<n*30&&O.length<n&&L.length;t++){const p=xy(L[Math.random()*L.length|0]);if(O.every(o=>Math.hypot(o[0]-p[0],o[1]-p[1])>sep)||t>n*22)O.push(p);} while(O.length<n)O.push(O[0]||[x+2,y+2]); return O; }
+// which way to walk when something solid is between: one field towards the hero being chased, renewed twice a second
+const F=new Map(); export function way(e,t){ const q=G_(); let f=F.get(t); const now=performance.now(); if(!f||f.g!=q||now-f.t>(f.q?260:520)){ const c=cell(t.x,-t.z); if(!f||f.c!=c||f.g!=q)f={g:q,c,t:now+Math.random()*90,...flood(t.x,-t.z,90)}; else f.t=now; F.set(t,f); } const u=cell(e.x,-e.z); if(u<0||f.d[u]<0)return null; const nx=q.nx; let a=u; for(let s=0;s<3;s++){ let b=a; for(const v of[1,-1,nx,-nx]){const w=a+v;if(f.d[w]>=0&&f.d[w]<f.d[b])b=w;} a=b; } const p=xy(a); return Math.atan2(p[0]-e.x,-p[1]-e.z); }
+export const navClear=()=>F.clear();
