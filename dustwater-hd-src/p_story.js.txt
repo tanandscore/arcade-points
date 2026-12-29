@@ -99,7 +99,7 @@ function storyTalk(who){const s=SY.s;if(mission>=8&&s&&s.talk&&N[s.talk]==who){s
   if(who.key&&L[who.key]){say(L[who.key]);return true;}return false;}
 function storyPrompt(p){if(sitS)return roomPrompt(p);const s=SY.s;if(mission>=8&&s&&s.prompt){const r=s.prompt.call(s,p);if(r)return r;}
   for(const e of enemies){if(e.on||e.dead||e.mount)continue;const o=e.o.position,d=Math.hypot(o.x-p.x,o.z-p.z);if(d<1.9&&Math.cos(wrap(Math.atan2(p.x-o.x,p.z-o.z)-e.yaw))<.25)return['Take him down quietly',()=>takedown(e)];}
-  return jobPrompt(p)||sidePrompt(p)||soulPrompt(p)||markPrompt(p)||(roomAt(p)?null:shopPrompt(p));}
+  return jobPrompt(p)||sidePrompt(p)||soulPrompt(p)||morePrompt(p)||markPrompt(p)||(roomAt(p)?null:shopPrompt(p));}
 function takedown(e){lock=true;hero.yaw=Math.atan2(e.o.position.x-hero.o.position.x,e.o.position.z-hero.o.position.z);hero.choke={e,t:0};snd.step(hero.o.position,0);}
 function chokeStep(dt){const c=hero.choke;if(!c)return;c.t+=dt;const e=c.e,f=new V3(Math.sin(hero.yaw),0,Math.cos(hero.yaw));const o=hero.o.position.clone().addScaledVector(f,.42);e.o.position.lerp(new V3(o.x,e.o.position.y,o.z),expk(12,dt));e.yaw=hero.yaw;e.o.rotation.y=e.yaw;play(e,'m_idle_breathe_01',.15);
   if(c.t>1.5){hero.choke=null;lock=false;e.hp=0;e.dead=.001;if(e.gun)e.gun.visible=false;ragStart(e,new V3(-f.x*.8,-.6,-f.z*.8),0);onKill(e);snd.hit();}}

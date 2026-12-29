@@ -141,6 +141,8 @@ const GAME_ART = [
   ["Brown Planks 03, Dirt Floor, Brown Mud Dry, Cliff Side textures (CC0)", "Poly Haven (polyhaven.com)", "Dustwater: timber, ground and cliffs"],
   ["Fir, pine, tree, fern, grass and flower scans, rock and prop scans, grass, forest and trail textures (CC0)", "Poly Haven (polyhaven.com)", "Dustwater: plants, rocks, props and country"],
   ["Kokoro speech model (Apache 2.0)", "hexgrad (huggingface.co/hexgrad)", "Dustwater: character voices"],
+  ["realistic_possum_3d_model (CC BY 4.0, given bones and movement)", "AidanYT55Twt (sketchfab.com/Pofdpoi)", "Dustwater: the possum"],
+  ["Handcar (CC BY 4.0, simplified and textured)", "DmitryO (sketchfab.com/DmitryO)", "Dustwater: the railway handcar"],
   ["Cedarville Cursive typeface (SIL Open Font License 1.1)", "Kimberly Geswein (kimberlygeswein.com)", "Dustwater: the handwritten journal"],
   ["Rye, Ultra, Sancreek and Ewert typefaces", "Google Fonts (via Fontsource)", "Dustwater: painted shop signs"],
   ["Namaqualand Boulder 02 and Boulder 01 (CC0)", "Greg Zaal, Rico Cilliers (polyhaven.com)", "Wrath of Olympus: boulders"],

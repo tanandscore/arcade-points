@@ -1,0 +1,2 @@
+import {b,s,open,ev,cap} from './t.mjs';await open('q=high&m=8&s=60');
+console.log(await ev(async()=>{const D=DW;D.pause(false);await D.voicePart(8);D.CLK.hold=0;D.CLK.h=10;D.set(3,-6,2);const o=[],cap=document.getElementById('cap'),S=[];for(let i=0;i<900;i++){D.step(.05);if(i%100==0)o.push([D.chT.toFixed(1),!!D.chN,D.barkT_.toFixed(1),D.pairs.map(q=>q.a.o.position.distanceTo(D.HO()).toFixed(1)+(q.a.gone?'g':''))]);if(cap.textContent!=S[S.length-1])S.push(cap.textContent);}return JSON.stringify([o,S]);}));await b.close();s.close();
