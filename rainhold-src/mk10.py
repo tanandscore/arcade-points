@@ -38,9 +38,19 @@ if 'founder' in who:
         for s_,q in(('l',1),('r',-1)): W[np.ix_(x*q<-.015,[I(k+'_'+s_) for k in('hand','lowerarm','upperarm')])]=0
         arms=[I(k+s_) for s_ in('_l','_r') for k in('hand','lowerarm')]; W[np.ix_((np.abs(x)<.125)|(z<-.27),arms)]=0
         leg=np.zeros(len(V),bool)
-        for s_ in 'lr': d=np.minimum(seg(V,J['thigh_'+s_],J['calf_'+s_]),np.minimum(seg(V,J['calf_'+s_],J['foot_'+s_]),seg(V,J['foot_'+s_],J['ball_'+s_]))); leg|=(d<.052)&(z<-.36)
+        for s_ in 'lr': d=np.minimum(seg(V,J['thigh_'+s_],J['calf_'+s_]),np.minimum(seg(V,J['calf_'+s_],J['foot_'+s_]),seg(V,J['foot_'+s_],J['ball_'+s_]))); leg|=(d<(.044 if s_=='r' else .036))&(z<-.40)
         cl=(z<-.17)&~leg&~s&(np.abs(x)<np.where(z>-.27,.165,.5)); k=np.clip((z+.75)/.55,0,1); T=W[cl][:,[I('thigh_l'),I('thigh_r')]].copy(); W[cl]=0; W[cl,I('pelvis')]=.5+.5*k[cl]
         for q,n in((1,'thigh_l'),(-1,'thigh_r')): m=cl&(x*q>=0); W[m,I(n)]=.5*(1-k[m])
+        from scipy.spatial import cKDTree as KT
+        low=np.where((z<-.20)&~s)[0]; T=KT(V[low]); _,nb=T.query(V[low],k=14)
+        D_={s_:np.minimum(np.minimum(seg(V,J['thigh_'+s_],J['calf_'+s_]),seg(V,J['calf_'+s_],J['foot_'+s_])),seg(V,J['foot_'+s_],J['ball_'+s_])) for s_ in 'lr'}; leg|=(z<-.60)&(np.minimum(D_['l'],D_['r'])<.062)&(np.abs(x)<.085)
+        for s_,o_ in(('l','r'),('r','l')): # every boot belongs to one leg
+            m=leg&(D_[s_]<=D_[o_]); 
+            for k_ in('thigh','calf','foot','ball'): W[m,I(k_+'_'+s_)]+=W[m,I(k_+'_'+o_)]; W[m,I(k_+'_'+o_)]=0
+            m2=m&(W[:,[I(k_+'_'+s_) for k_ in('calf','foot','ball')]].sum(1)<.6)&(z<-.45); W[m2]=0; f_=z[m2]<J['foot_'+s_][2]; W[np.where(m2)[0][f_],I('foot_'+s_)]=1; W[np.where(m2)[0][~f_],I('calf_'+s_)]=1
+        W0=W.copy()
+        for _ in range(8): Wl=W[low]; W[low]=.35*Wl+.65*Wl[nb].mean(1)
+        W[leg]=.85*W0[leg]+.15*W[leg]
         hd=(z>.20)&(np.abs(x)<.09); W[hd]*=.15; W[hd,I('Head')]+=.85; e=W.sum(1)<1e-3; W[e,I('pelvis')]=1; W=fists(V,W,J,.045); W[s]=0; W[s,I('hand_r')]=1; return W
     fingers(J,(0,-1,0),.013)
     f=U+'golden_seraph.glb'; o=skin(f,15000,J,wing,only='cut'); g=G(f); n=len(o.data.vertices); V=np.array([v.co[:] for v in o.data.vertices]); W=np.zeros((n,len(JN)),np.float32); W[:,JN.index('spine_03')]=1; w=mesh_(o,V,W,g.j['materials'][0]); w['mat']='Wing'; print('wing verts',n)
