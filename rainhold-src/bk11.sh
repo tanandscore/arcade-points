@@ -1,0 +1,1 @@
+cd /home/claude/rain && { false && python3 fulg.py | grep '>'; python3 bake.py ${1:-10} city11 night bake11 > /tmp/b11.log 2>&1; grep "^quads\|^total\|Error" /tmp/b11.log; python3 pack.py city11 bake11 bridge | tail -1; cd web && bash build.sh; }
