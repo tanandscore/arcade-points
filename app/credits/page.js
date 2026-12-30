@@ -123,7 +123,7 @@ const GAME_ART = [
   ["Alice; Man In Coat; The Morser 16; Little Rusty Steampunk Robot-assistant (CC BY 4.0, adapted)", "Don Adam, Saitam, anonDutch, Moonlightlll (sketchfab.com)", "Rainhold: characters and machines"],
   ["Futuristic cable car; T200 Dieselpunk Mech; Drone Steampank; Sci-Fi Robotic Hound (CC BY 4.0, adapted)", "Nazareno_rojas, Valentin Winkelmann, verka, zaina (sketchfab.com)", "Rainhold: the cable car and machines"],
   ["Carla Rigged 001; Steampunk Styled Combat Diving Suit; Crab tank WIP; Wooden Boat (CC BY 4.0, adapted)", "Renderpeople, HighPolyDensity, TBONE Creates, donnichols (sketchfab.com)", "Rainhold: characters, the undercity boss and boats"],
-  ["HALDREON The Halo of the Forsworn; DURNHELM (CC BY 4.0, adapted and rigged)", "Atahan3D (sketchfab.com)", "Rainhold: the Precentor and his sword, the Lanternkeeper"],
+  ["HALDREON The Halo of the Forsworn; DURNHELM; KORVADEN The Runebound Axemaster (CC BY 4.0, adapted and rigged)", "Atahan3D (sketchfab.com)", "Rainhold: the Precentor and his sword, the Lanternkeeper, the Lineman"],
   ["Kingslayer Assassin - Dark Fantasy (CC BY 4.0, adapted and rigged)", "Pigcraft (sketchfab.com)", "Rainhold: the monks of the Choir"],
   ["Angel statue (CC BY 4.0, adapted)", "AK STUDIO (sketchfab.com)", "Rainhold: statues in the Choir"],
   ["Mixamo and Quaternius animations; Poly Haven surfaces (CC0); Kokoro speech model (Apache 2.0)", "Adobe, Quaternius, Poly Haven, hexgrad", "Rainhold: movement, surfaces and voices"],

@@ -5,8 +5,8 @@ city=importlib.import_module(MOD)
 from mathutils import Vector,Matrix
 S=int(sys.argv[1]) if len(sys.argv)>1 else 48
 T0=time.time()
-SKIP={'glow','sign','glass','storm','water','skylight','far','far2'}
-ALB=dict(red=(.36,.17,.12),fbrick=(.32,.22,.17),plas=(.42,.39,.34),plas2=(.58,.54,.47),iron=(.16,.14,.12),blue=(.06,.11,.16),rust=(.42,.3,.18),green=(.12,.17,.10),corr=(.5,.55,.55),shut=(.3,.32,.35),dwood=(.2,.08,.05),gwood=(.17,.17,.17),slate=(.36,.34,.31),stone=(.4,.36,.28),stone2=(.35,.35,.35),grate=(.35,.17,.08),asph=(.1,.1,.1),cloth=(.45,.46,.4),trim=(.6,.6,.6),brass=(.5,.36,.18),conc=(.5,.48,.45),ground=(.13,.13,.14),gfloor=(.16,.15,.14))
+SKIP={'glow','sign','glass','storm','water','skylight','far','far2','melt','scar','tent'}
+ALB=dict(plain=(.05,.06,.065),gslab=(.10,.14,.145),fulg=(.42,.42,.38),red=(.36,.17,.12),fbrick=(.32,.22,.17),plas=(.42,.39,.34),plas2=(.58,.54,.47),iron=(.16,.14,.12),blue=(.06,.11,.16),rust=(.42,.3,.18),green=(.12,.17,.10),corr=(.5,.55,.55),shut=(.3,.32,.35),dwood=(.2,.08,.05),gwood=(.17,.17,.17),slate=(.36,.34,.31),stone=(.4,.36,.28),stone2=(.35,.35,.35),grate=(.35,.17,.08),asph=(.1,.1,.1),cloth=(.45,.46,.4),trim=(.6,.6,.6),brass=(.5,.36,.18),conc=(.5,.48,.45),ground=(.13,.13,.14),gfloor=(.16,.15,.14))
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; sc.render.engine='CYCLES'; c=sc.cycles; c.samples=S; c.max_bounces=5; c.diffuse_bounces=4; c.use_denoising=False; c.sample_clamp_indirect=4; c.sample_clamp_direct=0
 wm=bpy.data.materials.new('white'); wm.use_nodes=True; wm.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=0
 def mesh(nm,V,mat,col=None):
