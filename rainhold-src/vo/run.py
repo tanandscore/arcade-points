@@ -6,7 +6,7 @@ X={'Crane':'highpass=f=380,lowpass=f=3200,acrusher=bits=9:mix=0.25,aecho=0.8:0.6
 V={'Tam':(mix(('bf_emma',.55),('af_kore',.45)),1.02,.97),'Bram':(mix(('bm_george',.4),('am_onyx',.6)),.90,.88),'Ilse':(mix(('bf_isabella',.6),('af_nicole',.4)),.94,.96),'Crane':(mix(('bm_fable',.7),('bm_lewis',.3)),.92,.97),'Warden':(st('am_echo'),1.08,.92),
 'Osk':(mix(('bm_daniel',.6),('bm_lewis',.4)),.90,.95),'Nell':(mix(('bf_alice',.5),('bf_lily',.5)),1.06,1.03),'CraneP':(mix(('bm_fable',.7),('bm_lewis',.3)),.92,.97),'Bailiff':(st('am_onyx'),.80,.74),'Woman':(st('bf_emma'),.9,1.0),'Woman2':(st('bf_lily'),1.05,.95),'OldMan':(st('bm_george'),.84,.88)}
 V.update({'EchoW':(st('bf_lily'),1.0,1.0),'EchoW2':(st('bf_emma'),.86,.94),'EchoO':V['Osk'],'EchoO2':(st('bm_george'),.84,.90),'EchoB':V['Bram'],'EchoC':V['CraneP'],'EchoT':(V['Tam'][0],.92,.93),'EchoG':(st('bf_lily'),.94,1.18)})
-V['Marta']=(mix(('bf_isabella',.35),('bf_emma',.35),('af_sarah',.3)),.93,.93); V['EchoM']=V['Marta']; V['Tam9']=(V['Tam'][0],.86,.86)
+V['TamB']=(V['Tam'][0],1.0,1.0); V['OskB']=V['Osk']; V['Marta']=(mix(('bf_isabella',.35),('bf_emma',.35),('af_sarah',.3)),.93,.93); V['EchoM']=V['Marta']; V['Tam9']=(V['Tam'][0],.86,.86)
 X['Tam9']='highpass=f=140,aecho=0.8:0.8:17|34:0.5|0.35,aecho=0.8:0.7:160|330:0.25|0.15,'
 V['Cael']=(mix(('bm_lewis',.6),('bm_george',.4)),.86,.90); V['Precentor']=(mix(('am_onyx',.6),('bm_lewis',.4)),.66,.62)
 X['Precentor']='aecho=0.8:0.85:60|140|320:0.5|0.4|0.3,aecho=0.8:0.8:520|900:0.3|0.2,bass=g=6,'
