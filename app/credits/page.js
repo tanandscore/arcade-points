@@ -123,7 +123,7 @@ const GAME_ART = [
   ["Alice; Man In Coat; The Morser 16; Little Rusty Steampunk Robot-assistant (CC BY 4.0, adapted)", "Don Adam, Saitam, anonDutch, Moonlightlll (sketchfab.com)", "Rainhold: characters and machines"],
   ["Futuristic cable car; T200 Dieselpunk Mech; Drone Steampank; Sci-Fi Robotic Hound (CC BY 4.0, adapted)", "Nazareno_rojas, Valentin Winkelmann, verka, zaina (sketchfab.com)", "Rainhold: the cable car and machines"],
   ["Carla Rigged 001; Steampunk Styled Combat Diving Suit; Crab tank WIP; Wooden Boat (CC BY 4.0, adapted)", "Renderpeople, HighPolyDensity, TBONE Creates, donnichols (sketchfab.com)", "Rainhold: characters, the undercity boss and boats"],
-  ["HALDREON The Halo of the Forsworn; DURNHELM; KORVADEN The Runebound Axemaster (CC BY 4.0, adapted and rigged)", "Atahan3D (sketchfab.com)", "Rainhold: the Precentor and his sword, the Lanternkeeper, the Lineman"],
+  ["HALDREON The Halo of the Forsworn; DURNHELM; KORVADEN The Runebound Axemaster; SOUL HARVESTER The Twin Blades Reaper (CC BY 4.0, adapted and rigged)", "Atahan3D (sketchfab.com)", "Rainhold: the Precentor and his sword, the Lanternkeeper, the Lineman, the Understudy"],
   ["KHAIVOR The Riftbound; Golden Seraph (CC BY 4.0, adapted and rigged)", "Atahan3D; Ognomdrol (sketchfab.com)", "Rainhold: the unremembered, and the Founder"],
   ["Kingslayer Assassin - Dark Fantasy (CC BY 4.0, adapted and rigged)", "Pigcraft (sketchfab.com)", "Rainhold: the monks of the Choir"],
   ["Angel statue (CC BY 4.0, adapted)", "AK STUDIO (sketchfab.com)", "Rainhold: statues in the Choir"],
